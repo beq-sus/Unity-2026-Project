@@ -9,9 +9,12 @@ public class EnemyAttack : MonoBehaviour
     public float attackRange = 1.05f;
 
     private float timer = 0f;
+    private EnemyMovement movement;
 
     void Start()
     {
+        movement = GetComponent<EnemyMovement>();
+
         // Автоматически находим башню
         if (target == null)
         {
@@ -27,12 +30,13 @@ public class EnemyAttack : MonoBehaviour
         if (target == null)
             return;
 
-        float distance = Vector2.Distance(
-            transform.position,
-            target.transform.position
-        );
+        // Attack once standing at the foot of the tower.
+        // (Without EnemyMovement, fall back to the distance from the tower's centre.)
+        bool inRange = movement != null
+            ? movement.HasArrived
+            : Vector2.Distance(transform.position, target.transform.position) <= attackRange;
 
-        if (distance > attackRange)
+        if (!inRange)
         {
             timer = 0f;
             return;
@@ -43,7 +47,7 @@ public class EnemyAttack : MonoBehaviour
         if (timer >= attackInterval)
         {
             timer = 0f;
-            target.TakeDamage(damage);
+            target.TakeDamage(damage, transform.position);
         }
     }
 }
