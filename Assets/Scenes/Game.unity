@@ -1928,6 +1928,8 @@ MonoBehaviour:
   healthPerWave: 0.2
   damagePerWave: 0.1
   rewardPerWave: 0.15
+  bossPrefab: {fileID: 363750327991761032, guid: 6f543094165462c469fa08b2d65af6cf, type: 3}
+  bossSpawnDistance: 6.5
   startCountdown: 3
   waveText: {fileID: 1515208886}
 --- !u!4 &714065735

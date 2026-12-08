@@ -48,6 +48,8 @@ MonoBehaviour:
   radius: 1.3
   duration: 2.5
   attackMultiplier: 0.5
+  towerDamage: 2
+  damageInterval: 0.5
   visual: {fileID: 24987471889398846}
   spriteFill: 0.85
   spinSpeed: 20

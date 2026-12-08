@@ -33,6 +33,12 @@ public class EnemySpawner : MonoBehaviour
     [Tooltip("Coins per kill grow by this much per wave, so upgrades keep up.")]
     public float rewardPerWave = 0.15f;
 
+    [Header("Boss (after the last wave)")]
+    [Tooltip("Rotroot Ancient. Leave empty to win right after the last wave.")]
+    public GameObject bossPrefab;
+    [Tooltip("Where the boss walks in from (left or right edge).")]
+    public float bossSpawnDistance = 6.5f;
+
     [Header("Start Countdown")]
     [Tooltip("Seconds counted down (3 = \"3, 2, 1, GO!\") before wave 1. 0 = start at once.")]
     public int startCountdown = 3;
@@ -142,12 +148,20 @@ public class EnemySpawner : MonoBehaviour
 
             Debug.Log("WAVE " + wave + " COMPLETED!");
 
-            if (wave < waves)
+            // Break after every wave; after the last one it's the break before the boss.
+            if (wave < waves || bossPrefab != null)
                 yield return WaveBreak(wave);
         }
 
         if (GameEnded())
             yield break;
+
+        if (bossPrefab != null)
+        {
+            yield return BossFight();
+            if (GameEnded())
+                yield break;
+        }
 
         if (waveText != null)
             waveText.text = "WAVES CLEARED!";
@@ -189,6 +203,13 @@ public class EnemySpawner : MonoBehaviour
 
         // Pack: 3–5 wolves from the same side, bunched up behind the leader.
         int size = Random.Range(minPackSize, Mathf.Min(maxPackSize, remaining) + 1);
+        return SpawnPackAt(x, y, size);
+    }
+
+    // A wolf pack coming in from x (one side of the screen). Also used by the boss's howl.
+    public int SpawnPackAt(float x, float y, int size)
+    {
+        GameObject prefab = enemyPrefabs[1];
         y = Mathf.Clamp(y, -1.5f, 1.5f);
         float outward = Mathf.Sign(x);
         var members = new List<ThornWolf>();
@@ -202,11 +223,94 @@ public class EnemySpawner : MonoBehaviour
 
             GameObject wolf = Spawn(prefab, position);
             waveEnemies.Add(wolf);
-            members.Add(wolf.GetComponent<ThornWolf>());
+            ThornWolf member = wolf.GetComponent<ThornWolf>();
+            if (member != null)
+                members.Add(member);
         }
 
         ThornWolf.FormPack(members);
         return size;
+    }
+
+    // One enemy of a type (0 Sprout, 1 Wolf, 2 Golem) at a position, as strong as the
+    // current wave. Used by the boss to summon helpers.
+    public GameObject SpawnMinion(int type, Vector3 position)
+    {
+        if (enemyPrefabs == null || type < 0 || type >= enemyPrefabs.Length || GameEnded())
+            return null;
+        GameObject enemy = Spawn(enemyPrefabs[type], position);
+        waveEnemies.Add(enemy);
+        return enemy;
+    }
+
+    // ---------------------------------------------------------------- boss
+
+    IEnumerator BossFight()
+    {
+        Debug.Log("BOSS FIGHT!");
+        waveEnemies.Clear();
+
+        if (waveText != null)
+            waveText.text = "BOSS FIGHT";
+        if (GameManager.Instance != null)
+            GameManager.Instance.StartBossFight();
+
+        // Red "BOSS INCOMING" warning that pulses twice.
+        TMP_Text label = CreateOverlay(190f, out Image dim);
+        if (label != null)
+        {
+            dim.color = new Color(0.45f, 0.02f, 0.04f, 0.45f);
+            label.text = "BOSS\nINCOMING!";
+            label.color = new Color(1f, 0.35f, 0.25f);
+            yield return Pop(label, 1.2f, null);
+            label.alpha = 1f;
+            yield return Pop(label, 1.4f, dim);
+            Destroy(dim.gameObject);
+        }
+
+        if (GameEnded())
+            yield break;
+
+        // The boss walks in from one side.
+        float side = Random.value < 0.5f ? -1f : 1f;
+        GameObject boss = Instantiate(bossPrefab, new Vector3(side * bossSpawnDistance, -0.3f, 0f), Quaternion.identity);
+        EnemyHealth health = boss.GetComponent<EnemyHealth>();
+        if (health != null)
+        {
+            // HP comes from the level; damage to the tower grows like the last wave's.
+            health.maxHealth = levelConfig.bossHealth;
+            EnemyAttack attack = boss.GetComponent<EnemyAttack>();
+            if (attack != null)
+                attack.damage *= DamageMultiplier;
+        }
+
+        RotrootBoss rotroot = boss.GetComponent<RotrootBoss>();
+        Canvas canvas = waveText != null ? waveText.canvas : FindFirstObjectByType<Canvas>();
+        if (rotroot != null && canvas != null)
+            BossHealthBar.Create(rotroot, canvas, waveText != null ? waveText.font : null);
+
+        yield return new WaitUntil(() => GameEnded() || boss == null);
+        if (GameEnded())
+            yield break;
+
+        Debug.Log("BOSS DEFEATED!");
+
+        // Its helpers flee into the forest.
+        foreach (GameObject minion in waveEnemies)
+        {
+            if (minion != null)
+                Destroy(minion);
+        }
+
+        TMP_Text win = CreateOverlay(170f, out Image winDim);
+        if (win != null)
+        {
+            winDim.color = new Color(0.05f, 0.02f, 0.08f, 0.3f);
+            win.text = "ROTROOT\nFALLS!";
+            win.color = Gold;
+            yield return Pop(win, 1.8f, winDim);
+            Destroy(winDim.gameObject);
+        }
     }
 
     // Big "3", "2", "1", "GO!" in the middle of the screen over a dimmed battlefield.
@@ -260,7 +364,7 @@ public class EnemySpawner : MonoBehaviour
             if (GameEnded())
                 yield break;
             if (waveText != null && s <= breakBetweenWaves - 2)
-                waveText.text = "NEXT WAVE IN " + s;
+                waveText.text = (wave >= waves ? "BOSS IN " : "NEXT WAVE IN ") + s;
             yield return new WaitForSeconds(1f);
         }
     }
