@@ -1,13 +1,12 @@
-
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using TMPro;
 
 public class GameManager : MonoBehaviour
 {
     public static GameManager Instance;
 
-    [Header("Game Settings")]
+    [Header("Game Settings (overridden by selected level at runtime)")]
     public int startingCoins = 1000;
     public int totalEnemies = 24;
 
@@ -20,11 +19,38 @@ public class GameManager : MonoBehaviour
     public TMP_Text resultTitle;
 
     private int coins;
-    private int defeatedEnemies = 0;
-
+    private int defeatedEnemies;
+    private LevelConfig levelConfig;
     public bool IsGameEnded { get; private set; }
+    public BattleResult Result { get; private set; }
 
-    void Awake()
+    public readonly struct BattleResult
+    {
+        public readonly int Level;
+        public readonly bool Victory;
+        public readonly int Stars;
+        public readonly int? TowerHealthPercent;
+        public readonly int XpEarned;
+        public readonly bool NextLevelAvailable;
+        public readonly bool NextLevelNewlyUnlocked;
+        public readonly bool ProgressSaved;
+
+        public BattleResult(int level, bool victory, int stars = 0, int? towerHealthPercent = null,
+            int xpEarned = 0, bool nextLevelAvailable = false, bool nextLevelNewlyUnlocked = false,
+            bool progressSaved = true)
+        {
+            Level = level;
+            Victory = victory;
+            Stars = stars;
+            TowerHealthPercent = towerHealthPercent;
+            XpEarned = xpEarned;
+            NextLevelAvailable = nextLevelAvailable;
+            NextLevelNewlyUnlocked = nextLevelNewlyUnlocked;
+            ProgressSaved = progressSaved;
+        }
+    }
+
+    private void Awake()
     {
         if (Instance != null && Instance != this)
         {
@@ -33,10 +59,15 @@ public class GameManager : MonoBehaviour
         }
 
         Instance = this;
+
+        levelConfig = LevelConfig.ForLevel(LevelSession.SelectedLevel);
+        startingCoins = levelConfig.startingCoins;
+        totalEnemies = levelConfig.TotalEnemies;
         coins = startingCoins;
+        defeatedEnemies = 0;
     }
 
-    void Start()
+    private void Start()
     {
         Time.timeScale = 1f;
         IsGameEnded = false;
@@ -49,74 +80,91 @@ public class GameManager : MonoBehaviour
 
     public void EnemyDefeated(int reward)
     {
-        if (IsGameEnded) return;
+        if (IsGameEnded)
+            return;
 
         defeatedEnemies++;
         coins += reward;
-
         UpdateUI();
-
         Debug.Log("Enemy defeated! Coins: " + coins);
     }
 
-    void UpdateUI()
+    private void UpdateUI()
     {
         if (coinsCounter != null)
             coinsCounter.text = coins.ToString();
 
         if (enemyCounter != null)
-            enemyCounter.text =
-                defeatedEnemies + " / " + totalEnemies;
+            enemyCounter.text = defeatedEnemies + " / " + totalEnemies;
     }
 
     public void WinGame()
     {
-        ShowEndScreen("VICTORY!", Color.yellow);
+        if (IsGameEnded)
+            return;
+
+        TowerHealth tower = FindFirstObjectByType<TowerHealth>();
+        bool hasTowerHealth = tower != null && tower.maxHealth > 0f;
+        int stars = hasTowerHealth ? SaveManager.StarsForHealth(tower.CurrentHealth, tower.maxHealth) : 1;
+        int? healthPercent = hasTowerHealth
+            ? Mathf.RoundToInt(Mathf.Clamp01(tower.CurrentHealth / tower.maxHealth) * 100f)
+            : (int?)null;
+
+        int level = levelConfig.levelNumber;
+        int nextLevel = level + 1;
+        bool nextWasAvailable = SaveManager.IsUnlocked(nextLevel);
+        int previousXp = SaveManager.Data.totalXp;
+        bool saved = SaveManager.CompleteLevel(level, stars, levelConfig.xpReward);
+        bool nextIsAvailable = SaveManager.IsUnlocked(nextLevel);
+        int xpEarned = SaveManager.Data.totalXp - previousXp;
+
+        ShowEndScreen(new BattleResult(level, true, stars, healthPercent, xpEarned,
+            nextIsAvailable, nextIsAvailable && !nextWasAvailable, saved));
     }
 
     public void LoseGame()
     {
-        ShowEndScreen("GAME OVER", Color.red);
+        ShowEndScreen(new BattleResult(levelConfig.levelNumber, false));
     }
 
-    void ShowEndScreen(string message, Color color)
+    private void ShowEndScreen(BattleResult result)
     {
-        if (IsGameEnded) return;
+        if (IsGameEnded)
+            return;
 
+        Result = result;
         IsGameEnded = true;
+        string message = result.Victory ? "VICTORY!" : "GAME OVER";
 
         if (resultTitle != null)
         {
             resultTitle.text = message;
-            resultTitle.color = color;
+            resultTitle.color = result.Victory ? Color.yellow : Color.red;
         }
 
         if (endScreen != null)
             endScreen.SetActive(true);
 
         Time.timeScale = 0f;
-
         Debug.Log(message);
     }
 
     public void RestartGame()
     {
         Time.timeScale = 1f;
-
-        SceneManager.LoadScene(
-            SceneManager.GetActiveScene().name
-        );
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
-    [ContextMenu("Test Victory")]
-    void TestVictory()
+    private void OnDestroy()
     {
-        if (Application.isPlaying)
-            WinGame();
+        if (Instance == this)
+            Instance = null;
     }
 
+    // The old Test Victory command was removed because it would unlock levels
+    // and award XP without clearing enemies.
     [ContextMenu("Test Game Over")]
-    void TestGameOver()
+    private void TestGameOver()
     {
         if (Application.isPlaying)
             LoseGame();

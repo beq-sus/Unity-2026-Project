@@ -16,6 +16,7 @@ public static class SaveManager
     const string FileName = "progress.json";
 
     static ProgressData data;
+    static bool primaryIsValid;
 
     public static string FilePath => Path.Combine(Application.persistentDataPath, FileName);
 
@@ -31,50 +32,67 @@ public static class SaveManager
 
     public static void Load()
     {
-        data = null;
-
-        try
-        {
-            if (File.Exists(FilePath))
-            {
-                string json = File.ReadAllText(FilePath);
-                data = JsonUtility.FromJson<ProgressData>(json);
-            }
-        }
-        catch (Exception e)
-        {
-            Debug.LogWarning("Не удалось прочитать сохранение, создаём новый прогресс. " + e.Message);
-            data = null;
-        }
-
-        if (data == null)
-            data = new ProgressData();
-
+        data = ReadProgress(FilePath);
+        primaryIsValid = data != null;
+        data = data ?? ReadProgress(FilePath + ".bak") ?? ReadProgress(FilePath + ".tmp")
+            ?? new ProgressData();
         data.Normalize(LevelCount);
     }
 
-    public static void Save()
+    static ProgressData ReadProgress(string path)
+    {
+        try
+        {
+            if (!File.Exists(path))
+                return null;
+
+            var progress = new ProgressData { version = 0, stars = null };
+            JsonUtility.FromJsonOverwrite(File.ReadAllText(path), progress);
+            if (progress.version < 1 || progress.stars == null)
+                throw new InvalidDataException("Отсутствуют версия или звёзды.");
+            return progress;
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("Не удалось прочитать " + path + ": " + e.Message);
+            return null;
+        }
+    }
+
+    public static bool Save()
     {
         try
         {
             Data.Normalize(LevelCount);
             string json = JsonUtility.ToJson(Data, true);
 
-            // Пишем во временный файл и подменяем — так файл не сломается, если игра закроется посреди записи.
-            string tmp = FilePath + ".tmp";
+            string path = FilePath;
+            Directory.CreateDirectory(Application.persistentDataPath);
+            // Keep the legacy .tmp available for recovery until the new save is committed.
+            string tmp = path + ".writing";
             File.WriteAllText(tmp, json);
-            if (File.Exists(FilePath))
-                File.Delete(FilePath);
-            File.Move(tmp, FilePath);
+            if (File.Exists(path))
+            {
+                // A corrupt main file must not replace the last good backup.
+                File.Replace(tmp, path, primaryIsValid ? path + ".bak" : null);
+            }
+            else
+                File.Move(tmp, path);
+
+            primaryIsValid = true;
+            return true;
         }
         catch (Exception e)
         {
             Debug.LogError("Ошибка сохранения прогресса: " + e.Message);
+            return false;
         }
     }
 
     public static void ResetProgress()
     {
+        if (data == null)
+            Load();
         data = new ProgressData();
         data.Normalize(LevelCount);
         Save();
@@ -98,12 +116,12 @@ public static class SaveManager
     }
 
     // Вызывать после Victory. Сохраняет лучший результат по звёздам, открывает следующий уровень, начисляет XP.
-    public static void CompleteLevel(int level, int stars, int xpReward)
+    public static bool CompleteLevel(int level, int stars, int xpReward)
     {
         if (level < 1 || level > LevelCount)
         {
             Debug.LogWarning("CompleteLevel: неверный номер уровня " + level);
-            return;
+            return false;
         }
 
         stars = Mathf.Clamp(stars, 1, 3);
@@ -113,7 +131,7 @@ public static class SaveManager
             Data.highestUnlockedLevel = level + 1;
 
         AddXp(xpReward);
-        Save();
+        return Save();
     }
 
     // Начисляет XP. За каждые XpPerPlayerLevel опыта игрок получает очки навыков.

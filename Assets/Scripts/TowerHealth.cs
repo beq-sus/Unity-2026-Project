@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,47 +10,46 @@ public class TowerHealth : MonoBehaviour
     private float currentHealth;
     private float fullWidth;
 
-    void Start()
+    public float CurrentHealth => currentHealth;
+
+    private void Start()
     {
         currentHealth = maxHealth;
 
         if (hpFill != null)
-        {
             fullWidth = hpFill.rect.width;
-        }
 
         UpdateHealthBar();
     }
 
     public void TakeDamage(float damage)
     {
-        if (currentHealth <= 0) return;
-
-        if (GameManager.Instance != null &&
-            GameManager.Instance.IsGameEnded)
+        if (currentHealth <= 0f)
             return;
 
-        currentHealth -= damage;
-        currentHealth = Mathf.Max(currentHealth, 0f);
+        if (GameManager.Instance != null && GameManager.Instance.IsGameEnded)
+            return;
 
+        currentHealth = Mathf.Max(currentHealth - damage, 0f);
         UpdateHealthBar();
 
-        if (currentHealth <= 0)
+        if (currentHealth <= 0f)
         {
             Debug.Log("GAME OVER! Tower destroyed!");
 
             if (GameManager.Instance != null)
-            {
                 GameManager.Instance.LoseGame();
-            }
         }
     }
 
-    void UpdateHealthBar()
+    private void UpdateHealthBar()
     {
-        if (hpFill == null) return;
+        if (hpFill == null)
+            return;
 
-        float percentage = currentHealth / maxHealth;
+        float percentage = maxHealth > 0f
+            ? Mathf.Clamp01(currentHealth / maxHealth)
+            : 0f;
 
         hpFill.SetSizeWithCurrentAnchors(
             RectTransform.Axis.Horizontal,
