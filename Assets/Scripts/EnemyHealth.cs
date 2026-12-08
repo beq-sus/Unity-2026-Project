@@ -60,20 +60,29 @@ public class EnemyHealth : MonoBehaviour
 
     void OnMouseDown()
     {
-        if (currentHealth <= 0)
-            return;
+        Hit();
+    }
 
-        // Clicks on a button or the open upgrade panel are not attacks.
+    // True when a click should not count as an attack (button, open upgrade panel).
+    public static bool ClickBlocked()
+    {
         if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
-            return;
-        if (UpgradeShop.IsOpen)
+            return true;
+        return UpgradeShop.IsOpen;
+    }
+
+    // One player click. extraMultiplier: e.g. ×2 for the boss's weak spot.
+    // numberPosition: where the "-10" appears (defaults to above the health bar).
+    public void Hit(float extraMultiplier = 1f, Vector3? numberPosition = null)
+    {
+        if (currentHealth <= 0 || ClickBlocked())
             return;
 
         // Spore clouds (Mushroom Sprout) weaken the player's attacks nearby.
         float multiplier = SporeCloud.AttackMultiplierAt(transform.position);
-        multiplier *= damageTakenMultiplier;
+        multiplier *= damageTakenMultiplier * extraMultiplier;
 
-        // Damage upgrade + crit roll, then spores / golem modifiers.
+        // Damage upgrade + crit roll, then spores / golem / weak-spot modifiers.
         int baseDamage = PlayerStats.RollClickDamage(clickDamage, out bool crit);
         int damage = Mathf.Max(1, Mathf.RoundToInt(baseDamage * multiplier));
         currentHealth -= damage;
@@ -85,7 +94,7 @@ public class EnemyHealth : MonoBehaviour
                     : multiplier > 1.01f ? DamageNumber.Boosted
                     : DamageNumber.Normal;
         float size = crit ? 1.45f : multiplier > 1.01f ? 1.2f : 1f;
-        DamageNumber.Spawn(NumberPosition(), damage, color, size, crit);
+        DamageNumber.Spawn(numberPosition ?? NumberPosition(), damage, color, size, crit);
 
         Damaged?.Invoke(this);
 

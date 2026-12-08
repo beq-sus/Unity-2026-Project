@@ -178,6 +178,8 @@ MonoBehaviour:
   clickDamage: 10
   rewardCoins: 6
   damageTakenMultiplier: 1
+  showHealthBar: 1
+  waveScaling: 1
 --- !u!58 &2827525846983642871
 CircleCollider2D:
   m_ObjectHideFlags: 0

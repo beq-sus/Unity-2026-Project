@@ -23,6 +23,7 @@ public class GameManager : MonoBehaviour
 
     private int coins;
     private int defeatedEnemies;
+    private bool bossFight;
     private LevelConfig levelConfig;
 
     public bool IsGameEnded { get; private set; }
@@ -99,9 +100,17 @@ public class GameManager : MonoBehaviour
         Debug.Log("Enemy defeated! Coins: " + coins);
     }
 
+    // The boss is here: the kill counter shows "BOSS" instead of "0 / 24".
+    public void StartBossFight()
+    {
+        bossFight = true;
+        UpdateUI();
+    }
+
     // A new wave: the kill counter goes back to "0 / killsNeeded".
     public void StartWave(int killsNeeded)
     {
+        bossFight = false;
         defeatedEnemies = 0;
         totalEnemies = killsNeeded;
         UpdateUI();
@@ -125,7 +134,7 @@ public class GameManager : MonoBehaviour
             coinsCounter.text = coins.ToString();
 
         if (enemyCounter != null)
-            enemyCounter.text = defeatedEnemies + " / " + totalEnemies;
+            enemyCounter.text = bossFight ? "BOSS" : defeatedEnemies + " / " + totalEnemies;
     }
 
     public void WinGame()

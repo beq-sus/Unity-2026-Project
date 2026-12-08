@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -8,6 +9,7 @@ using UnityEngine.SceneManagement;
 ///   slot 0  Enemy_MushroomSprout  — basic grunt (+ SporeCloud effect prefab)
 ///   slot 1  Enemy_ThornWolf       — fast runner, spawned in packs
 ///   slot 2  Enemy_MossbackGolem   — tank, disguised as a rock
+///   boss    Enemy_RotrootAncient  — boss after the last wave (with its weak spot)
 /// and puts them into the Game scene's EnemySpawner.
 /// Runs once by itself after the scripts compile (when a prefab is missing).
 /// Run again any time (e.g. after changing stats below): Tools > Doomspire > Build Enemies.
@@ -20,6 +22,8 @@ public static class EnemyBuilder
     const string SporePrefabPath = "Assets/Prefabs/Effects/SporeCloud.prefab";
     const string GameScenePath = "Assets/Scenes/Game.unity";
     const float PixelsPerUnit = 256f;
+    const float BossPixelsPerUnit = 512f; // boss frames are 512 px, so they are 1 unit too
+    const string BossPrefabPath = EnemyDir + "/Enemy_RotrootAncient.prefab";
 
     static readonly string[] PrefabPaths =
     {
@@ -34,7 +38,7 @@ public static class EnemyBuilder
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 return;
-            foreach (string path in PrefabPaths)
+            foreach (string path in new List<string>(PrefabPaths) { BossPrefabPath })
             {
                 if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null)
                 {
@@ -73,8 +77,12 @@ public static class EnemyBuilder
             }
         }
 
-        AssignToGameScene(prefabs);
-        Debug.Log("[EnemyBuilder] Built Mushroom Sprout, Thorn Wolf and Mossback Golem.");
+        GameObject boss = BuildRotrootAncient();
+        if (boss == null)
+            Debug.LogError("[EnemyBuilder] Rotroot Ancient sprites missing in " + SpriteDir + ".");
+
+        AssignToGameScene(prefabs, boss);
+        Debug.Log("[EnemyBuilder] Built Mushroom Sprout, Thorn Wolf, Mossback Golem and Rotroot Ancient.");
     }
 
     // ---------------------------------------------------------------- enemies
@@ -151,6 +159,53 @@ public static class EnemyBuilder
         golem.bareDamageTakenMultiplier = 1.5f;
 
         return Save(root, PrefabPaths[2]);
+    }
+
+    static GameObject BuildRotrootAncient()
+    {
+        Sprite[] frames = { Sprite("RotrootAncient_0", BossPixelsPerUnit), Sprite("RotrootAncient_1", BossPixelsPerUnit) };
+        Sprite[] rage = { Sprite("RotrootAncient_Rage_0", BossPixelsPerUnit), Sprite("RotrootAncient_Rage_1", BossPixelsPerUnit) };
+        Sprite armour = Sprite("RotrootAncient_Armor", BossPixelsPerUnit);
+        Sprite bark = Sprite("BarkChunk");
+        Sprite knot = Sprite("RotrootWeakSpot");
+        Sprite roots = Sprite("RootBurst");
+        if (frames[0] == null || frames[1] == null || rage[0] == null || rage[1] == null ||
+            armour == null || bark == null || knot == null || roots == null)
+            return null;
+
+        // Very slow, hits hard. HP is set per level by EnemySpawner (LevelConfig.bossHealth).
+        GameObject root = NewEnemy("Enemy_RotrootAncient",
+            speed: 0.35f, damage: 20f, attackInterval: 2f,
+            hp: 1000, reward: 300, colliderRadius: 1.4f, attackSpread: 0.1f);
+        root.GetComponent<EnemyMovement>().sideOffset = 1.4f;
+        root.GetComponent<CircleCollider2D>().offset = new Vector2(0f, 1.25f);
+        var health = root.GetComponent<EnemyHealth>();
+        health.showHealthBar = false; // it has the big bar at the bottom of the screen
+        health.waveScaling = 0f;
+
+        EnemyVisual visual = AddVisual(root, frames, scale: 4f, fps: 2.5f, bob: 0.04f, tilt: 2f, flip: true);
+        // Feet near the root's position (the sprite is centred).
+        visual.visual.transform.localPosition = new Vector3(0f, 1.35f, 0f);
+        visual.squashAmount = 0.08f;
+
+        var boss = root.AddComponent<RotrootBoss>();
+        boss.rootBurstSprite = roots;
+        boss.armourSprite = armour;
+        boss.rageFrames = rage;
+        boss.barkChunkSprite = bark;
+
+        // Weak spot: glowing knot that hops around the body.
+        var spot = new GameObject("WeakSpot");
+        spot.transform.SetParent(root.transform, false);
+        var sr = spot.AddComponent<SpriteRenderer>();
+        sr.sprite = knot;
+        sr.sortingOrder = 3;
+        var spotCollider = spot.AddComponent<CircleCollider2D>();
+        spotCollider.radius = 0.45f;
+        var weak = spot.AddComponent<BossWeakSpot>();
+        weak.target = health;
+
+        return Save(root, BossPrefabPath);
     }
 
     static SporeCloud BuildSporeCloud(Sprite puff)
@@ -230,7 +285,7 @@ public static class EnemyBuilder
 
     // ---------------------------------------------------------------- scene
 
-    static void AssignToGameScene(GameObject[] prefabs)
+    static void AssignToGameScene(GameObject[] prefabs, GameObject boss)
     {
         Scene scene = SceneManager.GetSceneByPath(GameScenePath);
         bool openedHere = false;
@@ -260,6 +315,8 @@ public static class EnemyBuilder
             list.arraySize = prefabs.Length;
             for (int i = 0; i < prefabs.Length; i++)
                 list.GetArrayElementAtIndex(i).objectReferenceValue = prefabs[i];
+            if (boss != null)
+                so.FindProperty("bossPrefab").objectReferenceValue = boss;
             so.ApplyModifiedProperties();
             EditorSceneManager.MarkSceneDirty(scene);
 
@@ -276,7 +333,7 @@ public static class EnemyBuilder
 
     // ---------------------------------------------------------------- helpers
 
-    static Sprite Sprite(string name)
+    static Sprite Sprite(string name, float pixelsPerUnit = PixelsPerUnit)
     {
         string path = SpriteDir + "/" + name + ".png";
         var importer = AssetImporter.GetAtPath(path) as TextureImporter;
@@ -290,14 +347,14 @@ public static class EnemyBuilder
 
         bool changed = importer.textureType != TextureImporterType.Sprite
                        || importer.spriteImportMode != SpriteImportMode.Single
-                       || !Mathf.Approximately(importer.spritePixelsPerUnit, PixelsPerUnit)
+                       || !Mathf.Approximately(importer.spritePixelsPerUnit, pixelsPerUnit)
                        || importer.mipmapEnabled
                        || !importer.alphaIsTransparency;
         if (changed)
         {
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
-            importer.spritePixelsPerUnit = PixelsPerUnit;
+            importer.spritePixelsPerUnit = pixelsPerUnit;
             importer.mipmapEnabled = false;
             importer.alphaIsTransparency = true;
             importer.filterMode = FilterMode.Bilinear;
