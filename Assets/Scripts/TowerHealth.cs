@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -141,7 +140,9 @@ public class TowerHealth : MonoBehaviour
     {
         if (hpFill == null) return;
 
-        float percentage = currentHealth / maxHealth;
+        float percentage = maxHealth > 0f
+            ? Mathf.Clamp01(currentHealth / maxHealth)
+            : 0f;
 
         hpFill.SetSizeWithCurrentAnchors(
             RectTransform.Axis.Horizontal,

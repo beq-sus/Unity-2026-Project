@@ -1,4 +1,3 @@
-
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -17,7 +16,7 @@ public class EnemySpawner : MonoBehaviour
     public int waves = 5;
     [Tooltip("Enemies (kills) in every wave. A wolf pack counts each wolf.")]
     public int enemiesPerWave = 24;
-    [Tooltip("Seconds between two spawns inside a wave.")]
+    [Tooltip("Seconds between two spawns inside a wave. Set by the selected level at runtime.")]
     public float secondsBetweenSpawns = 2f;
     [Tooltip("Pause after a wave is cleared (\"NEXT WAVE IN 5\"), time to buy upgrades.")]
     public int breakBetweenWaves = 6;
@@ -26,7 +25,7 @@ public class EnemySpawner : MonoBehaviour
     public int minPackSize = 3;
     public int maxPackSize = 5;
 
-    [Header("Wave Scaling (compounds each wave after the first)")]
+    [Header("Wave Scaling (HP / damage set by the selected level at runtime)")]
     [Tooltip("Enemy HP grows by this much per wave (0.2 = +20%).")]
     public float healthPerWave = 0.2f;
     [Tooltip("Enemy damage to the tower grows by this much per wave.")]
@@ -51,6 +50,9 @@ public class EnemySpawner : MonoBehaviour
 
     private int previousEnemyType = -1;
 
+    // Selected level (LevelSelect): spawn speed, enemy mix and per-wave growth.
+    private LevelConfig levelConfig;
+
     private List<GameObject> waveEnemies =
         new List<GameObject>();
 
@@ -65,9 +67,16 @@ public class EnemySpawner : MonoBehaviour
         CurrentWave = 0;
         HealthMultiplier = DamageMultiplier = RewardMultiplier = 1f;
 
+        // Every level is 5 waves x 24 kills; higher levels spawn faster, send more
+        // wolves and golems, and make enemies grow stronger quicker.
+        levelConfig = LevelConfig.ForLevel(LevelSession.SelectedLevel);
+        secondsBetweenSpawns = levelConfig.spawnInterval;
+        healthPerWave = levelConfig.healthPerWave;
+        damagePerWave = levelConfig.damagePerWave;
+
         if (enemyPrefabs == null || enemyPrefabs.Length != 3)
         {
-            Debug.LogError("Assign 3 enemy prefabs!");
+            Debug.LogError("EnemySpawner: assign Mushroom Sprout, Thorn Wolf and Mossback Golem in this order.");
             yield break;
         }
 
@@ -75,10 +84,13 @@ public class EnemySpawner : MonoBehaviour
         {
             if (prefab == null)
             {
-                Debug.LogError("Missing enemy prefab!");
+                Debug.LogError("EnemySpawner: missing enemy prefab.");
                 yield break;
             }
         }
+
+        Debug.Log("LEVEL " + levelConfig.levelNumber + " STARTED - " +
+                  waves + " waves x " + enemiesPerWave + " enemies.");
 
         // "3, 2, 1, GO!" before the first wave.
         yield return StartCountdown();
@@ -369,48 +381,29 @@ public class EnemySpawner : MonoBehaviour
         banner.Lifetime = 2.5f;
     }
 
+    // 0 = Mushroom Sprout, 1 = Thorn Wolf pack, 2 = Mossback Golem.
     int ChooseEnemyType(int wave, int index)
     {
         if (index == 0)
-            return 0;
+            return 0; // First enemy of each wave is always a Sprout.
 
-        float normalChance;
-        float fastChance;
+        // Odds come from the level; Sprouts get a little rarer in later waves,
+        // wolves and golems more common.
+        float ramp = (wave - 1) * 4f;
+        float normalChance = Mathf.Max(15f, levelConfig.normalChance - ramp);
+        float fastChance = levelConfig.fastChance + ramp * 0.4f;
 
-        if (wave == 1)
+        if (previousEnemyType == 2) // Never two Golems in a row.
         {
-            normalChance = 60f;
-            fastChance = 30f;
-        }
-        else if (wave == 2)
-        {
-            normalChance = 45f;
-            fastChance = 35f;
-        }
-        else
-        {
-            normalChance = 30f;
-            fastChance = 35f;
-        }
-
-        if (previousEnemyType == 2)
-        {
-            float safeRoll = Random.Range(
-                0f,
-                normalChance + fastChance
-            );
-
+            float safeRoll = Random.Range(0f, normalChance + fastChance);
             return safeRoll < normalChance ? 0 : 1;
         }
 
         float roll = Random.Range(0f, 100f);
-
         if (roll < normalChance)
             return 0;
-
         if (roll < normalChance + fastChance)
             return 1;
-
         return 2;
     }
 }
