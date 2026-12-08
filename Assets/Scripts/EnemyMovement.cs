@@ -3,22 +3,35 @@ using UnityEngine;
 
 public class EnemyMovement : MonoBehaviour
 {
-    public Transform target;
+    public TowerHealth target;
     public float speed = 1.5f;
-    public float stoppingDistance = 1f;
+
+    [Tooltip("Enemies spread up/down along the tower's foot by up to this much, so they don't stack.")]
+    public float attackSpread = 0.25f;
+
+    [Tooltip("Extra distance away from the wall, for big enemies so they don't overlap the tower.")]
+    public float sideOffset = 0f;
+
+    [Tooltip("Counts as arrived when this close to the attack point.")]
+    public float arriveDistance = 0.05f;
+
+    // True once the enemy stands at the foot of the tower (EnemyAttack starts hitting then).
+    public bool HasArrived { get; private set; }
+
+    private float verticalOffset;
 
     void Start()
     {
         // Автоматически находим башню
         if (target == null)
         {
-            TowerHealth tower = FindFirstObjectByType<TowerHealth>();
+            target = FindFirstObjectByType<TowerHealth>();
 
-            if (tower != null)
-                target = tower.transform;
-            else
+            if (target == null)
                 Debug.LogError("EnemyMovement: Tower not found!");
         }
+
+        verticalOffset = Random.Range(-attackSpread, attackSpread);
     }
 
     void Update()
@@ -26,19 +39,21 @@ public class EnemyMovement : MonoBehaviour
         if (target == null)
             return;
 
-        Vector3 direction = target.position - transform.position;
-        direction.z = 0f;
+        // Walk to the foot of the tower on our side, not to its centre (that is halfway up the wall).
+        Vector2 point = target.GetAttackPoint(transform.position, verticalOffset);
+        point.x += (transform.position.x < target.transform.position.x ? -1f : 1f) * sideOffset;
+        Vector2 toPoint = point - (Vector2)transform.position;
+        float distance = toPoint.magnitude;
 
-        float distance = direction.magnitude;
-
-        if (distance <= stoppingDistance)
+        if (distance <= arriveDistance)
+        {
+            HasArrived = true;
             return;
+        }
 
-        float step = Mathf.Min(
-            speed * Time.deltaTime,
-            distance - stoppingDistance
-        );
+        HasArrived = false;
 
-        transform.position += direction.normalized * step;
+        float step = Mathf.Min(speed * Time.deltaTime, distance);
+        transform.position += (Vector3)(toPoint / distance * step);
     }
 }

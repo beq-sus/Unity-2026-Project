@@ -1,5 +1,7 @@
 
+using System;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 public class EnemyHealth : MonoBehaviour
 {
@@ -8,11 +10,52 @@ public class EnemyHealth : MonoBehaviour
     public int clickDamage = 10;
     public int rewardCoins = 25;
 
+    [Tooltip("Clicks are multiplied by this (Mossback Golem raises it when its moss falls off).")]
+    public float damageTakenMultiplier = 1f;
+
+    [Tooltip("Show a health bar above this enemy.")]
+    public bool showHealthBar = true;
+
+    [Tooltip("How much of the spawner's per-wave growth this enemy gets (1 = all, 0.6 = 60%). Tanks use less.")]
+    [Range(0f, 1f)] public float waveScaling = 1f;
+
     private int currentHealth;
+    private EnemyHealthBar healthBar;
+
+    public int CurrentHealth => currentHealth;
+    public float HealthFraction => maxHealth > 0 ? (float)currentHealth / maxHealth : 0f;
+
+    // Fired after a click hits this enemy (and it survives or dies).
+    public event Action<EnemyHealth> Damaged;
+
+    // Fired once, right before the enemy is destroyed by the player.
+    public event Action<EnemyHealth> Died;
+
+    // Called by EnemySpawner right after Instantiate (before Start), so the enemy
+    // starts the wave with more HP, damage and reward. Multipliers are for this wave
+    // (e.g. 1.44 = +44%); waveScaling softens them for tanks.
+    public void ApplyWaveScaling(float healthMultiplier, float damageMultiplier, float rewardMultiplier)
+    {
+        float Soften(float m) => 1f + (m - 1f) * waveScaling;
+
+        maxHealth = Mathf.Max(1, Mathf.RoundToInt(maxHealth * Soften(healthMultiplier)));
+        rewardCoins = Mathf.Max(1, Mathf.RoundToInt(rewardCoins * Soften(rewardMultiplier)));
+
+        EnemyAttack attack = GetComponent<EnemyAttack>();
+        if (attack != null)
+            attack.damage *= Soften(damageMultiplier);
+    }
 
     void Start()
     {
         currentHealth = maxHealth;
+
+        if (showHealthBar)
+        {
+            healthBar = GetComponent<EnemyHealthBar>();
+            if (healthBar == null)
+                healthBar = gameObject.AddComponent<EnemyHealthBar>();
+        }
     }
 
     void OnMouseDown()
@@ -20,7 +63,31 @@ public class EnemyHealth : MonoBehaviour
         if (currentHealth <= 0)
             return;
 
-        currentHealth -= clickDamage;
+        // Clicks on a button or the open upgrade panel are not attacks.
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+            return;
+        if (UpgradeShop.IsOpen)
+            return;
+
+        // Spore clouds (Mushroom Sprout) weaken the player's attacks nearby.
+        float multiplier = SporeCloud.AttackMultiplierAt(transform.position);
+        multiplier *= damageTakenMultiplier;
+
+        // Damage upgrade + crit roll, then spores / golem modifiers.
+        int baseDamage = PlayerStats.RollClickDamage(clickDamage, out bool crit);
+        int damage = Mathf.Max(1, Mathf.RoundToInt(baseDamage * multiplier));
+        currentHealth -= damage;
+
+        // Floating "-10": yellow "-20!" for a crit, green when spores weakened the hit,
+        // orange (and bigger) when it hit harder.
+        Color color = crit ? DamageNumber.Crit
+                    : multiplier < 0.99f ? DamageNumber.Weakened
+                    : multiplier > 1.01f ? DamageNumber.Boosted
+                    : DamageNumber.Normal;
+        float size = crit ? 1.45f : multiplier > 1.01f ? 1.2f : 1f;
+        DamageNumber.Spawn(NumberPosition(), damage, color, size, crit);
+
+        Damaged?.Invoke(this);
 
         Debug.Log("Enemy HP: " + currentHealth);
 
@@ -30,11 +97,23 @@ public class EnemyHealth : MonoBehaviour
         }
     }
 
+    Vector3 NumberPosition()
+    {
+        return healthBar != null
+            ? healthBar.TopPosition
+            : transform.position + Vector3.up * 0.5f;
+    }
+
     void Die()
     {
+        Died?.Invoke(this);
+
         if (GameManager.Instance != null)
         {
-            GameManager.Instance.EnemyDefeated(rewardCoins);
+            // Gold Bonus upgrade; "+12" pops up where the enemy died.
+            int reward = PlayerStats.ApplyCoinBonus(rewardCoins);
+            GameManager.Instance.EnemyDefeated(reward);
+            DamageNumber.SpawnText(transform.position + Vector3.up * 0.2f, "+" + reward, DamageNumber.Coins, 0.9f);
         }
         else
         {

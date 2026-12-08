@@ -1,4 +1,5 @@
 
+using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using TMPro;
@@ -8,7 +9,8 @@ public class GameManager : MonoBehaviour
     public static GameManager Instance;
 
     [Header("Game Settings")]
-    public int startingCoins = 1000;
+    public int startingCoins = 0;
+    [Tooltip("Kills needed in the current wave. EnemySpawner sets this at the start of every wave.")]
     public int totalEnemies = 24;
 
     [Header("HUD")]
@@ -23,6 +25,11 @@ public class GameManager : MonoBehaviour
     private int defeatedEnemies = 0;
 
     public bool IsGameEnded { get; private set; }
+
+    public int Coins => coins;
+
+    // Fired whenever the coin total changes (kill rewards, purchases).
+    public event Action<int> CoinsChanged;
 
     void Awake()
     {
@@ -53,10 +60,31 @@ public class GameManager : MonoBehaviour
 
         defeatedEnemies++;
         coins += reward;
+        CoinsChanged?.Invoke(coins);
 
         UpdateUI();
 
         Debug.Log("Enemy defeated! Coins: " + coins);
+    }
+
+    // A new wave: the kill counter goes back to "0 / killsNeeded".
+    public void StartWave(int killsNeeded)
+    {
+        defeatedEnemies = 0;
+        totalEnemies = killsNeeded;
+        UpdateUI();
+    }
+
+    // Spends coins if there are enough. Returns false (and spends nothing) otherwise.
+    public bool TrySpend(int amount)
+    {
+        if (amount < 0 || coins < amount)
+            return false;
+
+        coins -= amount;
+        UpdateUI();
+        CoinsChanged?.Invoke(coins);
+        return true;
     }
 
     void UpdateUI()
