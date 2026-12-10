@@ -39,6 +39,30 @@ public class UpgradeShop : MonoBehaviour
     {
         IsOpen = false;
         PlayerStats.Reset();
+        if (LevelSession.SelectedLevel == MountainBiome.Level)
+        {
+            ReplaceBiomeUpgrade(UpgradeType.CritDamage, UpgradeType.PiercingBallista,
+                "Piercing Ballista", 25, 0.25f);
+            ReplaceBiomeUpgrade(UpgradeType.Armor, UpgradeType.StoneGuard,
+                "Stone Guard", 32, 0.15f);
+        }
+        else if (LevelSession.SelectedLevel == SeaBiome.Level)
+        {
+            ReplaceBiomeUpgrade(UpgradeType.CritDamage, UpgradeType.Harpoon,
+                "Harpoon", 24, 0.15f);
+            ReplaceBiomeUpgrade(UpgradeType.Armor, UpgradeType.AnchorNet,
+                "Anchor Net", 32, 0.12f);
+        }
+        else if (LevelSession.SelectedLevel == ElementalBiome.StormLevel)
+        {
+            ReplaceBiomeUpgrade(UpgradeType.CritDamage, UpgradeType.ChainCoil, "Chain Coil", 30, 0.18f);
+            ReplaceBiomeUpgrade(UpgradeType.Armor, UpgradeType.GroundRod, "Lightning Rod", 34, 0.15f);
+        }
+        else if (LevelSession.SelectedLevel == ElementalBiome.VolcanoLevel)
+        {
+            ReplaceBiomeUpgrade(UpgradeType.CritDamage, UpgradeType.CoolingCannon, "Cooling Cannon", 32, 0.14f);
+            ReplaceBiomeUpgrade(UpgradeType.Armor, UpgradeType.HeatScreen, "Heat Screen", 35, 0.18f);
+        }
         levels = new int[upgrades.Count];
 
         if (rowTemplate != null)
@@ -56,8 +80,33 @@ public class UpgradeShop : MonoBehaviour
         }
 
         if (openButton != null) openButton.onClick.AddListener(Toggle);
-        if (closeButton != null) closeButton.onClick.AddListener(Close);
+        if (closeButton != null)
+        {
+            UpgradeRow.ApplySimpleButton(closeButton);
+            closeButton.onClick.AddListener(Close);
+        }
+        Transform balanceIcon = coinsText != null ? coinsText.transform.parent?.Find("Icon") : null;
+        if (balanceIcon != null)
+            GameSceneNavigation.StyleCoin(balanceIcon.GetComponent<Image>());
+
         if (panel != null) panel.SetActive(false);
+    }
+
+    void ReplaceBiomeUpgrade(UpgradeType oldType, UpgradeType newType, string title, int price, float bonus)
+    {
+        int index = upgrades.FindIndex(def => def.type == oldType);
+        if (index < 0)
+            return;
+
+        upgrades[index] = new UpgradeDefinition
+        {
+            type = newType,
+            displayName = title,
+            icon = upgrades[index].icon,
+            baseCost = price,
+            maxLevel = 4,
+            valuePerLevel = bonus
+        };
     }
 
     void Start()
@@ -113,7 +162,7 @@ public class UpgradeShop : MonoBehaviour
 
     public void Open()
     {
-        if (panel == null || (game != null && game.IsGameEnded))
+        if (panel == null || BattlePauseMenu.IsOpen || (game != null && game.IsGameEnded))
             return;
 
         panel.SetActive(true);
@@ -148,6 +197,7 @@ public class UpgradeShop : MonoBehaviour
             return;
 
         levels[index]++;
+        BattleAudio.PlayPurchase();
 
         switch (def.type)
         {
@@ -180,6 +230,14 @@ public class UpgradeShop : MonoBehaviour
                 case UpgradeType.CritDamage: PlayerStats.CritMultiplier += total; break;
                 case UpgradeType.Armor: PlayerStats.TowerArmor += total; break;
                 case UpgradeType.GoldBonus: PlayerStats.CoinMultiplier += total; break;
+                case UpgradeType.PiercingBallista: PlayerStats.ArmorPiercing = Mathf.Clamp01(total); break;
+                case UpgradeType.StoneGuard: PlayerStats.StoneGuard = Mathf.Clamp01(total); break;
+                case UpgradeType.Harpoon: PlayerStats.HarpoonPower = total; break;
+                case UpgradeType.AnchorNet: PlayerStats.AnchorNetSlow = Mathf.Clamp01(total); break;
+                case UpgradeType.GroundRod: PlayerStats.GroundRod = Mathf.Clamp01(total); break;
+                case UpgradeType.ChainCoil: PlayerStats.ChainDamage = total; break;
+                case UpgradeType.CoolingCannon: PlayerStats.CoolingPower = Mathf.Clamp01(total); break;
+                case UpgradeType.HeatScreen: PlayerStats.HeatScreen = Mathf.Clamp01(total); break;
             }
         }
     }
@@ -244,6 +302,22 @@ public class UpgradeShop : MonoBehaviour
                 return $"Restore {def.valuePerLevel:0} HP  ({hp:0}/{hpMax:0})";
             case UpgradeType.GoldBonus:
                 return Step("Coins per kill ", "+", now * 100f, next * 100f, "%", maxed);
+            case UpgradeType.PiercingBallista:
+                return Step("Bypass stone armor ", "", now * 100f, next * 100f, "%", maxed);
+            case UpgradeType.StoneGuard:
+                return Step("Blocks rock damage ", "", now * 100f, next * 100f, "%", maxed);
+            case UpgradeType.Harpoon:
+                return Step("Pulls eels out. Dive damage ", "+", now * 100f, next * 100f, "%", maxed);
+            case UpgradeType.AnchorNet:
+                return Step("Nearby enemies slowed ", "", now * 100f, next * 100f, "%", maxed);
+            case UpgradeType.GroundRod:
+                return Step("Blocks lightning damage ", "", now * 100f, next * 100f, "%", maxed);
+            case UpgradeType.ChainCoil:
+                return Step("Damage to a nearby enemy ", "", now * 100f, next * 100f, "%", maxed);
+            case UpgradeType.CoolingCannon:
+                return Step("Slows and pierces armor ", "", now * 100f, next * 100f, "%", maxed);
+            case UpgradeType.HeatScreen:
+                return Step("Blocks burn damage ", "", now * 100f, next * 100f, "%", maxed);
         }
         return "";
     }

@@ -1,0 +1,2015 @@
+fileFormatVersion: 2
+guid: e3979ba4b62b41b40a54e39969a83ad8
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4555833060177640912
+    second: DefeatHeading_0
+  - first:
+      213: -3591247326207061403
+    second: DefeatHeading_1
+  - first:
+      213: -5878474702979255720
+    second: DefeatHeading_2
+  - first:
+      213: -5828437833319614411
+    second: DefeatHeading_3
+  - first:
+      213: 893325954385169917
+    second: DefeatHeading_4
+  - first:
+      213: 7715633170914030765
+    second: DefeatHeading_5
+  - first:
+      213: 2287328025481097622
+    second: DefeatHeading_6
+  - first:
+      213: -8302872568126317278
+    second: DefeatHeading_7
+  - first:
+      213: 1897370540629640187
+    second: DefeatHeading_8
+  - first:
+      213: 8231732991202408559
+    second: DefeatHeading_9
+  - first:
+      213: -6313348015978654966
+    second: DefeatHeading_10
+  - first:
+      213: -1395668419216197333
+    second: DefeatHeading_11
+  - first:
+      213: -5179025684543614506
+    second: DefeatHeading_12
+  - first:
+      213: 3293353776061901874
+    second: DefeatHeading_13
+  - first:
+      213: 1814707729427669600
+    second: DefeatHeading_14
+  - first:
+      213: -9006671928842884133
+    second: DefeatHeading_15
+  - first:
+      213: 8854949715821810810
+    second: DefeatHeading_16
+  - first:
+      213: 3200484654873756662
+    second: DefeatHeading_17
+  - first:
+      213: 6762766612167230970
+    second: DefeatHeading_18
+  - first:
+      213: -7513920417366732234
+    second: DefeatHeading_19
+  - first:
+      213: 7506736723545931690
+    second: DefeatHeading_20
+  - first:
+      213: -3934610140151307141
+    second: DefeatHeading_21
+  - first:
+      213: -1362070996633390782
+    second: DefeatHeading_22
+  - first:
+      213: -1476657106684327626
+    second: DefeatHeading_23
+  - first:
+      213: 1018279177324902544
+    second: DefeatHeading_24
+  - first:
+      213: -3431728736094295904
+    second: DefeatHeading_25
+  - first:
+      213: -4939412775723677891
+    second: DefeatHeading_26
+  - first:
+      213: 238599552453992583
+    second: DefeatHeading_27
+  - first:
+      213: 523141282352206492
+    second: DefeatHeading_28
+  - first:
+      213: 3758355162627797928
+    second: DefeatHeading_29
+  - first:
+      213: 5563991949823396771
+    second: DefeatHeading_30
+  - first:
+      213: -4244027535472824193
+    second: DefeatHeading_31
+  - first:
+      213: 6521883811971625153
+    second: DefeatHeading_32
+  - first:
+      213: 7700439271968860948
+    second: DefeatHeading_33
+  - first:
+      213: -68332805321454579
+    second: DefeatHeading_34
+  - first:
+      213: 8905424728090611179
+    second: DefeatHeading_35
+  - first:
+      213: 7726039425887957678
+    second: DefeatHeading_36
+  - first:
+      213: 6513991673986897313
+    second: DefeatHeading_37
+  - first:
+      213: -3577141618631221563
+    second: DefeatHeading_38
+  - first:
+      213: 879851994119526217
+    second: DefeatHeading_39
+  - first:
+      213: -6829371834634556263
+    second: DefeatHeading_40
+  - first:
+      213: -5371335032711188902
+    second: DefeatHeading_41
+  - first:
+      213: -8976353634316456706
+    second: DefeatHeading_42
+  - first:
+      213: -3201817367224899671
+    second: DefeatHeading_43
+  - first:
+      213: -3530931313677999264
+    second: DefeatHeading_44
+  - first:
+      213: 1505637433762050035
+    second: DefeatHeading_45
+  - first:
+      213: 5563438500267237416
+    second: DefeatHeading_46
+  - first:
+      213: -3361699195278390001
+    second: DefeatHeading_47
+  - first:
+      213: -8582791709714653576
+    second: DefeatHeading_48
+  - first:
+      213: -8531629587639942797
+    second: DefeatHeading_49
+  - first:
+      213: -5246549577742124955
+    second: DefeatHeading_50
+  - first:
+      213: 5875638210267840928
+    second: DefeatHeading_51
+  - first:
+      213: 3606279611952759011
+    second: DefeatHeading_52
+  - first:
+      213: 849952378658000995
+    second: DefeatHeading_53
+  - first:
+      213: 5177685041789679613
+    second: DefeatHeading_54
+  - first:
+      213: -3216098125172909342
+    second: DefeatHeading_55
+  - first:
+      213: -4236671940414477774
+    second: DefeatHeading_56
+  - first:
+      213: -2077959955139190126
+    second: DefeatHeading_57
+  - first:
+      213: 5187831887386187295
+    second: DefeatHeading_58
+  - first:
+      213: 4808081124825862862
+    second: DefeatHeading_59
+  - first:
+      213: 8635178981709100936
+    second: DefeatHeading_60
+  - first:
+      213: 3462426369887617216
+    second: DefeatHeading_61
+  - first:
+      213: 6269019786135069195
+    second: DefeatHeading_62
+  - first:
+      213: 6663527210013969809
+    second: DefeatHeading_63
+  - first:
+      213: 6125403659988484205
+    second: DefeatHeading_64
+  - first:
+      213: -4944460275058744254
+    second: DefeatHeading_65
+  - first:
+      213: 7996487030363644651
+    second: DefeatHeading_66
+  - first:
+      213: -267454548205837080
+    second: DefeatHeading_67
+  - first:
+      213: -3289544666055121459
+    second: DefeatHeading_68
+  - first:
+      213: -1098387603180091486
+    second: DefeatHeading_69
+  - first:
+      213: 6938167146861822547
+    second: DefeatHeading_70
+  - first:
+      213: 7536809821733580764
+    second: DefeatHeading_71
+  - first:
+      213: 3829438685976272549
+    second: DefeatHeading_72
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: DefeatHeading_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1117
+        height: 656
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 032812838fd66c0c0800000000000000
+      internalID: -4555833060177640912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_1
+      rect:
+        serializedVersion: 2
+        x: 837
+        y: 642
+        width: 109
+        height: 56
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5625bd48593592ec0800000000000000
+      internalID: -3591247326207061403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_2
+      rect:
+        serializedVersion: 2
+        x: 1126
+        y: 0
+        width: 1041
+        height: 676
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8523dc337667b6ea0800000000000000
+      internalID: -5878474702979255720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_3
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 652
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5387985cbaa3d1fa0800000000000000
+      internalID: -5828437833319614411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_4
+      rect:
+        serializedVersion: 2
+        x: 1840
+        y: 638
+        width: 86
+        height: 64
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dfdc3c3f83bb56c00800000000000000
+      internalID: 893325954385169917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_5
+      rect:
+        serializedVersion: 2
+        x: 835
+        y: 640
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da43d816d7f631b60800000000000000
+      internalID: 7715633170914030765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_6
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 630
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 691b89b68b83ebf10800000000000000
+      internalID: 2287328025481097622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_7
+      rect:
+        serializedVersion: 2
+        x: 1263
+        y: 103
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 22dde79c36546cc80800000000000000
+      internalID: -8302872568126317278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_8
+      rect:
+        serializedVersion: 2
+        x: 1294
+        y: 95
+        width: 10
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf345893470d45a10800000000000000
+      internalID: 1897370540629640187
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_9
+      rect:
+        serializedVersion: 2
+        x: 1522
+        y: 100
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f68bb7aba8dfc3270800000000000000
+      internalID: 8231732991202408559
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_10
+      rect:
+        serializedVersion: 2
+        x: 1629
+        y: 95
+        width: 7
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a03dc24dd6b7268a0800000000000000
+      internalID: -6313348015978654966
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_11
+      rect:
+        serializedVersion: 2
+        x: 1693
+        y: 95
+        width: 30
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b293360a7f691ace0800000000000000
+      internalID: -1395668419216197333
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_12
+      rect:
+        serializedVersion: 2
+        x: 1727
+        y: 84
+        width: 26
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d1572e54976028b0800000000000000
+      internalID: -5179025684543614506
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_13
+      rect:
+        serializedVersion: 2
+        x: 1766
+        y: 95
+        width: 21
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23c6cd57fc754bd20800000000000000
+      internalID: 3293353776061901874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_14
+      rect:
+        serializedVersion: 2
+        x: 2122
+        y: 110
+        width: 19
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06221bfa0132f2910800000000000000
+      internalID: 1814707729427669600
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_15
+      rect:
+        serializedVersion: 2
+        x: 1168
+        y: 97
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bdb66d0a99fd10380800000000000000
+      internalID: -9006671928842884133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_16
+      rect:
+        serializedVersion: 2
+        x: 1402
+        y: 81
+        width: 13
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a74518bd9d913ea70800000000000000
+      internalID: 8854949715821810810
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_17
+      rect:
+        serializedVersion: 2
+        x: 1414
+        y: 81
+        width: 17
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f3c6d236d76a6c20800000000000000
+      internalID: 3200484654873756662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_18
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 95
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af58911376c2add50800000000000000
+      internalID: 6762766612167230970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_19
+      rect:
+        serializedVersion: 2
+        x: 1550
+        y: 95
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6321d4cd03139b790800000000000000
+      internalID: -7513920417366732234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_20
+      rect:
+        serializedVersion: 2
+        x: 1665
+        y: 96
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aafb55517494d2860800000000000000
+      internalID: 7506736723545931690
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_21
+      rect:
+        serializedVersion: 2
+        x: 1812
+        y: 97
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b74a1aa8ce47569c0800000000000000
+      internalID: -3934610140151307141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_22
+      rect:
+        serializedVersion: 2
+        x: 1114
+        y: 41
+        width: 15
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 241fdc625a3f81de0800000000000000
+      internalID: -1362070996633390782
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_23
+      rect:
+        serializedVersion: 2
+        x: 2083
+        y: 88
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63946056f2cd18be0800000000000000
+      internalID: -1476657106684327626
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_24
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 55
+        width: 13
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 098b0a64487a12e00800000000000000
+      internalID: 1018279177324902544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_25
+      rect:
+        serializedVersion: 2
+        x: 330
+        y: 58
+        width: 7
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a8699785ec0060d0800000000000000
+      internalID: -3431728736094295904
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_26
+      rect:
+        serializedVersion: 2
+        x: 505
+        y: 57
+        width: 9
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d37c6f7204ea37bb0800000000000000
+      internalID: -4939412775723677891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_27
+      rect:
+        serializedVersion: 2
+        x: 575
+        y: 65
+        width: 19
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 780669f570daf4300800000000000000
+      internalID: 238599552453992583
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_28
+      rect:
+        serializedVersion: 2
+        x: 648
+        y: 53
+        width: 29
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9212fd7932924700800000000000000
+      internalID: 523141282352206492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_29
+      rect:
+        serializedVersion: 2
+        x: 863
+        y: 63
+        width: 15
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a37f289b1c582430800000000000000
+      internalID: 3758355162627797928
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_30
+      rect:
+        serializedVersion: 2
+        x: 1160
+        y: 73
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ab4b56f235473d40800000000000000
+      internalID: 5563991949823396771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_31
+      rect:
+        serializedVersion: 2
+        x: 1182
+        y: 73
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f707a2b317f2a15c0800000000000000
+      internalID: -4244027535472824193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_32
+      rect:
+        serializedVersion: 2
+        x: 1376
+        y: 65
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c070f6c5c2628a50800000000000000
+      internalID: 6521883811971625153
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_33
+      rect:
+        serializedVersion: 2
+        x: 274
+        y: 53
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 41beb2c18b47dda60800000000000000
+      internalID: 7700439271968860948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_34
+      rect:
+        serializedVersion: 2
+        x: 424
+        y: 33
+        width: 28
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0c0f44fcab3d0ff0800000000000000
+      internalID: -68332805321454579
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_35
+      rect:
+        serializedVersion: 2
+        x: 643
+        y: 57
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bed02d37b9c669b70800000000000000
+      internalID: 8905424728090611179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_36
+      rect:
+        serializedVersion: 2
+        x: 716
+        y: 45
+        width: 33
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea2f6bc6ce7683b60800000000000000
+      internalID: 7726039425887957678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_37
+      rect:
+        serializedVersion: 2
+        x: 989
+        y: 64
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a557d53ae8566a50800000000000000
+      internalID: 6513991673986897313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_38
+      rect:
+        serializedVersion: 2
+        x: 1635
+        y: 19
+        width: 33
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ce583e76a07b5ec0800000000000000
+      internalID: -3577141618631221563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_39
+      rect:
+        serializedVersion: 2
+        x: 1721
+        y: 55
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 947d96c1abcd53c00800000000000000
+      internalID: 879851994119526217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_40
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 43
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 99cac8dff723931a0800000000000000
+      internalID: -6829371834634556263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_41
+      rect:
+        serializedVersion: 2
+        x: 531
+        y: 31
+        width: 15
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a5e63ad0f3f2575b0800000000000000
+      internalID: -5371335032711188902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_42
+      rect:
+        serializedVersion: 2
+        x: 746
+        y: 49
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: efce748ade59d6380800000000000000
+      internalID: -8976353634316456706
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_43
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 29
+        width: 28
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a722e6811cd093d0800000000000000
+      internalID: -3201817367224899671
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_44
+      rect:
+        serializedVersion: 2
+        x: 1078
+        y: 49
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0636be98dac9ffec0800000000000000
+      internalID: -3530931313677999264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_45
+      rect:
+        serializedVersion: 2
+        x: 1094
+        y: 29
+        width: 17
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ffeaefc44915e410800000000000000
+      internalID: 1505637433762050035
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_46
+      rect:
+        serializedVersion: 2
+        x: 1138
+        y: 38
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8202922f6dd453d40800000000000000
+      internalID: 5563438500267237416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_47
+      rect:
+        serializedVersion: 2
+        x: 1148
+        y: 35
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0d07b79468d851d0800000000000000
+      internalID: -3361699195278390001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_48
+      rect:
+        serializedVersion: 2
+        x: 1223
+        y: 49
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87e5a41e96cc3e880800000000000000
+      internalID: -8582791709714653576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_49
+      rect:
+        serializedVersion: 2
+        x: 1382
+        y: 38
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3714281b710999980800000000000000
+      internalID: -8531629587639942797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_50
+      rect:
+        serializedVersion: 2
+        x: 1389
+        y: 35
+        width: 10
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 568743ad4f28037b0800000000000000
+      internalID: -5246549577742124955
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_51
+      rect:
+        serializedVersion: 2
+        x: 1442
+        y: 13
+        width: 37
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a10abf52d57a8150800000000000000
+      internalID: 5875638210267840928
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_52
+      rect:
+        serializedVersion: 2
+        x: 1613
+        y: 38
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e08d2f33341c0230800000000000000
+      internalID: 3606279611952759011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_53
+      rect:
+        serializedVersion: 2
+        x: 1617
+        y: 37
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 36098e56f23abcb00800000000000000
+      internalID: 849952378658000995
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_54
+      rect:
+        serializedVersion: 2
+        x: 1838
+        y: 31
+        width: 13
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df73abaec15dad740800000000000000
+      internalID: 5177685041789679613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_55
+      rect:
+        serializedVersion: 2
+        x: 2091
+        y: 47
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ead4467bcf1e53d0800000000000000
+      internalID: -3216098125172909342
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_56
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 39
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23aeab921515435c0800000000000000
+      internalID: -4236671940414477774
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_57
+      rect:
+        serializedVersion: 2
+        x: 322
+        y: 31
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 29221782e6a9923e0800000000000000
+      internalID: -2077959955139190126
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_58
+      rect:
+        serializedVersion: 2
+        x: 877
+        y: 33
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f1619128d91eef740800000000000000
+      internalID: 5187831887386187295
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_59
+      rect:
+        serializedVersion: 2
+        x: 981
+        y: 31
+        width: 18
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec291880f4cb9b240800000000000000
+      internalID: 4808081124825862862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_60
+      rect:
+        serializedVersion: 2
+        x: 1116
+        y: 25
+        width: 11
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 887b0b0688156d770800000000000000
+      internalID: 8635178981709100936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_61
+      rect:
+        serializedVersion: 2
+        x: 1126
+        y: 31
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c0c81e40720d0030800000000000000
+      internalID: 3462426369887617216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_62
+      rect:
+        serializedVersion: 2
+        x: 1341
+        y: 37
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b02e972e748000750800000000000000
+      internalID: 6269019786135069195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_63
+      rect:
+        serializedVersion: 2
+        x: 1364
+        y: 31
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19d480051ba997c50800000000000000
+      internalID: 6663527210013969809
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_64
+      rect:
+        serializedVersion: 2
+        x: 713
+        y: 17
+        width: 16
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d60cd7bcc2ec10550800000000000000
+      internalID: 6125403659988484205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_65
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 23
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 244e713a39fb16bb0800000000000000
+      internalID: -4944460275058744254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_66
+      rect:
+        serializedVersion: 2
+        x: 1400
+        y: 17
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be2e7df369a39fe60800000000000000
+      internalID: 7996487030363644651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_67
+      rect:
+        serializedVersion: 2
+        x: 1601
+        y: 13
+        width: 27
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e4e0a4618fc94cf0800000000000000
+      internalID: -267454548205837080
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_68
+      rect:
+        serializedVersion: 2
+        x: 1631
+        y: 27
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc5e0031e803952d0800000000000000
+      internalID: -3289544666055121459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_69
+      rect:
+        serializedVersion: 2
+        x: 676
+        y: 7
+        width: 9
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a702ce5b4eb1c0f0800000000000000
+      internalID: -1098387603180091486
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_70
+      rect:
+        serializedVersion: 2
+        x: 710
+        y: 17
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3520cf49242594060800000000000000
+      internalID: 6938167146861822547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_71
+      rect:
+        serializedVersion: 2
+        x: 746
+        y: 17
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cdfea14e990289860800000000000000
+      internalID: 7536809821733580764
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DefeatHeading_72
+      rect:
+        serializedVersion: 2
+        x: 1544
+        y: 7
+        width: 16
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ae11c61236e42530800000000000000
+      internalID: 3829438685976272549
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      DefeatHeading_0: -4555833060177640912
+      DefeatHeading_1: -3591247326207061403
+      DefeatHeading_10: -6313348015978654966
+      DefeatHeading_11: -1395668419216197333
+      DefeatHeading_12: -5179025684543614506
+      DefeatHeading_13: 3293353776061901874
+      DefeatHeading_14: 1814707729427669600
+      DefeatHeading_15: -9006671928842884133
+      DefeatHeading_16: 8854949715821810810
+      DefeatHeading_17: 3200484654873756662
+      DefeatHeading_18: 6762766612167230970
+      DefeatHeading_19: -7513920417366732234
+      DefeatHeading_2: -5878474702979255720
+      DefeatHeading_20: 7506736723545931690
+      DefeatHeading_21: -3934610140151307141
+      DefeatHeading_22: -1362070996633390782
+      DefeatHeading_23: -1476657106684327626
+      DefeatHeading_24: 1018279177324902544
+      DefeatHeading_25: -3431728736094295904
+      DefeatHeading_26: -4939412775723677891
+      DefeatHeading_27: 238599552453992583
+      DefeatHeading_28: 523141282352206492
+      DefeatHeading_29: 3758355162627797928
+      DefeatHeading_3: -5828437833319614411
+      DefeatHeading_30: 5563991949823396771
+      DefeatHeading_31: -4244027535472824193
+      DefeatHeading_32: 6521883811971625153
+      DefeatHeading_33: 7700439271968860948
+      DefeatHeading_34: -68332805321454579
+      DefeatHeading_35: 8905424728090611179
+      DefeatHeading_36: 7726039425887957678
+      DefeatHeading_37: 6513991673986897313
+      DefeatHeading_38: -3577141618631221563
+      DefeatHeading_39: 879851994119526217
+      DefeatHeading_4: 893325954385169917
+      DefeatHeading_40: -6829371834634556263
+      DefeatHeading_41: -5371335032711188902
+      DefeatHeading_42: -8976353634316456706
+      DefeatHeading_43: -3201817367224899671
+      DefeatHeading_44: -3530931313677999264
+      DefeatHeading_45: 1505637433762050035
+      DefeatHeading_46: 5563438500267237416
+      DefeatHeading_47: -3361699195278390001
+      DefeatHeading_48: -8582791709714653576
+      DefeatHeading_49: -8531629587639942797
+      DefeatHeading_5: 7715633170914030765
+      DefeatHeading_50: -5246549577742124955
+      DefeatHeading_51: 5875638210267840928
+      DefeatHeading_52: 3606279611952759011
+      DefeatHeading_53: 849952378658000995
+      DefeatHeading_54: 5177685041789679613
+      DefeatHeading_55: -3216098125172909342
+      DefeatHeading_56: -4236671940414477774
+      DefeatHeading_57: -2077959955139190126
+      DefeatHeading_58: 5187831887386187295
+      DefeatHeading_59: 4808081124825862862
+      DefeatHeading_6: 2287328025481097622
+      DefeatHeading_60: 8635178981709100936
+      DefeatHeading_61: 3462426369887617216
+      DefeatHeading_62: 6269019786135069195
+      DefeatHeading_63: 6663527210013969809
+      DefeatHeading_64: 6125403659988484205
+      DefeatHeading_65: -4944460275058744254
+      DefeatHeading_66: 7996487030363644651
+      DefeatHeading_67: -267454548205837080
+      DefeatHeading_68: -3289544666055121459
+      DefeatHeading_69: -1098387603180091486
+      DefeatHeading_7: -8302872568126317278
+      DefeatHeading_70: 6938167146861822547
+      DefeatHeading_71: 7536809821733580764
+      DefeatHeading_72: 3829438685976272549
+      DefeatHeading_8: 1897370540629640187
+      DefeatHeading_9: 8231732991202408559
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

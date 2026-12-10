@@ -10,10 +10,15 @@ public class EnemyAttack : MonoBehaviour
 
     private float timer = 0f;
     private EnemyMovement movement;
+    private MountainEnemy mountain;
+    private EnemyVisual visual;
+    private bool windingUp;
 
     void Start()
     {
         movement = GetComponent<EnemyMovement>();
+        mountain = GetComponent<MountainEnemy>();
+        visual = GetComponent<EnemyVisual>();
 
         // Автоматически находим башню
         if (target == null)
@@ -39,14 +44,26 @@ public class EnemyAttack : MonoBehaviour
         if (!inRange)
         {
             timer = 0f;
+            windingUp = false;
             return;
         }
 
         timer += Time.deltaTime;
+        if (visual != null && !windingUp && timer >= Mathf.Max(0f, attackInterval - 0.32f))
+        {
+            windingUp = true;
+            visual.PlayMelee(Mathf.Max(0f, attackInterval - timer));
+        }
 
         if (timer >= attackInterval)
         {
             timer = 0f;
+            windingUp = false;
+            if (visual != null)
+                visual.PlayMeleeImpact();
+            if (mountain != null)
+                mountain.PlayMeleeStrike();
+            BattleAudio.PlayCreature(gameObject, BattleAudio.CreatureCue.Attack);
             target.TakeDamage(damage, transform.position);
         }
     }

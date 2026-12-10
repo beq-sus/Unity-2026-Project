@@ -8,6 +8,10 @@ using UnityEngine.UI;
 public class BossHealthBar : MonoBehaviour
 {
     RotrootBoss boss;
+    EnemyHealth bossHealth;
+    MountainEnemy titan;
+    SeaEnemy kraken;
+    ElementalEnemy elemental;
     RectTransform fill;
     RectTransform trail;
     Image fillImage;
@@ -25,6 +29,27 @@ public class BossHealthBar : MonoBehaviour
 
     public static BossHealthBar Create(RotrootBoss boss, Canvas canvas, TMP_FontAsset font)
     {
+        return CreateBar(boss.Health, boss, null, null, null, boss.bossName, canvas, font);
+    }
+
+    internal static BossHealthBar CreateTitan(EnemyHealth health, MountainEnemy titan, Canvas canvas, TMP_FontAsset font)
+    {
+        return CreateBar(health, null, titan, null, null, "GRANITE TITAN", canvas, font);
+    }
+
+    internal static BossHealthBar CreateKraken(EnemyHealth health, SeaEnemy kraken, Canvas canvas, TMP_FontAsset font)
+    {
+        return CreateBar(health, null, null, kraken, null, "TIDE KRAKEN", canvas, font);
+    }
+
+    internal static BossHealthBar CreateElemental(EnemyHealth health, ElementalEnemy elemental, Canvas canvas, TMP_FontAsset font)
+    {
+        return CreateBar(health, null, null, null, elemental, elemental.BossName, canvas, font);
+    }
+
+    private static BossHealthBar CreateBar(EnemyHealth health, RotrootBoss boss, MountainEnemy titan, SeaEnemy kraken, ElementalEnemy elemental, string title,
+        Canvas canvas, TMP_FontAsset font)
+    {
         var root = new GameObject("BossHealthBar", typeof(RectTransform));
         var rect = (RectTransform)root.transform;
         rect.SetParent(canvas.transform, false);
@@ -35,11 +60,15 @@ public class BossHealthBar : MonoBehaviour
 
         var bar = root.AddComponent<BossHealthBar>();
         bar.boss = boss;
-        bar.Build(rect, font);
+        bar.bossHealth = health;
+        bar.titan = titan;
+        bar.kraken = kraken;
+        bar.elemental = elemental;
+        bar.Build(rect, font, title);
         return bar;
     }
 
-    void Build(RectTransform rect, TMP_FontAsset font)
+    void Build(RectTransform rect, TMP_FontAsset font, string title)
     {
         // Frame
         Image frame = Box("Frame", rect, new Vector2(Width + 16f, Height + 16f), Vector2.zero,
@@ -73,7 +102,7 @@ public class BossHealthBar : MonoBehaviour
         }
 
         // Name above the bar, phase on the right.
-        TMP_Text name = Label("Name", rect, font, boss != null ? boss.bossName : "BOSS", 38f,
+        TMP_Text name = Label("Name", rect, font, title, 38f,
             new Color(1f, 0.86f, 0.35f), TextAlignmentOptions.Left);
         name.rectTransform.anchoredPosition = new Vector2(0f, Height + 16f + 26f);
 
@@ -146,18 +175,43 @@ public class BossHealthBar : MonoBehaviour
         }
 
         // Gone when the boss dies, or when the game ends (it would cover the Game Over panel).
-        if (boss == null || (GameManager.Instance != null && GameManager.Instance.IsGameEnded))
+        if (bossHealth == null || (GameManager.Instance != null && GameManager.Instance.IsGameEnded))
         {
             Destroy(gameObject);
             return;
         }
 
-        float target = Mathf.Clamp01(boss.Health.HealthFraction);
+        float target = Mathf.Clamp01(bossHealth.HealthFraction);
         shown = Mathf.MoveTowards(shown, target, Time.deltaTime * 2f);
         trailShown = trailShown > shown ? Mathf.MoveTowards(trailShown, shown, Time.deltaTime * 0.6f) : shown;
 
         fill.sizeDelta = new Vector2(Width * shown, Height);
         trail.sizeDelta = new Vector2(Width * trailShown, Height);
+
+        if (elemental != null)
+        {
+            phaseText.text = elemental.BossPhase;
+            phaseText.color = elemental.IsStorm ? new Color32(145, 227, 255, 255) : new Color32(255, 159, 109, 255);
+            fillImage.color = phaseText.color;
+            return;
+        }
+
+        if (kraken != null)
+        {
+            phaseText.text = kraken.Shielded ? "DEFEAT THE TENTACLE" : "KRAKEN EXPOSED";
+            phaseText.color = kraken.Shielded ? new Color32(139, 206, 245, 255) : new Color32(255, 156, 119, 255);
+            fillImage.color = phaseText.color;
+            return;
+        }
+
+        if (titan != null)
+        {
+            Color exposedColor = new Color32(96, 244, 218, 255);
+            phaseText.text = titan.CoreExposed ? "CORE EXPOSED" : "STONE ARMOR";
+            phaseText.color = titan.CoreExposed ? exposedColor : ArmourColor;
+            fillImage.color = phaseText.color;
+            return;
+        }
 
         fillImage.color = boss.Phase == 3 ? ArmourColor
                         : boss.Phase == 4 ? Color.Lerp(RageColor, new Color(1f, 0.7f, 0.3f), Mathf.PingPong(Time.time * 3f, 1f))

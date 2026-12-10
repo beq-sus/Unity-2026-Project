@@ -34,6 +34,12 @@ public class LevelNode : MonoBehaviour
 
     public bool IsUnlocked { get; private set; }
 
+    internal void OffsetOnMap(Vector2 offset)
+    {
+        basePosition += offset;
+        rect.anchoredPosition = basePosition;
+    }
+
     RectTransform rect;
     Vector2 basePosition;
     Coroutine shakeRoutine;

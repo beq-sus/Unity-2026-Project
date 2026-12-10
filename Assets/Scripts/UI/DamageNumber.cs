@@ -36,8 +36,18 @@ public class DamageNumber : MonoBehaviour
     // Any short floating text, e.g. "+10" coins. Always shown.
     public static DamageNumber SpawnText(Vector3 position, string value, Color color, float size = 1f)
     {
-        var go = new GameObject("DamageNumber");
-        go.transform.position = position + new Vector3(Random.Range(-0.15f, 0.15f), 0f, 0f);
+        return SpawnText(position, value, color, size, false);
+    }
+
+    internal static DamageNumber SpawnBanner(Vector3 position, string value, float size)
+    {
+        return SpawnText(position, value, Color.white, size, true);
+    }
+
+    private static DamageNumber SpawnText(Vector3 position, string value, Color color, float size, bool banner)
+    {
+        var go = new GameObject(banner ? "Wave Announcement" : "DamageNumber");
+        go.transform.position = banner ? position : position + new Vector3(Random.Range(-0.15f, 0.15f), 0f, 0f);
 
         var tmp = go.AddComponent<TextMeshPro>();
         tmp.text = value;
@@ -47,15 +57,24 @@ public class DamageNumber : MonoBehaviour
         tmp.verticalAlignment = VerticalAlignmentOptions.Middle;
         tmp.textWrappingMode = TextWrappingModes.NoWrap;
         tmp.color = color;
-        tmp.outlineWidth = 0.25f;
-        tmp.outlineColor = new Color32(35, 14, 24, 255);
+        bool isSignedNumber = value != null && value.Length > 1 &&
+            (value[0] == '+' || value[0] == '-') && char.IsDigit(value[1]);
+        if (banner)
+        {
+            DoomspireTypography.Apply(tmp, true);
+        }
+        else if (!isSignedNumber || !DoomspireTypography.ApplyFloatingNumber(tmp))
+        {
+            tmp.outlineWidth = 0.25f;
+            tmp.outlineColor = new Color32(35, 14, 24, 255);
+        }
         tmp.sortingOrder = 20;
         tmp.rectTransform.sizeDelta = new Vector2(3f, 1f);
 
         var number = go.AddComponent<DamageNumber>();
         number.text = tmp;
         number.baseScale = size;
-        number.velocity = new Vector3(Random.Range(-0.3f, 0.3f), 1.6f, 0f);
+        number.velocity = banner ? Vector3.zero : new Vector3(Random.Range(-0.3f, 0.3f), 1.6f, 0f);
         number.Lifetime = DefaultLifetime;
         go.transform.localScale = Vector3.one * size * 0.5f;
         return number;

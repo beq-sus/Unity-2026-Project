@@ -1,0 +1,1261 @@
+fileFormatVersion: 2
+guid: a14dd19ce5bbdea47bc7d6d9fc40549a
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5670069649891527160
+    second: CountdownDigits_0
+  - first:
+      213: -3072186459569210314
+    second: CountdownDigits_1
+  - first:
+      213: -1626308067606648156
+    second: CountdownDigits_2
+  - first:
+      213: -2497690384293887794
+    second: CountdownDigits_3
+  - first:
+      213: 7565398427104438149
+    second: CountdownDigits_4
+  - first:
+      213: 1373073434458403926
+    second: CountdownDigits_5
+  - first:
+      213: 6542172679074335422
+    second: CountdownDigits_6
+  - first:
+      213: 7874714864406405948
+    second: CountdownDigits_7
+  - first:
+      213: 5594178553820809895
+    second: CountdownDigits_8
+  - first:
+      213: -1125683296815176335
+    second: CountdownDigits_9
+  - first:
+      213: 5429599291031476096
+    second: CountdownDigits_10
+  - first:
+      213: -471328751782539907
+    second: CountdownDigits_11
+  - first:
+      213: -4982999941423195882
+    second: CountdownDigits_12
+  - first:
+      213: 8905785230197764034
+    second: CountdownDigits_13
+  - first:
+      213: -985153251529259094
+    second: CountdownDigits_14
+  - first:
+      213: -996538752131171449
+    second: CountdownDigits_15
+  - first:
+      213: -7096170802377453353
+    second: CountdownDigits_16
+  - first:
+      213: 6218458205734677939
+    second: CountdownDigits_17
+  - first:
+      213: -712565315290808611
+    second: CountdownDigits_18
+  - first:
+      213: 6843338908442785994
+    second: CountdownDigits_19
+  - first:
+      213: 8531086976606574420
+    second: CountdownDigits_20
+  - first:
+      213: -3517955574281009260
+    second: CountdownDigits_21
+  - first:
+      213: -4137840075175155436
+    second: CountdownDigits_22
+  - first:
+      213: -2052707048825017213
+    second: CountdownDigits_23
+  - first:
+      213: -6326724636411219337
+    second: CountdownDigits_24
+  - first:
+      213: 8198843060654114251
+    second: CountdownDigits_25
+  - first:
+      213: 1966912017567990130
+    second: CountdownDigits_26
+  - first:
+      213: 7031375922309602732
+    second: CountdownDigits_27
+  - first:
+      213: 57096145969598860
+    second: CountdownDigits_28
+  - first:
+      213: 3125062879412187037
+    second: CountdownDigits_29
+  - first:
+      213: -7539803066727088307
+    second: CountdownDigits_30
+  - first:
+      213: 1099867127795911222
+    second: CountdownDigits_31
+  - first:
+      213: -8212345377896490546
+    second: CountdownDigits_32
+  - first:
+      213: 3728630249850731632
+    second: CountdownDigits_33
+  - first:
+      213: -1702272607803301700
+    second: CountdownDigits_34
+  - first:
+      213: 2431842335696757392
+    second: CountdownDigits_35
+  - first:
+      213: 7313230985353400478
+    second: CountdownDigits_36
+  - first:
+      213: -6678240930745167411
+    second: CountdownDigits_37
+  - first:
+      213: -7162336456065975724
+    second: CountdownDigits_38
+  - first:
+      213: 6211250419102739966
+    second: CountdownDigits_39
+  - first:
+      213: -8639603177041486550
+    second: CountdownDigits_40
+  - first:
+      213: -1718916925842012094
+    second: CountdownDigits_41
+  - first:
+      213: -7778036989710832146
+    second: CountdownDigits_42
+  - first:
+      213: 543607298706866930
+    second: CountdownDigits_43
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: CountdownDigits_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 11
+        width: 669
+        height: 681
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f902852e4220be40800000000000000
+      internalID: 5670069649891527160
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_1
+      rect:
+        serializedVersion: 2
+        x: 678
+        y: 0
+        width: 868
+        height: 716
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63cbc9131b66d55d0800000000000000
+      internalID: -3072186459569210314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_2
+      rect:
+        serializedVersion: 2
+        x: 1446
+        y: 618
+        width: 102
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4aa24f6dd613e69e0800000000000000
+      internalID: -1626308067606648156
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_3
+      rect:
+        serializedVersion: 2
+        x: 1502
+        y: 644
+        width: 28
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec0014d24db665dd0800000000000000
+      internalID: -2497690384293887794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_4
+      rect:
+        serializedVersion: 2
+        x: 1542
+        y: 618
+        width: 12
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 587ebd749c1bdf860800000000000000
+      internalID: 7565398427104438149
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_5
+      rect:
+        serializedVersion: 2
+        x: 1548
+        y: 618
+        width: 30
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6543b6783032e0310800000000000000
+      internalID: 1373073434458403926
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_6
+      rect:
+        serializedVersion: 2
+        x: 1559
+        y: 0
+        width: 598
+        height: 667
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ebacd73c3677aca50800000000000000
+      internalID: 6542172679074335422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_7
+      rect:
+        serializedVersion: 2
+        x: 716
+        y: 540
+        width: 15
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c33ae68727b984d60800000000000000
+      internalID: 7874714864406405948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_8
+      rect:
+        serializedVersion: 2
+        x: 721
+        y: 516
+        width: 18
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7aa099661c382ad40800000000000000
+      internalID: 5594178553820809895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_9
+      rect:
+        serializedVersion: 2
+        x: 811
+        y: 586
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 175adb37105c060f0800000000000000
+      internalID: -1125683296815176335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_10
+      rect:
+        serializedVersion: 2
+        x: 1406
+        y: 455
+        width: 105
+        height: 150
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 087d4a6b9cfc95b40800000000000000
+      internalID: 5429599291031476096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_11
+      rect:
+        serializedVersion: 2
+        x: 1544
+        y: 570
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7dc2995ff08579f0800000000000000
+      internalID: -471328751782539907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_12
+      rect:
+        serializedVersion: 2
+        x: 2065
+        y: 536
+        width: 32
+        height: 61
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6199daf44f3d8dab0800000000000000
+      internalID: -4982999941423195882
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_13
+      rect:
+        serializedVersion: 2
+        x: 2069
+        y: 512
+        width: 28
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2cfabd36b74b79b70800000000000000
+      internalID: 8905785230197764034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_14
+      rect:
+        serializedVersion: 2
+        x: 1548
+        y: 447
+        width: 6
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa7074956580452f0800000000000000
+      internalID: -985153251529259094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_15
+      rect:
+        serializedVersion: 2
+        x: 2063
+        y: 482
+        width: 22
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78b7f4ae8459b22f0800000000000000
+      internalID: -996538752131171449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_16
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 457
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d01bca9046558d90800000000000000
+      internalID: -7096170802377453353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_17
+      rect:
+        serializedVersion: 2
+        x: 722
+        y: 291
+        width: 16
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3bdad639ac66c4650800000000000000
+      internalID: 6218458205734677939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_18
+      rect:
+        serializedVersion: 2
+        x: 1472
+        y: 369
+        width: 13
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ddeb3defe957c16f0800000000000000
+      internalID: -712565315290808611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_19
+      rect:
+        serializedVersion: 2
+        x: 1474
+        y: 337
+        width: 17
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac8775bca7c68fe50800000000000000
+      internalID: 6843338908442785994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_20
+      rect:
+        serializedVersion: 2
+        x: 1478
+        y: 381
+        width: 41
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4579894d762846670800000000000000
+      internalID: 8531086976606574420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_21
+      rect:
+        serializedVersion: 2
+        x: 1504
+        y: 325
+        width: 58
+        height: 55
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 497006b4b06bd2fc0800000000000000
+      internalID: -3517955574281009260
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_22
+      rect:
+        serializedVersion: 2
+        x: 1510
+        y: 399
+        width: 20
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4192fc5ff507396c0800000000000000
+      internalID: -4137840075175155436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_23
+      rect:
+        serializedVersion: 2
+        x: 1510
+        y: 280
+        width: 28
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38c28d690d15383e0800000000000000
+      internalID: -2052707048825017213
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_24
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 313
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7723ffea675f238a0800000000000000
+      internalID: -6326724636411219337
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_25
+      rect:
+        serializedVersion: 2
+        x: 2075
+        y: 295
+        width: 82
+        height: 133
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc50777035428c170800000000000000
+      internalID: 8198843060654114251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_26
+      rect:
+        serializedVersion: 2
+        x: 2075
+        y: 361
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 271469f0f00eb4b10800000000000000
+      internalID: 1966912017567990130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_27
+      rect:
+        serializedVersion: 2
+        x: 2079
+        y: 358
+        width: 8
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cad9f73c527749160800000000000000
+      internalID: 7031375922309602732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_28
+      rect:
+        serializedVersion: 2
+        x: 2084
+        y: 361
+        width: 15
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c81df8a64a8dac000800000000000000
+      internalID: 57096145969598860
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_29
+      rect:
+        serializedVersion: 2
+        x: 2114
+        y: 329
+        width: 17
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d9f6f1ca1247e5b20800000000000000
+      internalID: 3125062879412187037
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_30
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 276
+        width: 6
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d4fb453fe0d3d5790800000000000000
+      internalID: -7539803066727088307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_31
+      rect:
+        serializedVersion: 2
+        x: 1518
+        y: 257
+        width: 24
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63a876c4353834f00800000000000000
+      internalID: 1099867127795911222
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_32
+      rect:
+        serializedVersion: 2
+        x: 732
+        y: 231
+        width: 9
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec998a1c363e70e80800000000000000
+      internalID: -8212345377896490546
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_33
+      rect:
+        serializedVersion: 2
+        x: 1416
+        y: 224
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 07cf0250571ceb330800000000000000
+      internalID: 3728630249850731632
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_34
+      rect:
+        serializedVersion: 2
+        x: 1502
+        y: 214
+        width: 32
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb0a10d05105068e0800000000000000
+      internalID: -1702272607803301700
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_35
+      rect:
+        serializedVersion: 2
+        x: 1486
+        y: 176
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09226f848b3afb120800000000000000
+      internalID: 2431842335696757392
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_36
+      rect:
+        serializedVersion: 2
+        x: 1353
+        y: 168
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e909e5285d0dd7560800000000000000
+      internalID: 7313230985353400478
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_37
+      rect:
+        serializedVersion: 2
+        x: 1502
+        y: 91
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc1d57e914f1253a0800000000000000
+      internalID: -6678240930745167411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_38
+      rect:
+        serializedVersion: 2
+        x: 1520
+        y: 71
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 45a7b5ed0f44a9c90800000000000000
+      internalID: -7162336456065975724
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_39
+      rect:
+        serializedVersion: 2
+        x: 1522
+        y: 97
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: efd6d99f85bc23650800000000000000
+      internalID: 6211250419102739966
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_40
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 78
+        width: 20
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2d1b106fa6f91880800000000000000
+      internalID: -8639603177041486550
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_41
+      rect:
+        serializedVersion: 2
+        x: 1518
+        y: 47
+        width: 10
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 248c7c4c92e2528e0800000000000000
+      internalID: -1718916925842012094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_42
+      rect:
+        serializedVersion: 2
+        x: 1526
+        y: 61
+        width: 16
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eedef62519cde0490800000000000000
+      internalID: -7778036989710832146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CountdownDigits_43
+      rect:
+        serializedVersion: 2
+        x: 1952
+        y: 31
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f28bb045f74b8700800000000000000
+      internalID: 543607298706866930
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      CountdownDigits_0: 5670069649891527160
+      CountdownDigits_1: -3072186459569210314
+      CountdownDigits_10: 5429599291031476096
+      CountdownDigits_11: -471328751782539907
+      CountdownDigits_12: -4982999941423195882
+      CountdownDigits_13: 8905785230197764034
+      CountdownDigits_14: -985153251529259094
+      CountdownDigits_15: -996538752131171449
+      CountdownDigits_16: -7096170802377453353
+      CountdownDigits_17: 6218458205734677939
+      CountdownDigits_18: -712565315290808611
+      CountdownDigits_19: 6843338908442785994
+      CountdownDigits_2: -1626308067606648156
+      CountdownDigits_20: 8531086976606574420
+      CountdownDigits_21: -3517955574281009260
+      CountdownDigits_22: -4137840075175155436
+      CountdownDigits_23: -2052707048825017213
+      CountdownDigits_24: -6326724636411219337
+      CountdownDigits_25: 8198843060654114251
+      CountdownDigits_26: 1966912017567990130
+      CountdownDigits_27: 7031375922309602732
+      CountdownDigits_28: 57096145969598860
+      CountdownDigits_29: 3125062879412187037
+      CountdownDigits_3: -2497690384293887794
+      CountdownDigits_30: -7539803066727088307
+      CountdownDigits_31: 1099867127795911222
+      CountdownDigits_32: -8212345377896490546
+      CountdownDigits_33: 3728630249850731632
+      CountdownDigits_34: -1702272607803301700
+      CountdownDigits_35: 2431842335696757392
+      CountdownDigits_36: 7313230985353400478
+      CountdownDigits_37: -6678240930745167411
+      CountdownDigits_38: -7162336456065975724
+      CountdownDigits_39: 6211250419102739966
+      CountdownDigits_4: 7565398427104438149
+      CountdownDigits_40: -8639603177041486550
+      CountdownDigits_41: -1718916925842012094
+      CountdownDigits_42: -7778036989710832146
+      CountdownDigits_43: 543607298706866930
+      CountdownDigits_5: 1373073434458403926
+      CountdownDigits_6: 6542172679074335422
+      CountdownDigits_7: 7874714864406405948
+      CountdownDigits_8: 5594178553820809895
+      CountdownDigits_9: -1125683296815176335
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

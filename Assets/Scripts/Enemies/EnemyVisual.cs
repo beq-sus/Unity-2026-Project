@@ -27,6 +27,7 @@ public class EnemyVisual : MonoBehaviour
 
     // Speeds the walk cycle up (wolves after a pack member dies, golem without moss).
     [HideInInspector] public float animationSpeed = 1f;
+    internal bool AnimateWhileIdle { get; set; }
 
     Transform tower;
     Vector3 basePosition;
@@ -38,6 +39,13 @@ public class EnemyVisual : MonoBehaviour
     Color flashColor;
     float flashTimer;
     float flashDuration;
+    Sprite actionWindup;
+    Sprite actionRelease;
+    Sprite meleeWindup;
+    Sprite meleeRelease;
+    float actionTime;
+    float actionWindupTime;
+    float actionLength;
 
     void Awake()
     {
@@ -46,6 +54,7 @@ public class EnemyVisual : MonoBehaviour
             basePosition = visual.transform.localPosition;
             baseScale = visual.transform.localScale;
             baseColor = visual.color;
+            ForestWalkArt.Apply(this);
         }
 
         EnemyHealth health = GetComponent<EnemyHealth>();
@@ -79,6 +88,41 @@ public class EnemyVisual : MonoBehaviour
         flashTimer = duration;
     }
 
+    internal void SetTint(Color tint)
+    {
+        baseColor = tint;
+        if (visual != null && flashTimer <= 0f)
+            visual.color = tint;
+    }
+
+    internal void SetMeleeFrames(Sprite windup, Sprite release)
+    {
+        meleeWindup = windup;
+        meleeRelease = release;
+    }
+
+    internal void PlayMelee(float windup) => PlayAction(meleeWindup, meleeRelease, windup, 0.24f);
+
+    internal void PlayMeleeImpact(float duration = 0.24f)
+    {
+        if (meleeRelease != null)
+            PlayAction(meleeRelease, meleeRelease, 0f, duration, true);
+    }
+
+    internal void PlayAction(Sprite windup, Sprite release, float windupTime, float releaseTime, bool interrupt = false)
+    {
+        if (windup == null || release == null || !animate || (!interrupt && actionTime < actionLength))
+            return;
+
+        actionWindup = windup;
+        actionRelease = release;
+        actionWindupTime = Mathf.Max(0f, windupTime);
+        actionLength = actionWindupTime + Mathf.Max(0f, releaseTime);
+        actionTime = 0f;
+    }
+
+    internal void ClearAction() => actionTime = actionLength;
+
     void Update()
     {
         if (visual == null)
@@ -103,7 +147,11 @@ public class EnemyVisual : MonoBehaviour
         {
             // Standing at the tower: settle down on the first frame.
             if (walkFrames != null && walkFrames.Length > 0)
-                visual.sprite = walkFrames[0];
+            {
+                if (AnimateWhileIdle)
+                    walkTime += Time.deltaTime * framesPerSecond * animationSpeed;
+                visual.sprite = walkFrames[AnimateWhileIdle ? (int)walkTime % walkFrames.Length : 0];
+            }
             v.localPosition = Vector3.Lerp(v.localPosition, basePosition, Time.deltaTime * 10f);
             v.localRotation = Quaternion.Slerp(v.localRotation, Quaternion.identity, Time.deltaTime * 10f);
         }
@@ -116,6 +164,11 @@ public class EnemyVisual : MonoBehaviour
             squash = Mathf.Sin(Mathf.Clamp01(squashTimer / squashDuration) * Mathf.PI) * squashAmount;
         }
         v.localScale = new Vector3(baseScale.x * (1f + squash), baseScale.y * (1f - squash), baseScale.z);
+        if (animate && actionTime < actionLength)
+        {
+            visual.sprite = actionTime < actionWindupTime ? actionWindup : actionRelease;
+            actionTime += Time.deltaTime;
+        }
 
         if (flashTimer > 0f)
         {

@@ -14,13 +14,20 @@ public class TowerHealth : MonoBehaviour
     public float attackSideDistance = 0.95f;
 
     private SpriteRenderer spriteRenderer;
+    private TowerDamageVisuals damageVisuals;
 
     private float currentHealth;
     private float fullWidth;
+    private bool useStyledHealthBar;
 
     void Awake()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
+        if (spriteRenderer != null && spriteRenderer.sprite != null && spriteRenderer.enabled)
+        {
+            damageVisuals = gameObject.AddComponent<TowerDamageVisuals>();
+            damageVisuals.Initialize(spriteRenderer);
+        }
     }
 
     public float CurrentHealth => currentHealth;
@@ -66,6 +73,7 @@ public class TowerHealth : MonoBehaviour
     void Start()
     {
         currentHealth = maxHealth;
+        useStyledHealthBar = TowerHealthBarArt.Apply(hpFillImage);
 
         if (hpFill != null)
         {
@@ -84,7 +92,7 @@ public class TowerHealth : MonoBehaviour
     // numberColor: colour of the damage number (red by default; spore poison is green).
     public void TakeDamage(float damage, Vector3? attackerPosition, Color? numberColor = null)
     {
-        if (currentHealth <= 0) return;
+        if (currentHealth <= 0 || BattlePauseMenu.IsOpen) return;
 
         if (GameManager.Instance != null &&
             GameManager.Instance.IsGameEnded)
@@ -92,13 +100,20 @@ public class TowerHealth : MonoBehaviour
 
         // Armor upgrade soaks up part of every hit.
         damage = PlayerStats.ApplyArmor(damage);
+        if (damage <= 0f) return;
 
         currentHealth -= damage;
+        if (currentHealth > 0)
+            BattleAudio.PlayTowerHit();
+        else
+            BattleAudio.PlayTowerCollapse();
         currentHealth = Mathf.Max(currentHealth, 0f);
 
         ShowDamageNumber(damage, attackerPosition, numberColor ?? DamageNumber.TowerHit);
 
         UpdateHealthBar();
+        if (damageVisuals != null)
+            damageVisuals.Hit(Mathf.Clamp01(currentHealth / maxHealth), attackerPosition);
 
         if (currentHealth <= 0)
         {
@@ -138,25 +153,26 @@ public class TowerHealth : MonoBehaviour
 
     void UpdateHealthBar()
     {
-        if (hpFill == null) return;
-
         float percentage = maxHealth > 0f
             ? Mathf.Clamp01(currentHealth / maxHealth)
             : 0f;
+        if (damageVisuals != null)
+            damageVisuals.SetHealth(percentage);
+        if (hpFill == null) return;
 
-        hpFill.SetSizeWithCurrentAnchors(
-            RectTransform.Axis.Horizontal,
-            fullWidth * percentage
-        );
+        if (useStyledHealthBar)
+            hpFillImage.fillAmount = percentage;
+        else
+            hpFill.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, fullWidth * percentage);
 
         if (hpFillImage != null)
         {
             if (percentage > 0.5f)
-                hpFillImage.color = Color.green;
+                hpFillImage.color = new Color32(148, 218, 74, 255);
             else if (percentage > 0.2f)
-                hpFillImage.color = Color.yellow;
+                hpFillImage.color = new Color32(255, 192, 63, 255);
             else
-                hpFillImage.color = Color.red;
+                hpFillImage.color = new Color32(245, 89, 67, 255);
         }
     }
 }

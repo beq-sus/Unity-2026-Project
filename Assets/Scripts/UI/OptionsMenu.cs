@@ -7,13 +7,14 @@ using UnityEngine.UI;
 /// <summary>
 /// Options panel: fullscreen, resolution, damage numbers, screen shake.
 /// Changes are pending until APPLY; closing the panel (BACK) discards them. RESET fills in defaults (still needs APPLY).
-/// Note: fullscreen/resolution changes only take effect in a built player, not in the editor Game view.
+/// In the editor, Apply previews the resolution in Game View.
 /// </summary>
 public class OptionsMenu : MonoBehaviour
 {
     // Common 16:9 sizes; only those that fit the monitor are shown, plus the monitor's native size.
     private static readonly Vector2Int[] CommonResolutions =
     {
+        new Vector2Int(960, 540),
         new Vector2Int(1280, 720),
         new Vector2Int(1600, 900),
         new Vector2Int(1920, 1080),
@@ -39,6 +40,69 @@ public class OptionsMenu : MonoBehaviour
 
     private State applied;
     private State pending;
+    private bool resolutionPreviewPending;
+
+    private static Sprite checkmark;
+
+    private void Awake()
+    {
+        foreach (Button button in GetComponentsInChildren<Button>(true))
+        {
+            if (button.name is "ResetButton" or "ApplyButton" or "BackButton")
+                DoomspireTypography.ApplyGemButton(button);
+        }
+
+        StyleToggle(fullscreenToggle);
+        StyleToggle(damageNumbersToggle);
+        StyleToggle(screenShakeToggle);
+    }
+
+    private static void StyleToggle(Toggle toggle)
+    {
+        if (toggle == null || toggle.graphic is not Image image)
+            return;
+
+        if (checkmark == null)
+            checkmark = CreateCheckmark();
+
+        image.sprite = checkmark;
+        image.type = Image.Type.Simple;
+        image.preserveAspect = true;
+        image.color = new Color32(255, 239, 193, 255);
+    }
+
+    private static Sprite CreateCheckmark()
+    {
+        const int size = 32;
+        var pixels = new Color32[size * size];
+        var start = new Vector2(6f, 15f);
+        var bend = new Vector2(13f, 8f);
+        var end = new Vector2(26f, 24f);
+
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                var point = new Vector2(x + 0.5f, y + 0.5f);
+                float distance = Mathf.Min(DistanceToStroke(point, start, bend), DistanceToStroke(point, bend, end));
+                byte alpha = (byte)Mathf.RoundToInt(255f * Mathf.Clamp01(3f - distance));
+                pixels[y * size + x] = new Color32(255, 255, 255, alpha);
+            }
+        }
+
+        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        texture.wrapMode = TextureWrapMode.Clamp;
+        texture.SetPixels32(pixels);
+        texture.Apply(false, true);
+        return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
+    }
+
+    private static float DistanceToStroke(Vector2 point, Vector2 from, Vector2 to)
+    {
+        Vector2 segment = to - from;
+        float position = Mathf.Clamp01(Vector2.Dot(point - from, segment) / segment.sqrMagnitude);
+        return Vector2.Distance(point, from + segment * position);
+    }
 
     private void OnEnable()
     {
@@ -51,6 +115,8 @@ public class OptionsMenu : MonoBehaviour
             screenShake = GameSettings.ScreenShake,
         };
         pending = applied;
+        resolutionPreviewPending = Application.isEditor &&
+            resolutions[applied.resolution] != new Vector2Int(Screen.width, Screen.height);
         SyncUI();
     }
 
@@ -75,7 +141,8 @@ public class OptionsMenu : MonoBehaviour
 
     public void Apply()
     {
-        bool displayChanged = pending.fullscreen != applied.fullscreen || pending.resolution != applied.resolution;
+        bool displayChanged = resolutionPreviewPending || pending.fullscreen != applied.fullscreen ||
+            pending.resolution != applied.resolution;
         if (displayChanged && pending.resolution >= 0 && pending.resolution < resolutions.Count)
             GameSettings.SetDisplay(resolutions[pending.resolution], pending.fullscreen);
 
@@ -83,6 +150,7 @@ public class OptionsMenu : MonoBehaviour
         if (pending.screenShake != applied.screenShake) GameSettings.ScreenShake = pending.screenShake;
 
         applied = pending;
+        resolutionPreviewPending = false;
         UpdateApplyButton();
     }
 
@@ -103,7 +171,7 @@ public class OptionsMenu : MonoBehaviour
 
     private void UpdateApplyButton()
     {
-        if (applyButton) applyButton.interactable = !pending.Equals(applied);
+        if (applyButton) applyButton.interactable = resolutionPreviewPending || !pending.Equals(applied);
     }
 
     private void BuildResolutionList()
@@ -112,6 +180,9 @@ public class OptionsMenu : MonoBehaviour
         var native = new Vector2Int(display.width, display.height);
         if (native.x <= 0 || native.y <= 0)
             native = new Vector2Int(Screen.currentResolution.width, Screen.currentResolution.height);
+
+        if (native.x <= 0 || native.y <= 0)
+            native = new Vector2Int(Mathf.Max(1, Screen.width), Mathf.Max(1, Screen.height));
 
         resolutions.Clear();
         resolutions.AddRange(CommonResolutions.Where(r => r.x <= native.x && r.y <= native.y));

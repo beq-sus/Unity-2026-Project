@@ -1,0 +1,22 @@
+Doomspire audio credits
+
+Five Armies by Kevin MacLeod (incompetech.com), CC BY 4.0. Loudness adjusted and converted to Ogg Vorbis.
+https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100875
+https://creativecommons.org/licenses/by/4.0/
+
+RPG Town from 2 Whimsical RPG Themes by Karate Studios, CC0 1.0.
+Converted to PCM WAV with a 2.5-second fade-in.
+https://opengameart.org/content/2-whimsical-rpg-themes
+
+Wolf howls by U.S. Fish and Wildlife Service, public domain. Excerpt, filtered and faded.
+https://commons.wikimedia.org/wiki/File:Wolf_howls.ogg
+
+Dog Snarl Grunt Grumble by qubodup, CC0 1.0. Excerpts, filtered and faded.
+https://opengameart.org/content/dog-snarl-grunt-grumble
+
+Boar Growls by GrWolf1129, CC BY-SA 4.0. Adapted game excerpts BoarSpawn, BoarAttack, BoarHurt and BoarDeath are licensed under CC BY-SA 4.0.
+https://commons.wikimedia.org/wiki/File:Boar.Grwls(1).ogg
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Herd of goats bleating by stephan, public domain. Excerpts, filtered and faded.
+https://commons.wikimedia.org/wiki/File:Herd_of_goats_bleating.ogg

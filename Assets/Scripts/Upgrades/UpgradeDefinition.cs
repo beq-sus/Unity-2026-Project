@@ -10,6 +10,14 @@ public enum UpgradeType
     Armor,        // +value share of enemy damage ignored per level (0.08 = 8%)
     Repair,       // heals the tower by value (can be bought again and again)
     GoldBonus,    // +value coins per kill per level (0.15 = +15%)
+    PiercingBallista,
+    StoneGuard,
+    Harpoon,
+    AnchorNet,
+    GroundRod,
+    ChainCoil,
+    CoolingCannon,
+    HeatScreen,
 }
 
 // One row of the upgrade panel. Edit these on the UpgradeShop component in the Game scene.

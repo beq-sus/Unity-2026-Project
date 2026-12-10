@@ -19,6 +19,14 @@ public static class PlayerStats
 
     // 0..1 share of enemy damage the tower ignores.
     public static float TowerArmor { get; set; }
+    public static float ArmorPiercing { get; set; }
+    public static float StoneGuard { get; set; }
+    public static float HarpoonPower { get; set; }
+    public static float AnchorNetSlow { get; set; }
+    public static float GroundRod { get; set; }
+    public static float ChainDamage { get; set; }
+    public static float CoolingPower { get; set; }
+    public static float HeatScreen { get; set; }
 
     public const float DefaultCritMultiplier = 2f;
 
@@ -29,6 +37,14 @@ public static class PlayerStats
         CritMultiplier = DefaultCritMultiplier;
         CoinMultiplier = 1f;
         TowerArmor = 0f;
+        ArmorPiercing = 0f;
+        StoneGuard = 0f;
+        HarpoonPower = 0f;
+        AnchorNetSlow = 0f;
+        GroundRod = 0f;
+        ChainDamage = 0f;
+        CoolingPower = 0f;
+        HeatScreen = 0f;
     }
 
     // Click damage before spores / golem modifiers. Rolls for a crit.
