@@ -18,6 +18,12 @@ public class ProgressData
     // Очки навыков для Skill Tree.
     public int skillPoints = 0;
 
+    // learned skills, 1 = learned
+    public int[] learnedSkills = new int[0];
+
+    // 3 star levels already paid
+    public int threeStarPointsGiven = 0;
+
     // Six encounter slots per biome: five wave enemies and the boss.
     public int encounteredEnemies = 0;
 
@@ -37,6 +43,16 @@ public class ProgressData
         highestUnlockedLevel = Math.Max(1, Math.Min(levelCount, highestUnlockedLevel));
         totalXp = Math.Max(0, totalXp);
         skillPoints = Math.Max(0, skillPoints);
+
+        int skillCount = Enum.GetValues(typeof(SkillId)).Length;
+        if (learnedSkills == null || learnedSkills.Length != skillCount)
+        {
+            int[] fixedSkills = new int[skillCount];
+            if (learnedSkills != null)
+                Array.Copy(learnedSkills, fixedSkills, Math.Min(learnedSkills.Length, skillCount));
+            learnedSkills = fixedSkills;
+        }
+        threeStarPointsGiven = Math.Max(0, threeStarPointsGiven);
         encounteredEnemies &= 0x3FFFFFFF;
     }
 }

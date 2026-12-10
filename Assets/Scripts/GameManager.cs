@@ -81,7 +81,7 @@ public class GameManager : MonoBehaviour
 
         // Level number and XP reward; waves and coins are the same on every level.
         levelConfig = LevelConfig.ForLevel(LevelSession.SelectedLevel);
-        coins = startingCoins;
+        coins = startingCoins + SkillTree.BonusStartingCoins; // skill tree coins
         defeatedEnemies = 0;
     }
 

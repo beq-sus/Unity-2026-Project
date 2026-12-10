@@ -105,7 +105,8 @@ public class LevelSelectManager : MonoBehaviour
 
     void OnSkillTreeClicked()
     {
-        SceneNames.TryLoad(SceneNames.SkillTree);
+        // open skill tree window
+        SkillTreeMenu.Open(this);
     }
 
     // --- Тестовые команды: правый клик по компоненту в Inspector во время Play Mode ---
