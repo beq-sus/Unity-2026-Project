@@ -28,7 +28,10 @@ public class EnemyHealthBar : MonoBehaviour
 
     EnemyHealth health;
     MossbackGolem golem;
+    MountainEnemy mountain;
+    WaveSpecialist specialist;
     Transform bar;
+    Vector3 barRestPosition;
     SpriteRenderer fill;
     SpriteRenderer trail;
     float width;
@@ -45,6 +48,8 @@ public class EnemyHealthBar : MonoBehaviour
     {
         health = GetComponent<EnemyHealth>();
         golem = GetComponent<MossbackGolem>();
+        mountain = GetComponent<MountainEnemy>();
+        specialist = GetComponent<WaveSpecialist>();
         health.Damaged += _ => trailDelay = 0.35f;
         Build();
     }
@@ -59,6 +64,7 @@ public class EnemyHealthBar : MonoBehaviour
         bar = new GameObject("HealthBar").transform;
         bar.SetParent(transform, false);
         bar.localPosition = new Vector3(b.center.x, top, 0f);
+        barRestPosition = bar.localPosition;
 
         const float border = 0.025f;
         Make("Background", Background, 10, -width / 2f - border, width + border * 2f, height + border * 2f);
@@ -110,6 +116,11 @@ public class EnemyHealthBar : MonoBehaviour
             bar.gameObject.SetActive(visible);
         if (!visible)
             return;
+
+        if (mountain != null)
+            bar.localPosition = barRestPosition + Vector3.up * mountain.HopHeight;
+        else if (specialist != null)
+            bar.localPosition = barRestPosition + Vector3.up * specialist.VisualLift;
 
         float target = Mathf.Clamp01(health.HealthFraction);
         shown = Mathf.MoveTowards(shown, target, Time.deltaTime * 4f);

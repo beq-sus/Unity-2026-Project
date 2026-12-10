@@ -3,7 +3,7 @@ using UnityEngine;
 // Five level configurations share the same Game.unity scene.
 // LevelSelectManager already sets LevelSession.SelectedLevel before loading Game.
 //
-// Every level has the same shape (EnemySpawner: 5 waves x 24 kills, coins start at 0).
+// Every level has the same shape (EnemySpawner: five waves with a shorter opener, coins start at 0).
 // What changes per level is how hard it is: spawn speed, enemy mix and how fast
 // enemies grow stronger from wave to wave.
 public sealed class LevelConfig
@@ -23,7 +23,7 @@ public sealed class LevelConfig
     public readonly float healthPerWave;
     public readonly float damagePerWave;
 
-    // Rotroot Ancient's HP on this level (the boss after the last wave).
+    // HP of this level's boss after the last wave.
     public readonly int bossHealth;
 
     private LevelConfig(
@@ -47,15 +47,15 @@ public sealed class LevelConfig
         switch (Mathf.Clamp(selectedLevel, 1, SaveManager.LevelCount))
         {
             case 1:
-                return new LevelConfig(1, 200, 2.2f, 65f, 30f, 0.15f, 0.08f, 1000);
+                return new LevelConfig(1, 200, 1.45f, 65f, 30f, 0.13f, 0.07f, 850);
             case 2:
-                return new LevelConfig(2, 300, 2.0f, 55f, 33f, 0.18f, 0.10f, 1400);
+                return new LevelConfig(2, 300, 1.35f, 55f, 33f, 0.15f, 0.08f, 1100);
             case 3:
-                return new LevelConfig(3, 400, 1.8f, 48f, 35f, 0.20f, 0.10f, 1800);
+                return new LevelConfig(3, 400, 1.25f, 48f, 35f, 0.17f, 0.09f, 1450);
             case 4:
-                return new LevelConfig(4, 500, 1.6f, 40f, 37f, 0.22f, 0.12f, 2300);
+                return new LevelConfig(4, 500, 1.16f, 40f, 37f, 0.18f, 0.10f, 1700);
             default:
-                return new LevelConfig(5, 600, 1.5f, 32f, 38f, 0.25f, 0.12f, 2800);
+                return new LevelConfig(5, 600, 1.08f, 32f, 38f, 0.20f, 0.11f, 2000);
         }
     }
 }

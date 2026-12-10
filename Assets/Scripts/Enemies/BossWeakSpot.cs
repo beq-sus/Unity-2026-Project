@@ -20,6 +20,7 @@ public class BossWeakSpot : MonoBehaviour
     public float hopInterval = 2.5f;
     public float damageMultiplier = 2f;
     public float size = 0.8f;
+    internal bool Sequential { get; set; }
 
     SpriteRenderer sr;
     SpriteRenderer bossSprite;
@@ -63,13 +64,15 @@ public class BossWeakSpot : MonoBehaviour
         transform.localScale = new Vector3(s, s, 1f);
     }
 
+    internal void Advance() => Hop();
+
     void Hop()
     {
         timer = hopInterval;
         if (anchors == null || anchors.Length == 0)
             return;
 
-        int next = Random.Range(0, anchors.Length);
+        int next = Sequential ? (current + 1) % anchors.Length : Random.Range(0, anchors.Length);
         if (anchors.Length > 1 && next == current)
             next = (next + 1) % anchors.Length;
         current = next;
@@ -92,7 +95,7 @@ public class BossWeakSpot : MonoBehaviour
         if (target == null || EnemyHealth.ClickBlocked())
             return;
 
-        target.Hit(damageMultiplier, transform.position + Vector3.up * 0.35f);
+        target.Hit(damageMultiplier, transform.position + Vector3.up * 0.35f, weakSpot: true);
         popTimer = 0.25f;
     }
 }

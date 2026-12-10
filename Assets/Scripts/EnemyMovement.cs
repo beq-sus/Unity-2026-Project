@@ -17,6 +17,7 @@ public class EnemyMovement : MonoBehaviour
 
     // True once the enemy stands at the foot of the tower (EnemyAttack starts hitting then).
     public bool HasArrived { get; private set; }
+    internal float TravelSpeedScale { get; set; } = 1f;
 
     private float verticalOffset;
 
@@ -53,7 +54,7 @@ public class EnemyMovement : MonoBehaviour
 
         HasArrived = false;
 
-        float step = Mathf.Min(speed * Time.deltaTime, distance);
+        float step = Mathf.Min(speed * TravelSpeedScale * Time.deltaTime, distance);
         transform.position += (Vector3)(toPoint / distance * step);
     }
 }

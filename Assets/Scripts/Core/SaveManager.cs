@@ -89,6 +89,24 @@ public static class SaveManager
         }
     }
 
+    internal static bool HasEncountered(int level, int slot) =>
+        (Data.encounteredEnemies & EncounterBit(level, slot)) != 0;
+
+    internal static void RecordEncounter(int level, int slot)
+    {
+        int bit = EncounterBit(level, slot);
+        ProgressData progress = Data;
+        if (bit == 0 || (progress.encounteredEnemies & bit) != 0)
+            return;
+
+        progress.encounteredEnemies |= bit;
+        Save();
+    }
+
+    private static int EncounterBit(int level, int slot) =>
+        level >= 1 && level <= LevelCount && slot >= 0 && slot < 6
+            ? 1 << ((level - 1) * 6 + slot) : 0;
+
     public static void ResetProgress()
     {
         if (data == null)

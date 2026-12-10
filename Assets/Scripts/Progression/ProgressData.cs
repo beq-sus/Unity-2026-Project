@@ -18,6 +18,9 @@ public class ProgressData
     // Очки навыков для Skill Tree.
     public int skillPoints = 0;
 
+    // Six encounter slots per biome: five wave enemies and the boss.
+    public int encounteredEnemies = 0;
+
     public void Normalize(int levelCount)
     {
         if (stars == null || stars.Length != levelCount)
@@ -34,5 +37,6 @@ public class ProgressData
         highestUnlockedLevel = Math.Max(1, Math.Min(levelCount, highestUnlockedLevel));
         totalXp = Math.Max(0, totalXp);
         skillPoints = Math.Max(0, skillPoints);
+        encounteredEnemies &= 0x3FFFFFFF;
     }
 }

@@ -13,26 +13,22 @@ public sealed class DoomspireVictoryOverlay : MonoBehaviour
     private static DoomspireVictoryOverlay current;
     private static Sprite roundedSprite;
     private static Sprite plaqueSprite;
-    private static Sprite glossSprite;
     private static Sprite starSprite;
 
     private RectTransform card;
     private TMP_FontAsset uiFont;
 
-    // A playful, old-school fantasy serif for the headline, reward values
-    // and buttons. Generated from the user's OS fonts at runtime; the patch
-    // does not distribute third-party font files.
-    private static TMP_FontAsset gameDisplayFont;
-    private static Material displayTextMaterial;
-    private static Material readableTextMaterial;
-    private static TMP_FontAsset materialSourceFont;
-    private static bool fontsPrepared;
     private TextMeshProUGUI title;
+    private readonly TextMeshProUGUI[] titleDepth = new TextMeshProUGUI[7];
+    private RawImage titleArtwork;
+    private Texture2D victoryHeading;
+    private Texture2D defeatHeading;
     private TextMeshProUGUI levelDescription;
     private TextMeshProUGUI xpValue;
     private TextMeshProUGUI nextLevelValue;
     private TextMeshProUGUI healthNote;
     private TextMeshProUGUI topTag;
+    private TextMeshProUGUI defeatSummary;
     private GameObject starRow;
     private GameObject rewardRow;
     private GameObject nextButtonRoot;
@@ -111,7 +107,8 @@ public sealed class DoomspireVictoryOverlay : MonoBehaviour
         current.Build();
         current.gameObject.SetActive(true);
         int level = Mathf.Clamp(LevelSession.SelectedLevel, 1, SaveManager.LevelCount);
-        current.Render(new GameManager.BattleResult(level, false));
+        current.Render(new GameManager.BattleResult(level, false, waveReached: 5, waveCount: 5,
+            coinsLeft: 48, bossHealthPercent: 37));
         Time.timeScale = 0f;
         return true;
     }
@@ -168,8 +165,6 @@ public sealed class DoomspireVictoryOverlay : MonoBehaviour
                 uiFont = oldTmp.font;
         }
 
-        PrepareGameFonts();
-
         // Leave the scene and original buttons unchanged; only hide them at runtime.
         for (int i = transform.childCount - 1; i >= 0; i--)
             transform.GetChild(i).gameObject.SetActive(false);
@@ -178,7 +173,7 @@ public sealed class DoomspireVictoryOverlay : MonoBehaviour
         card = MakeRect("DoomspireFantasyVictoryPlaque", transform,
             new Vector2(1130, 1162), Vector2.zero);
         Image plaque = card.gameObject.AddComponent<Image>();
-        Sprite artwork = LoadArtSprite("Doomspire/VictoryPlaque", Vector4.zero);
+        Sprite artwork = LoadPlaqueSprite();
         if (artwork != null)
         {
             plaque.sprite = artwork;
@@ -202,7 +197,18 @@ public sealed class DoomspireVictoryOverlay : MonoBehaviour
             new Color(0.90f, 1f, 0.57f, 1f), FontStyles.Bold);
         title = MakeText("VictoryTitle", card, "VICTORY!", 105,
             new Vector2(0, 156), new Vector2(860, 120), Gold, FontStyles.Bold);
-        AddTextShadow(title, new Color(0.13f, 0.04f, 0.08f, 0.93f), new Vector2(3, -4));
+        victoryHeading = Resources.Load<Texture2D>("Doomspire/VictoryHeading");
+        defeatHeading = Resources.Load<Texture2D>("Doomspire/DefeatHeading");
+        titleArtwork = MakeRect("BattleHeadingArtwork", card, Vector2.zero, Vector2.zero)
+            .gameObject.AddComponent<RawImage>();
+        titleArtwork.raycastTarget = false;
+        for (int i = 0; i < titleDepth.Length; i++)
+        {
+            TextMeshProUGUI layer = Instantiate(title, card, false);
+            layer.name = "TitleDepth_" + (i + 1);
+            layer.transform.SetSiblingIndex(title.transform.GetSiblingIndex());
+            titleDepth[i] = layer;
+        }
         levelDescription = MakeText("LevelDescription", card, "LEVEL 1 COMPLETE", 36,
             new Vector2(0, 70), new Vector2(800, 52), White, FontStyles.Bold);
 
@@ -253,6 +259,11 @@ public sealed class DoomspireVictoryOverlay : MonoBehaviour
         healthNote = MakeText("TowerIntegrity", card, "RATING BASED ON TOWER HEALTH", 23,
             new Vector2(0, -245), new Vector2(850, 38), White, FontStyles.Normal);
 
+        RectTransform summary = MakePanel("DefeatSummary", card, 660, 154,
+            new Color(0.17f, 0.055f, 0.24f, 0.93f), new Vector2(0, -132), true);
+        defeatSummary = MakeText("DefeatStats", summary, "", 30, Vector2.zero,
+            new Vector2(610, 133), White, FontStyles.Bold);
+
         Button next = MakeButton("NextLevelButton", card, "NEXT LEVEL", 435, 84,
             new Vector2(0, -307), Purple, 38, GoToNextLevel);
         nextButtonRoot = next.gameObject;
@@ -295,28 +306,44 @@ public sealed class DoomspireVictoryOverlay : MonoBehaviour
 
         int level = result.Level;
         bool victory = result.Victory;
-        title.text = victory ? "VICTORY!" : "GAME OVER";
-        title.color = victory ? Gold : new Color(1f, 0.42f, 0.43f);
+        RenderTitle(victory);
         levelDescription.text = victory
             ? "LEVEL " + level + " COMPLETE"
             : "LEVEL " + level + " FAILED";
-        topTag.text = victory ? "THE ENCHANTED FOREST" : "DEFEND YOUR KINGDOM";
+        string biome = level switch
+        {
+            ElementalBiome.StormLevel => "THUNDER REACH",
+            ElementalBiome.VolcanoLevel => "EMBER CRATER",
+            MountainBiome.Level => "GRANITE PASS",
+            SeaBiome.Level => "TIDAL SHOALS",
+            _ => "THE ENCHANTED FOREST"
+        };
+        topTag.text = victory ? biome : "DEFEND YOUR KINGDOM";
         if (victory && !result.ProgressSaved)
             topTag.text = "PROGRESS NOT SAVED";
 
         starRow.SetActive(victory);
         rewardRow.SetActive(victory);
         healthNote.gameObject.SetActive(victory);
+        defeatSummary.transform.parent.gameObject.SetActive(!victory);
 
         bool next = victory && result.NextLevelAvailable;
         nextButtonRoot.SetActive(next && !preview);
         bottomButtonRow.anchoredPosition = new Vector2(0, next ? -407 : -298);
-        title.rectTransform.anchoredPosition = new Vector2(0, victory ? 156 : 90);
         levelDescription.rectTransform.anchoredPosition =
             new Vector2(0, victory ? 70 : 7);
 
         if (!victory)
+        {
+            string wave = result.WaveReached > 0
+                ? (result.WaveCount > 0 ? $"{result.WaveReached} / {result.WaveCount}" : result.WaveReached.ToString())
+                : "BEFORE WAVE 1";
+            defeatSummary.text = $"WAVE REACHED: <color=#FFD05A>{wave}</color>\n" +
+                $"COINS LEFT: <color=#FFD05A>{result.CoinsLeft}</color>";
+            if (result.BossHealthPercent.HasValue)
+                defeatSummary.text += $"\nBOSS HP LEFT: <color=#FFD05A>{result.BossHealthPercent.Value}%</color>";
             return;
+        }
 
         xpValue.text = "+" + result.XpEarned + " XP";
         if (result.NextLevelNewlyUnlocked)
@@ -338,6 +365,47 @@ public sealed class DoomspireVictoryOverlay : MonoBehaviour
                 ? new Color(0.42f, 0.27f, 0.07f, 0.8f)
                 : new Color(0.19f, 0.17f, 0.24f, 0.7f);
         }
+    }
+
+    private void RenderTitle(bool victory)
+    {
+        string headline = victory ? "VICTORY!" : "GAME OVER";
+        Vector2 position = new Vector2(0, victory ? 156 : 90);
+        Texture2D artwork = victory ? victoryHeading : defeatHeading;
+        bool hasArtwork = artwork != null;
+        titleArtwork.gameObject.SetActive(hasArtwork);
+        title.gameObject.SetActive(!hasArtwork);
+        foreach (TextMeshProUGUI layer in titleDepth)
+            layer.gameObject.SetActive(!hasArtwork);
+
+        if (hasArtwork)
+        {
+            const float width = 500f;
+            titleArtwork.texture = artwork;
+            titleArtwork.rectTransform.sizeDelta = new Vector2(width, width * artwork.height / artwork.width);
+            titleArtwork.rectTransform.anchoredPosition = position;
+            return;
+        }
+
+        Color highlight = victory ? new Color(1f, 0.96f, 0.69f) : new Color(1f, 0.86f, 0.81f);
+        Color face = victory ? new Color(0.94f, 0.55f, 0.10f) : new Color(0.87f, 0.25f, 0.29f);
+        Color edge = victory ? new Color(0.66f, 0.32f, 0.08f) : new Color(0.58f, 0.15f, 0.24f);
+        Color shadow = new Color(0.17f, 0.05f, 0.14f);
+
+        for (int i = 0; i < titleDepth.Length; i++)
+        {
+            float depth = 1f - (float)i / titleDepth.Length;
+            TextMeshProUGUI layer = titleDepth[i];
+            layer.text = headline;
+            layer.color = Color.Lerp(edge, shadow, depth);
+            layer.rectTransform.anchoredPosition = position + new Vector2(8f, -11f) * depth;
+        }
+
+        title.text = headline;
+        title.color = Color.white;
+        title.enableVertexGradient = true;
+        title.colorGradient = new VertexGradient(highlight, highlight, face, face);
+        title.rectTransform.anchoredPosition = position;
     }
 
     private static void Retry()
@@ -406,111 +474,15 @@ public sealed class DoomspireVictoryOverlay : MonoBehaviour
         return r;
     }
 
-    /// <summary>
-    /// Matches the chunky outlined lettering of the Doomspire main menu.
-    /// Cooper Black (when installed) is the closest cartoon-fantasy look;
-    /// Rockwell/Georgia and other common OS fonts provide safe fallbacks.
-    /// All text remains editable/live TMP text, not a flattened image.
-    /// </summary>
-    private void PrepareGameFonts()
-    {
-        if (fontsPrepared)
-            return;
-
-        fontsPrepared = true;
-        string[] preferences =
-        {
-            "Cooper Black", "Rockwell Extra Bold", "Rockwell",
-            "Georgia", "Cambria", "Arial Rounded MT Bold", "Segoe UI Black"
-        };
-
-        try
-        {
-            string[] installed = Font.GetOSInstalledFontNames();
-            string chosen = null;
-            foreach (string candidate in preferences)
-            {
-                foreach (string available in installed)
-                {
-                    if (string.Equals(candidate, available, StringComparison.OrdinalIgnoreCase))
-                    {
-                        chosen = available;
-                        break;
-                    }
-                }
-                if (chosen != null)
-                    break;
-            }
-
-            if (chosen != null)
-            {
-                Font osFont = Font.CreateDynamicFontFromOSFont(chosen, 100);
-                if (osFont != null)
-                {
-                    osFont.hideFlags = HideFlags.DontSave;
-                    gameDisplayFont = TMP_FontAsset.CreateFontAsset(osFont);
-                    if (gameDisplayFont != null)
-                    {
-                        gameDisplayFont.hideFlags = HideFlags.DontSave;
-                        displayTextMaterial = MakeLetteringMaterial(gameDisplayFont.material,
-                            0.11f, 0.13f);
-                        Debug.Log("[DOOMSPIRE] Victory lettering: " + chosen);
-                    }
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            Debug.LogWarning("[DOOMSPIRE] OS cartoon font unavailable: " + ex.Message);
-        }
-
-        // Keep fine print readable; match the main menu's outlined SDF text.
-        if (uiFont != null)
-        {
-            materialSourceFont = uiFont;
-            readableTextMaterial = MakeLetteringMaterial(uiFont.material,
-                0.04f, 0.055f);
-        }
-    }
-
-    private static Material MakeLetteringMaterial(Material baseMaterial,
-        float faceDilate, float outlineWidth)
-    {
-        if (baseMaterial == null)
-            return null;
-        Material m = new Material(baseMaterial);
-        m.hideFlags = HideFlags.DontSave;
-        if (m.HasProperty("_FaceDilate"))
-            m.SetFloat("_FaceDilate", faceDilate);
-        if (m.HasProperty("_OutlineWidth"))
-            m.SetFloat("_OutlineWidth", outlineWidth);
-        if (m.HasProperty("_OutlineColor"))
-            m.SetColor("_OutlineColor", new Color(0.19f, 0.035f, 0.26f, 1f));
-        return m;
-    }
-
     private TextMeshProUGUI MakeText(string name, Transform parent, string value,
         float fontSize, Vector2 position, Vector2 size, Color color, FontStyles style)
     {
         RectTransform rect = MakeRect(name, parent, size, position);
         TextMeshProUGUI tmp = rect.gameObject.AddComponent<TextMeshProUGUI>();
-        // Headings and button captions use a playful chunky serif. Small labels
-        // stay on the original readable font so the panel never looks cramped.
         bool display = name == "VictoryTitle" || name == "LevelDescription" ||
-                       name == "XPValue" || name == "NextLevelValue" ||
-                       name == "Caption";
-        if (display && gameDisplayFont != null)
-        {
-            tmp.font = gameDisplayFont;
-            if (displayTextMaterial != null)
-                tmp.fontSharedMaterial = displayTextMaterial;
-        }
-        else if (uiFont != null)
-        {
+                       name == "XPValue" || name == "NextLevelValue" || name == "Caption";
+        if (uiFont != null)
             tmp.font = uiFont;
-            if (readableTextMaterial != null && materialSourceFont == uiFont)
-                tmp.fontSharedMaterial = readableTextMaterial;
-        }
         tmp.characterSpacing = name == "VictoryTitle" ? 1.1f :
             (display ? 0.3f : 0.6f);
         tmp.text = value;
@@ -521,9 +493,10 @@ public sealed class DoomspireVictoryOverlay : MonoBehaviour
         tmp.enableAutoSizing = true;
         tmp.fontSizeMin = fontSize * 0.78f;
         tmp.fontSizeMax = fontSize;
-        tmp.enableWordWrapping = false;
+        tmp.textWrappingMode = TextWrappingModes.NoWrap;
         tmp.overflowMode = TextOverflowModes.Truncate;
         tmp.raycastTarget = false;
+        DoomspireTypography.Apply(tmp, display);
         return tmp;
     }
 
@@ -531,30 +504,18 @@ public sealed class DoomspireVictoryOverlay : MonoBehaviour
         float w, float h, Vector2 position, Color color, float fontSize, Action click)
     {
         RectTransform rect = MakeRect(name, parent, new Vector2(w, h), position);
-        Image image = rect.gameObject.AddComponent<Image>();
-        Sprite glossySprite = LoadArtSprite("Doomspire/VictoryGlossButton", new Vector4(72, 54, 72, 54));
-        if (glossySprite != null)
-        {
-            image.sprite = glossySprite;
-            image.type = Image.Type.Sliced;
-            image.color = Color.white;
-        }
-        else
-        {
-            image.sprite = GetRoundedSprite();
-            image.type = Image.Type.Sliced;
-            image.color = color;
-        }
-        image.raycastTarget = true;
+        Image frame = rect.gameObject.AddComponent<Image>();
+        frame.sprite = GetRoundedSprite();
+        frame.type = Image.Type.Sliced;
+        frame.color = new Color(0.91f, 0.63f, 0.22f);
 
-        // Thin golden outer edge on the glossy purple button.
-        Outline goldRim = rect.gameObject.AddComponent<Outline>();
-        goldRim.effectColor = new Color(1.0f, 0.69f, 0.22f, 0.87f);
-        goldRim.effectDistance = new Vector2(2f, -2f);
-        goldRim.useGraphicAlpha = true;
+        RectTransform face = MakePanel("Face", rect, w - 6f, h - 6f,
+            Color.Lerp(color, new Color(0.23f, 0.06f, 0.35f), 0.45f), Vector2.zero, true);
+        MakePanel("Highlight", face, w - 36f, 2f, new Color(0.97f, 0.71f, 1f, 0.45f),
+            new Vector2(0f, h * 0.5f - 10f), false);
 
         Button button = rect.gameObject.AddComponent<Button>();
-        button.targetGraphic = image;
+        button.targetGraphic = face.GetComponent<Image>();
         button.transition = Selectable.Transition.ColorTint;
         ColorBlock colors = button.colors;
         colors.normalColor = Color.white;
@@ -564,35 +525,30 @@ public sealed class DoomspireVictoryOverlay : MonoBehaviour
         button.onClick.AddListener(() => click());
 
         TextMeshProUGUI label = MakeText("Caption", rect, caption, fontSize, Vector2.zero,
-            new Vector2(w - 22, h - 3), White, FontStyles.Bold);
-        AddTextShadow(label, new Color(0.24f, 0.015f, 0.30f, 0.9f), new Vector2(1.5f, -2.5f));
+            new Vector2(w - 40f, h - 28f), White, FontStyles.Bold);
+        label.fontSizeMin = fontSize * 0.6f;
+        label.overflowMode = TextOverflowModes.Masking;
         return button;
     }
 
-    private static Sprite LoadArtSprite(string resourcePath, Vector4 nineSliceBorder)
+    private static Sprite LoadPlaqueSprite()
     {
-        bool plaque = resourcePath.EndsWith("VictoryPlaque");
-        Sprite existing = plaque ? plaqueSprite : glossSprite;
-        if (existing != null)
-            return existing;
+        if (plaqueSprite != null)
+            return plaqueSprite;
 
-        Texture2D texture = Resources.Load<Texture2D>(resourcePath);
+        Texture2D texture = Resources.Load<Texture2D>("Doomspire/VictoryPlaque");
         if (texture == null)
             return null;
 
         // A runtime Sprite supports imported PNG textures without manual Inspector setup.
-        Sprite sprite = Sprite.Create(texture,
+        plaqueSprite = Sprite.Create(texture,
             new Rect(0, 0, texture.width, texture.height),
             new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect,
-            nineSliceBorder);
-        if (plaque)
-            plaqueSprite = sprite;
-        else
-            glossSprite = sprite;
-        return sprite;
+            Vector4.zero);
+        return plaqueSprite;
     }
 
-    private static Sprite GetRoundedSprite()
+    internal static Sprite GetRoundedSprite()
     {
         if (roundedSprite != null)
             return roundedSprite;

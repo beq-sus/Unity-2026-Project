@@ -44,10 +44,15 @@ public class GameManager : MonoBehaviour
         public readonly bool NextLevelAvailable;
         public readonly bool NextLevelNewlyUnlocked;
         public readonly bool ProgressSaved;
+        public readonly int WaveReached;
+        public readonly int WaveCount;
+        public readonly int CoinsLeft;
+        public readonly int? BossHealthPercent;
 
         public BattleResult(int level, bool victory, int stars = 0, int? towerHealthPercent = null,
             int xpEarned = 0, bool nextLevelAvailable = false, bool nextLevelNewlyUnlocked = false,
-            bool progressSaved = true)
+            bool progressSaved = true, int waveReached = 0, int waveCount = 0, int coinsLeft = 0,
+            int? bossHealthPercent = null)
         {
             Level = level;
             Victory = victory;
@@ -57,6 +62,10 @@ public class GameManager : MonoBehaviour
             NextLevelAvailable = nextLevelAvailable;
             NextLevelNewlyUnlocked = nextLevelNewlyUnlocked;
             ProgressSaved = progressSaved;
+            WaveReached = waveReached;
+            WaveCount = waveCount;
+            CoinsLeft = coinsLeft;
+            BossHealthPercent = bossHealthPercent;
         }
     }
 
@@ -164,7 +173,10 @@ public class GameManager : MonoBehaviour
 
     public void LoseGame()
     {
-        ShowEndScreen(new BattleResult(levelConfig.levelNumber, false));
+        EnemySpawner spawner = FindFirstObjectByType<EnemySpawner>();
+        ShowEndScreen(new BattleResult(levelConfig.levelNumber, false, waveReached: EnemySpawner.CurrentWave,
+            waveCount: spawner != null ? spawner.WaveCount : 0, coinsLeft: coins,
+            bossHealthPercent: spawner != null ? spawner.BossHealthPercent : null));
     }
 
     private void ShowEndScreen(BattleResult result)

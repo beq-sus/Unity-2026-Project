@@ -111,6 +111,8 @@ public class MossbackGolem : MonoBehaviour
                 visual.SetFrames(bareFrames);
             else if (bareFrames != null && bareFrames.Length > 0)
                 visual.walkFrames = bareFrames; // swapped in when it wakes
+            if (bareFrames != null && bareFrames.Length >= 3)
+                visual.SetMeleeFrames(bareFrames[1], bareFrames[2]);
             visual.animationSpeed = bareSpeedMultiplier;
         }
 

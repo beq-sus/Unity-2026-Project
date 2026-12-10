@@ -2,7 +2,7 @@ using System;
 using System.Collections;
 using UnityEngine;
 
-// Rotroot Ancient: the boss at the end of every level (EnemySpawner spawns it after the last wave).
+// Rotroot Ancient: the forest boss, spawned after the last wave of level one.
 // A huge, angry old tree that walks slowly to the tower and gets angrier as it loses HP:
 //   Phase 1 (100–66%)  ROOTS     — roots burst out of the ground and Mushroom Sprouts climb out.
 //   Phase 2 (66–33%)   HOWL      — it howls and calls Thorn Wolf packs.
@@ -54,6 +54,9 @@ public class RotrootBoss : MonoBehaviour
     EnemySpawner spawner;
     float sproutTimer;
     float packTimer;
+    private static Sprite[] newWalk;
+    private static Sprite[] actions;
+    private Sprite[] combatPoses;
 
     void Awake()
     {
@@ -68,9 +71,34 @@ public class RotrootBoss : MonoBehaviour
 
     void Start()
     {
+        InstallArtwork();
         spawner = FindFirstObjectByType<EnemySpawner>();
         sproutTimer = sproutInterval * 0.5f; // first roots soon after it appears
         packTimer = packInterval;
+    }
+
+    void InstallArtwork()
+    {
+        if (visual == null || visual.visual == null)
+            return;
+
+        Sprite original = visual.visual.sprite;
+        Sprite[] walk = ForestWalkArt.LoadFrames(ref newWalk, "RotrootWalk", original);
+        if (walk != null)
+        {
+            visual.SetFrames(walk);
+            visual.framesPerSecond = 5f;
+            visual.bobHeight = 0.012f;
+            visual.tiltDegrees = 0f;
+            rageFrames = walk;
+        }
+
+        combatPoses = ForestWalkArt.LoadFrames(ref actions, "RotrootActions", original);
+        if (combatPoses != null)
+        {
+            armourSprite = combatPoses[3];
+            visual.SetMeleeFrames(combatPoses[0], combatPoses[1]);
+        }
     }
 
     void OnDestroy()
@@ -95,6 +123,8 @@ public class RotrootBoss : MonoBehaviour
         if (sproutTimer <= 0f)
         {
             sproutTimer = sproutInterval;
+            if (visual != null && combatPoses != null)
+                visual.PlayAction(combatPoses[0], combatPoses[1], 0.38f, 0.25f);
             for (int i = 0; i < sproutsPerBurst; i++)
                 StartCoroutine(RootBurst(i));
         }
@@ -146,6 +176,7 @@ public class RotrootBoss : MonoBehaviour
         Health.damageTakenMultiplier *= armourDamageTaken;
         if (visual != null)
         {
+            visual.ClearAction();
             visual.animate = false;
             if (armourSprite != null)
                 visual.visual.sprite = armourSprite;
@@ -169,6 +200,8 @@ public class RotrootBoss : MonoBehaviour
             if (rageFrames != null && rageFrames.Length > 0)
                 visual.SetFrames(rageFrames);
             visual.animationSpeed = rageSpeedMultiplier * 0.8f;
+            if (newWalk != null && newWalk[0] != null)
+                visual.SetTint(new Color32(255, 179, 133, 255));
             visual.Flash(new Color(1f, 0.45f, 0.3f), 0.6f);
         }
 
@@ -195,6 +228,7 @@ public class RotrootBoss : MonoBehaviour
     // Roots break through the ground between the boss and the tower, then a Sprout climbs out.
     IEnumerator RootBurst(int index)
     {
+        BattleAudio.PlayCreature(gameObject, BattleAudio.CreatureCue.Attack);
         TowerHealth tower = FindFirstObjectByType<TowerHealth>();
         Vector3 from = transform.position;
         Vector3 to = tower != null ? tower.transform.position : Vector3.zero;
@@ -250,6 +284,8 @@ public class RotrootBoss : MonoBehaviour
         if (spawner == null || (GameManager.Instance != null && GameManager.Instance.IsGameEnded))
             return;
         // Wolves come from the opposite side, so the player has to look both ways.
+        if (visual != null && combatPoses != null)
+            visual.PlayAction(combatPoses[2], combatPoses[2], 0f, 0.46f, true);
         float side = transform.position.x < 0f ? 1f : -1f;
         spawner.SpawnPackAt(side * 6f, UnityEngine.Random.Range(-1.5f, 1.5f), packSize);
     }

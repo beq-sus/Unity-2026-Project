@@ -36,6 +36,7 @@ public class LevelSelectManager : MonoBehaviour
 
     void Start()
     {
+        LevelMapArt.Apply(this);
         Refresh();
     }
 
