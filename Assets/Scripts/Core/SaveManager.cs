@@ -37,6 +37,35 @@ public static class SaveManager
         data = data ?? ReadProgress(FilePath + ".bak") ?? ReadProgress(FilePath + ".tmp")
             ?? new ProgressData();
         data.Normalize(LevelCount);
+        // old saves get their points
+        if (GrantThreeStarPoints())
+            Save();
+    }
+
+    // +1 point per new 3 star level
+    static bool GrantThreeStarPoints()
+    {
+        int threeStarLevels = 0;
+        foreach (int s in data.stars)
+            if (s >= 3) threeStarLevels++;
+
+        if (threeStarLevels <= data.threeStarPointsGiven)
+            return false;
+
+        data.skillPoints += threeStarLevels - data.threeStarPointsGiven;
+        data.threeStarPointsGiven = threeStarLevels;
+        return true;
+    }
+
+    public static int ThreeStarLevelCount
+    {
+        get
+        {
+            int count = 0;
+            foreach (int s in Data.stars)
+                if (s >= 3) count++;
+            return count;
+        }
     }
 
     static ProgressData ReadProgress(string path)
@@ -149,6 +178,7 @@ public static class SaveManager
             Data.highestUnlockedLevel = level + 1;
 
         AddXp(xpReward);
+        GrantThreeStarPoints();
         return Save();
     }
 

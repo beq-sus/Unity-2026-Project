@@ -22,6 +22,9 @@ public class TowerHealth : MonoBehaviour
 
     void Awake()
     {
+        // skill tree hp
+        maxHealth += SkillTree.BonusTowerHealth;
+
         spriteRenderer = GetComponent<SpriteRenderer>();
         if (spriteRenderer != null && spriteRenderer.sprite != null && spriteRenderer.enabled)
         {

@@ -45,6 +45,9 @@ public static class PlayerStats
         ChainDamage = 0f;
         CoolingPower = 0f;
         HeatScreen = 0f;
+
+        // skill tree bonuses
+        SkillTree.ApplyToPlayerStats();
     }
 
     // Click damage before spores / golem modifiers. Rolls for a crit.
