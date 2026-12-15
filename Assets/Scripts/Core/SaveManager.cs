@@ -74,12 +74,12 @@ public static class SaveManager
             var progress = new ProgressData { version = 0, stars = null };
             JsonUtility.FromJsonOverwrite(File.ReadAllText(path), progress);
             if (progress.version < 1 || progress.stars == null)
-                throw new InvalidDataException("Отсутствуют версия или звёзды.");
+                throw new InvalidDataException("missing version or stars");
             return progress;
         }
         catch (Exception e)
         {
-            Debug.LogWarning("Не удалось прочитать " + path + ": " + e.Message);
+            Debug.LogWarning("could not read " + path + ": " + e.Message);
             return null;
         }
     }
@@ -109,7 +109,7 @@ public static class SaveManager
         }
         catch (Exception e)
         {
-            Debug.LogError("Ошибка сохранения прогресса: " + e.Message);
+            Debug.LogError("save failed: " + e.Message);
             return false;
         }
     }
@@ -141,7 +141,7 @@ public static class SaveManager
         Save();
     }
 
-    // level — номер уровня с 1.
+    // level starts at 1
     public static bool IsUnlocked(int level)
     {
         return level >= 1 && level <= Data.highestUnlockedLevel;
@@ -163,7 +163,7 @@ public static class SaveManager
     {
         if (level < 1 || level > LevelCount)
         {
-            Debug.LogWarning("CompleteLevel: неверный номер уровня " + level);
+            Debug.LogWarning("CompleteLevel: wrong level " + level);
             return false;
         }
 

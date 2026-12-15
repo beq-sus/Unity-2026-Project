@@ -2,7 +2,10 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-internal static class LevelMapArt
+// Restyles the level select map (tower art, number badges, gem buttons, Bestiary button).
+// Tools > Doomspire > Bake Level Select Look runs this once in the editor and saves the result
+// into the scene, so the Scene view looks like the game. Unbaked scenes still get it at runtime.
+public static class LevelMapArt
 {
     private static readonly Color32 Ink = new Color32(53, 29, 38, 255);
     private static readonly Color32 Cream = new Color32(255, 240, 205, 255);
@@ -12,7 +15,7 @@ internal static class LevelMapArt
     private static Sprite openTower;
     private static Sprite lockedTower;
 
-    internal static void Apply(LevelSelectManager map)
+    public static void Apply(LevelSelectManager map)
     {
         LoadTowers();
         if (frame == null)
@@ -189,7 +192,7 @@ internal static class LevelMapArt
         var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
         texture.wrapMode = TextureWrapMode.Clamp;
         texture.SetPixels32(pixels);
-        texture.Apply(false, true);
+        texture.Apply(false, false);
         return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0,
             SpriteMeshType.FullRect, new Vector4(radius, radius, radius, radius));
     }

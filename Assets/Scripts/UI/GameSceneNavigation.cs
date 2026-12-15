@@ -3,10 +3,10 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using TMPro;
 
-// Подключает кнопки навигации в сцене боя, не меняя саму сцену Game и GameManager:
+// hooks up nav buttons in the game scene:
 //   BackButton -> battle pause menu.
-//   MainMenuButton          -> главное меню (MainMenu)
-// Работает автоматически при загрузке сцены Game, ставить в сцену ничего не нужно.
+//   MainMenuButton -> main menu
+// runs on its own when the game scene loads
 public static class GameSceneNavigation
 {
     private static readonly Sprite[] HudIcons = new Sprite[3];
@@ -27,7 +27,7 @@ public static class GameSceneNavigation
         foreach (GameObject root in scene.GetRootGameObjects())
         {
             StyleBattleHud(root);
-            // true — включая выключенные объекты (EndScreen скрыт до конца боя).
+            // true = include hidden objects (end screen is hidden)
             foreach (Button button in root.GetComponentsInChildren<Button>(true))
             {
                 if (button.name == "BackButton")
@@ -164,7 +164,7 @@ public static class GameSceneNavigation
     }
     static void Bind(Button button, string sceneName)
     {
-        // Если Сердар позже сам подключит кнопку в Inspector — не дублируем.
+        // skip if the button is already set in the inspector
         if (button.onClick.GetPersistentEventCount() > 0)
             return;
 

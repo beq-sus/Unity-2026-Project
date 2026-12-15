@@ -30,10 +30,10 @@ internal sealed partial class ElementalEnemy
 
     private IEnumerator Eruption(TowerHealth tower)
     {
-        bool enraged = health.HealthFraction < 0.45f;
+        bool enraged = health.GetHealthFraction() < 0.45f;
         float windup = enraged ? 3.1f : 4.3f;
         int count = enraged ? 3 : 2;
-        Vector3 foot = tower.Bounds.center - Vector3.up * tower.Bounds.extents.y * 0.77f;
+        Vector3 foot = tower.GetBounds().center - Vector3.up * tower.GetBounds().extents.y * 0.77f;
         var vents = new SpriteRenderer[count];
         var rings = new SpriteRenderer[count];
         if (shockwave == null)
@@ -119,7 +119,7 @@ internal sealed partial class ElementalEnemy
     {
         float charge = attack.SpecialWindup(0.95f);
         float duration = attack.SpecialDuration(2.55f);
-        Vector3 point = tower.Bounds.center;
+        Vector3 point = tower.GetBounds().center;
         visual.PlayMelee(charge);
         var warning = MakeEffect("Lightning Target", point, Vector3.one * 0.6f, LightningColor);
         warning.sprite = AttackSprite(0);
@@ -172,7 +172,7 @@ internal sealed partial class ElementalEnemy
     private IEnumerator FlameBreath(TowerHealth tower)
     {
         float windup = attack.SpecialWindup(1.05f);
-        Vector3 foot = tower.Bounds.center - Vector3.up * tower.Bounds.extents.y * 0.63f;
+        Vector3 foot = tower.GetBounds().center - Vector3.up * tower.GetBounds().extents.y * 0.63f;
         visual.PlayMelee(windup);
         var scorch = MakeEffect("Scorch Warning", foot, Vector3.one * 0.75f, FlameColor * 0.7f);
         scorch.sprite = AttackSprite(2);

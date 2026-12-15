@@ -4,16 +4,19 @@ using UnityEngine.UI;
 // Управляет экраном выбора уровня: раскладывает состояния замков и кнопки Back / SKILL TREE.
 public class LevelSelectManager : MonoBehaviour
 {
-    [Header("Levels (по порядку: 1..5)")]
+    [Header("Levels (in order 1..5)")]
     public LevelNode[] levels;
 
     [Header("Buttons")]
     public Button backButton;
     public Button skillTreeButton;
 
+    // True after Tools > Doomspire > Bake Level Select Look saved the map art into the scene.
+    [HideInInspector] public bool artBaked = false;
+
     void Awake()
     {
-        // После Victory / Game Over в GameScene время остановлено — возвращаем его.
+        // game scene pauses time on victory / game over, unpause here
         Time.timeScale = 1f;
 
         foreach (LevelNode node in levels)
@@ -31,7 +34,7 @@ public class LevelSelectManager : MonoBehaviour
 
     void Start()
     {
-        LevelMapArt.Apply(this);
+        if (!artBaked) LevelMapArt.Apply(this);
         Refresh();
     }
 
@@ -52,7 +55,7 @@ public class LevelSelectManager : MonoBehaviour
         }
     }
 
-    // Текущий уровень — первый открытый, но ещё не пройденный. Если всё пройдено — последний.
+    // current level = first unlocked one not finished yet
     int CurrentLevel()
     {
         for (int level = 1; level <= SaveManager.Data.highestUnlockedLevel; level++)
@@ -86,23 +89,23 @@ public class LevelSelectManager : MonoBehaviour
         SkillTreeMenu.Open(this);
     }
 
-    // --- Тестовые команды: правый клик по компоненту в Inspector во время Play Mode ---
+    // debug: right click the component in play mode
 
-    [ContextMenu("Debug: пройти текущий уровень на 3 звезды")]
+    [ContextMenu("Debug: finish current level with 3 stars")]
     void DebugCompleteCurrent()
     {
         SaveManager.CompleteLevel(CurrentLevel(), 3);
         Refresh();
     }
 
-    [ContextMenu("Debug: пройти текущий уровень на 1 звезду")]
+    [ContextMenu("Debug: finish current level with 1 star")]
     void DebugCompleteCurrentOneStar()
     {
         SaveManager.CompleteLevel(CurrentLevel(), 1);
         Refresh();
     }
 
-    [ContextMenu("Debug: сбросить прогресс")]
+    [ContextMenu("Debug: reset progress")]
     void DebugReset()
     {
         SaveManager.ResetProgress();

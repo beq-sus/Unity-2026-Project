@@ -47,7 +47,6 @@ internal sealed class SeaEnemy : MonoBehaviour
         health = stats;
         movement = walker;
         attack = striker;
-        health.Damaged += OnDamaged;
         switch (kind)
         {
             case Kind.Shellguard:
@@ -94,10 +93,13 @@ internal sealed class SeaEnemy : MonoBehaviour
 
     private void OnDisable() => active.Remove(this);
 
-    private void OnDamaged(EnemyHealth enemy)
+    // Sent by EnemyHealth after every hit.
+    private void OnEnemyDamaged()
     {
+        if (health == null)
+            return;
         hitTime = 0.15f;
-        if (kind == Kind.TideKraken && phaseHealthFloor > 0 && enemy.CurrentHealth <= phaseHealthFloor)
+        if (kind == Kind.TideKraken && phaseHealthFloor > 0 && health.currentHealth <= phaseHealthFloor)
             Shielded = true;
         if (kind == Kind.TideEel && submerged && PlayerStats.HarpoonPower > 0f)
         {
@@ -118,7 +120,7 @@ internal sealed class SeaEnemy : MonoBehaviour
     {
         if (kind != Kind.TideKraken || phaseHealthFloor <= 0)
             return damage;
-        return Mathf.Min(damage, health.CurrentHealth - phaseHealthFloor);
+        return Mathf.Min(damage, health.currentHealth - phaseHealthFloor);
     }
 
     internal void ShowShieldHint()
@@ -159,11 +161,11 @@ internal sealed class SeaEnemy : MonoBehaviour
         age += dt;
         hitTime = Mathf.Max(0f, hitTime - dt);
         netTime = Mathf.Max(0f, netTime - dt);
-        bool moving = movement.isActiveAndEnabled && !movement.HasArrived;
+        bool moving = movement.isActiveAndEnabled && !movement.hasArrived;
         submerged = kind == Kind.TideEel && moving && age >= harpoonedUntil &&
             Mathf.Repeat(age, 2.4f) > 1.45f;
         diveProgress = Mathf.MoveTowards(diveProgress, submerged ? 1f : 0f, dt * 6f);
-        movement.TravelSpeedScale = (submerged ? 1.72f : 1f) *
+        movement.travelSpeedScale = (submerged ? 1.72f : 1f) *
             (netTime > 0f ? 1f - PlayerStats.AnchorNetSlow : 1f);
 
         if (kind == Kind.Shellguard && age >= nextShieldScan)
@@ -174,7 +176,7 @@ internal sealed class SeaEnemy : MonoBehaviour
             foreach (SeaEnemy candidate in active)
             {
                 if (candidate == this || candidate.kind >= Kind.TideKraken || candidate.health == null ||
-                    candidate.health.CurrentHealth <= 0)
+                    candidate.health.currentHealth <= 0)
                     continue;
                 float distance = (transform.position - candidate.transform.position).sqrMagnitude;
                 if (distance < best)
@@ -216,7 +218,7 @@ internal sealed class SeaEnemy : MonoBehaviour
             yield break;
 
         if (kind != Kind.Tentacle)
-            yield return new WaitUntil(() => Ended() || movement.HasArrived);
+            yield return new WaitUntil(() => Ended() || movement.hasArrived);
 
         if (kind == Kind.TideKraken)
         {
@@ -240,7 +242,7 @@ internal sealed class SeaEnemy : MonoBehaviour
         {
             Shielded = true;
             GameObject tentacle = biome.Spawn(Kind.Tentacle,
-                new Vector3(tower.transform.position.x + side * 2.35f, tower.Bounds.min.y - 1.45f, 0f));
+                new Vector3(tower.transform.position.x + side * 2.35f, tower.GetBounds().min.y - 1.45f, 0f));
             shieldTentacle = tentacle;
             EnemyHealth armHealth = tentacle.GetComponent<EnemyHealth>();
             armHealth.maxHealth = 105 + phase * 25;
@@ -256,7 +258,7 @@ internal sealed class SeaEnemy : MonoBehaviour
 
             phaseHealthFloor = Mathf.CeilToInt(health.maxHealth * thresholds[phase]);
             Shielded = false;
-            while (!Ended() && health.CurrentHealth > phaseHealthFloor)
+            while (!Ended() && health.currentHealth > phaseHealthFloor)
             {
                 float nextShot = Time.time + 1.9f;
                 yield return new WaitUntil(() => Ended() || Shielded || Time.time >= nextShot);
@@ -291,7 +293,7 @@ internal sealed class SeaEnemy : MonoBehaviour
         renderer.color = kind == Kind.BubbleJelly ? new Color32(206, 127, 250, 255) : NetTint;
         shot.transform.localScale = Vector3.one * (kind == Kind.Tentacle ? 0.44f : 0.34f);
         Vector3 from = art.bounds.center;
-        Vector3 to = tower.Bounds.center - Vector3.up * tower.Bounds.extents.y * 0.55f;
+        Vector3 to = tower.GetBounds().center - Vector3.up * tower.GetBounds().extents.y * 0.55f;
         const float duration = 0.48f;
         for (float t = 0f; t < duration && !Ended(); t += Time.deltaTime)
         {

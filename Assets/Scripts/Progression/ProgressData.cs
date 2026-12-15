@@ -1,15 +1,15 @@
 using System;
 
-// Всё, что сохраняется между запусками игры. Сериализуется в JSON через JsonUtility.
+// everything saved between sessions, stored as json (JsonUtility)
 [Serializable]
 public class ProgressData
 {
     public int version = 1;
 
-    // Номер самого дальнего открытого уровня (1..LevelCount). Первый уровень открыт сразу.
+    // furthest unlocked level, level 1 is always open
     public int highestUnlockedLevel = 1;
 
-    // Звёзды по уровням: stars[0] — уровень 1, stars[1] — уровень 2 и т.д. 0 = не пройден.
+    // stars per level, stars[0] = level 1, 0 = not finished
     public int[] stars = new int[0];
 
     // Очки навыков для Skill Tree.

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Level1
   m_EditorClassIdentifier:
   levelNumber: 1
+  biome: 0
   bossHealth: 850
   arena: {fileID: 0}
   towerArtwork: {fileID: 0}

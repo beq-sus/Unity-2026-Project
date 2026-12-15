@@ -1,11 +1,14 @@
 using System;
 using UnityEngine;
 
+public enum Biome { Forest, Mountain, Sea, Storm, Volcano }
+
 [CreateAssetMenu(menuName = "Doomspire/Level Settings")]
 public sealed class LevelConfig : ScriptableObject
 {
     [Header("Level")]
     [HideInInspector] public int levelNumber = 1;
+    public Biome biome;
     [Min(1)] public int bossHealth = 850;
     [Tooltip("Background for this level. Empty uses the forest from the Game scene.")]
     public Texture2D arena;
@@ -54,6 +57,7 @@ public sealed class LevelConfig : ScriptableObject
         Debug.LogError("Missing level settings for level " + level);
         config = CreateInstance<LevelConfig>();
         config.levelNumber = level;
+        config.biome = (Biome)(level - 1);
         return config;
     }
 

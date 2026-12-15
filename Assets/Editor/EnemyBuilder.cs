@@ -1,19 +1,16 @@
-using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>
-/// Builds the three Doomspire enemies from the sprites in Assets/Sprites/Enemies:
-///   slot 0  Enemy_MushroomSprout  — basic grunt (+ SporeCloud effect prefab)
-///   slot 1  Enemy_ThornWolf       — fast runner, spawned in packs
-///   slot 2  Enemy_MossbackGolem   — tank, disguised as a rock
-///   boss    Enemy_RotrootAncient  — boss after the last wave (with its weak spot)
-/// and puts them into the Game scene's EnemySpawner.
-/// Runs once by itself after the scripts compile (when a prefab is missing).
-/// Run again any time (e.g. after changing stats below): Tools > Doomspire > Build Enemies.
-/// </summary>
+// Builds the Doomspire forest enemies from the sprites in Assets/Sprites/Enemies:
+//   slot 0  Enemy_MushroomSprout  - basic grunt (+ SporeCloud effect prefab)
+//   slot 1  Enemy_ThornWolf       - fast runner, spawned in packs
+//   slot 2  Enemy_MossbackGolem   - tank, disguised as a rock
+//   boss    Enemy_RotrootAncient  - boss after the last wave (with its weak spot)
+// and puts them into the Game scene's EnemySpawner.
+// Runs once by itself after the scripts compile (when a prefab is missing).
+// Run it again any time (e.g. after changing stats below): Tools > Doomspire > Build Enemies.
 [InitializeOnLoad]
 public static class EnemyBuilder
 {
@@ -21,32 +18,32 @@ public static class EnemyBuilder
     const string EnemyDir = "Assets/Prefabs/Enemies";
     const string SporePrefabPath = "Assets/Prefabs/Effects/SporeCloud.prefab";
     const string GameScenePath = "Assets/Scenes/Game.unity";
+    const string BossPrefabPath = "Assets/Prefabs/Enemies/Enemy_RotrootAncient.prefab";
     const float PixelsPerUnit = 256f;
     const float BossPixelsPerUnit = 512f; // boss frames are 512 px, so they are 1 unit too
-    const string BossPrefabPath = EnemyDir + "/Enemy_RotrootAncient.prefab";
 
-    static readonly string[] PrefabPaths =
+    static string[] prefabPaths =
     {
-        EnemyDir + "/Enemy_MushroomSprout.prefab",
-        EnemyDir + "/Enemy_ThornWolf.prefab",
-        EnemyDir + "/Enemy_MossbackGolem.prefab",
+        "Assets/Prefabs/Enemies/Enemy_MushroomSprout.prefab",
+        "Assets/Prefabs/Enemies/Enemy_ThornWolf.prefab",
+        "Assets/Prefabs/Enemies/Enemy_MossbackGolem.prefab",
     };
 
+    // Runs when the editor loads the scripts. Waits until the editor is ready, then checks the prefabs.
     static EnemyBuilder()
     {
-        EditorApplication.delayCall += () =>
-        {
-            if (EditorApplication.isPlayingOrWillChangePlaymode)
-                return;
-            foreach (string path in new List<string>(PrefabPaths) { BossPrefabPath })
-            {
-                if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null)
-                {
-                    Build();
-                    return;
-                }
-            }
-        };
+        EditorApplication.delayCall += BuildIfMissing;
+    }
+
+    static void BuildIfMissing()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+
+        bool missing = AssetDatabase.LoadAssetAtPath<GameObject>(BossPrefabPath) == null;
+        foreach (string path in prefabPaths)
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null) missing = true;
+
+        if (missing) Build();
     }
 
     [MenuItem("Tools/Doomspire/Build Enemies")]
@@ -61,16 +58,14 @@ public static class EnemyBuilder
         EnsureFolder("Assets/Prefabs/Effects");
         EnsureFolder(EnemyDir);
 
-        var prefabs = new[]
-        {
-            BuildMushroomSprout(),
-            BuildThornWolf(),
-            BuildMossbackGolem(),
-        };
+        GameObject[] prefabs = new GameObject[3];
+        prefabs[0] = BuildMushroomSprout();
+        prefabs[1] = BuildThornWolf();
+        prefabs[2] = BuildMossbackGolem();
 
-        foreach (GameObject p in prefabs)
+        foreach (GameObject prefab in prefabs)
         {
-            if (p == null)
+            if (prefab == null)
             {
                 Debug.LogError("[EnemyBuilder] Sprites missing in " + SpriteDir + "; nothing assigned.");
                 return;
@@ -89,30 +84,27 @@ public static class EnemyBuilder
 
     static GameObject BuildMushroomSprout()
     {
-        Sprite[] frames = { Sprite("MushroomSprout_0"), Sprite("MushroomSprout_1") };
-        Sprite puff = Sprite("SporePuff");
-        if (frames[0] == null || frames[1] == null || puff == null)
-            return null;
+        Sprite[] frames = { LoadSprite("MushroomSprout_0"), LoadSprite("MushroomSprout_1") };
+        Sprite puff = LoadSprite("SporePuff");
+        if (frames[0] == null || frames[1] == null || puff == null) return null;
 
         GameObject root = NewEnemy("Enemy_MushroomSprout",
             speed: 1.5f, damage: 5f, attackInterval: 1f,
             hp: 20, reward: 10, colliderRadius: 0.36f, attackSpread: 0.25f);
 
-        EnemyVisual visual = AddVisual(root, frames, scale: 0.85f,
-            fps: 5f, bob: 0.05f, tilt: 8f, flip: false);
+        AddVisual(root, frames, scale: 0.85f, fps: 5f, bob: 0.05f, tilt: 8f, flip: false);
 
-        var sprout = root.AddComponent<MushroomSprout>();
+        MushroomSprout sprout = root.AddComponent<MushroomSprout>();
         sprout.sporeCloudPrefab = BuildSporeCloud(puff);
         sprout.sporesFromWave = 2;
 
-        return Save(root, PrefabPaths[0]);
+        return Save(root, prefabPaths[0]);
     }
 
     static GameObject BuildThornWolf()
     {
-        Sprite[] frames = { Sprite("ThornWolf_0"), Sprite("ThornWolf_1") };
-        if (frames[0] == null || frames[1] == null)
-            return null;
+        Sprite[] frames = { LoadSprite("ThornWolf_0"), LoadSprite("ThornWolf_1") };
+        if (frames[0] == null || frames[1] == null) return null;
 
         // Very fast, one click to kill, nibbles the tower.
         GameObject root = NewEnemy("Enemy_ThornWolf",
@@ -121,19 +113,19 @@ public static class EnemyBuilder
 
         AddVisual(root, frames, scale: 1.2f, fps: 10f, bob: 0.06f, tilt: 4f, flip: true);
 
-        var wolf = root.AddComponent<ThornWolf>();
+        ThornWolf wolf = root.AddComponent<ThornWolf>();
         wolf.speedBonusPerDeath = 0.3f;
         wolf.maxSpeedMultiplier = 2.2f;
 
-        return Save(root, PrefabPaths[1]);
+        return Save(root, prefabPaths[1]);
     }
 
     static GameObject BuildMossbackGolem()
     {
-        Sprite[] frames = { Sprite("MossbackGolem_0"), Sprite("MossbackGolem_1") };
-        Sprite[] bare = { Sprite("MossbackGolem_Bare_0"), Sprite("MossbackGolem_Bare_1") };
-        Sprite rock = Sprite("MossbackGolem_Rock");
-        Sprite moss = Sprite("MossChunk");
+        Sprite[] frames = { LoadSprite("MossbackGolem_0"), LoadSprite("MossbackGolem_1") };
+        Sprite[] bare = { LoadSprite("MossbackGolem_Bare_0"), LoadSprite("MossbackGolem_Bare_1") };
+        Sprite rock = LoadSprite("MossbackGolem_Rock");
+        Sprite moss = LoadSprite("MossChunk");
         if (frames[0] == null || frames[1] == null || bare[0] == null || bare[1] == null || rock == null || moss == null)
             return null;
 
@@ -148,7 +140,7 @@ public static class EnemyBuilder
 
         AddVisual(root, frames, scale: 1.8f, fps: 3f, bob: 0.03f, tilt: 3f, flip: true);
 
-        var golem = root.AddComponent<MossbackGolem>();
+        MossbackGolem golem = root.AddComponent<MossbackGolem>();
         golem.startDisguised = true;
         golem.rockSprite = rock;
         golem.dormantTime = new Vector2(2f, 3.5f);
@@ -158,20 +150,22 @@ public static class EnemyBuilder
         golem.bareSpeedMultiplier = 1.8f;
         golem.bareDamageTakenMultiplier = 1.5f;
 
-        return Save(root, PrefabPaths[2]);
+        return Save(root, prefabPaths[2]);
     }
 
     static GameObject BuildRotrootAncient()
     {
-        Sprite[] frames = { Sprite("RotrootAncient_0", BossPixelsPerUnit), Sprite("RotrootAncient_1", BossPixelsPerUnit) };
-        Sprite[] rage = { Sprite("RotrootAncient_Rage_0", BossPixelsPerUnit), Sprite("RotrootAncient_Rage_1", BossPixelsPerUnit) };
-        Sprite armour = Sprite("RotrootAncient_Armor", BossPixelsPerUnit);
-        Sprite bark = Sprite("BarkChunk");
-        Sprite knot = Sprite("RotrootWeakSpot");
-        Sprite roots = Sprite("RootBurst");
+        Sprite[] frames = { LoadSprite("RotrootAncient_0", BossPixelsPerUnit), LoadSprite("RotrootAncient_1", BossPixelsPerUnit) };
+        Sprite[] rage = { LoadSprite("RotrootAncient_Rage_0", BossPixelsPerUnit), LoadSprite("RotrootAncient_Rage_1", BossPixelsPerUnit) };
+        Sprite armour = LoadSprite("RotrootAncient_Armor", BossPixelsPerUnit);
+        Sprite bark = LoadSprite("BarkChunk");
+        Sprite knot = LoadSprite("RotrootWeakSpot");
+        Sprite roots = LoadSprite("RootBurst");
         if (frames[0] == null || frames[1] == null || rage[0] == null || rage[1] == null ||
             armour == null || bark == null || knot == null || roots == null)
+        {
             return null;
+        }
 
         // Very slow, hits hard. HP is set per level by EnemySpawner (LevelConfig.bossHealth).
         GameObject root = NewEnemy("Enemy_RotrootAncient",
@@ -179,7 +173,8 @@ public static class EnemyBuilder
             hp: 1000, reward: 300, colliderRadius: 1.4f, attackSpread: 0.1f);
         root.GetComponent<EnemyMovement>().sideOffset = 1.4f;
         root.GetComponent<CircleCollider2D>().offset = new Vector2(0f, 1.25f);
-        var health = root.GetComponent<EnemyHealth>();
+
+        EnemyHealth health = root.GetComponent<EnemyHealth>();
         health.showHealthBar = false; // it has the big bar at the bottom of the screen
         health.waveScaling = 0f;
 
@@ -188,43 +183,43 @@ public static class EnemyBuilder
         visual.visual.transform.localPosition = new Vector3(0f, 1.35f, 0f);
         visual.squashAmount = 0.08f;
 
-        var boss = root.AddComponent<RotrootBoss>();
+        RotrootBoss boss = root.AddComponent<RotrootBoss>();
         boss.rootBurstSprite = roots;
         boss.armourSprite = armour;
         boss.rageFrames = rage;
         boss.barkChunkSprite = bark;
 
         // Weak spot: glowing knot that hops around the body.
-        var spot = new GameObject("WeakSpot");
+        GameObject spot = new GameObject("WeakSpot");
         spot.transform.SetParent(root.transform, false);
-        var sr = spot.AddComponent<SpriteRenderer>();
-        sr.sprite = knot;
-        sr.sortingOrder = 3;
-        var spotCollider = spot.AddComponent<CircleCollider2D>();
+        SpriteRenderer spotRenderer = spot.AddComponent<SpriteRenderer>();
+        spotRenderer.sprite = knot;
+        spotRenderer.sortingOrder = 3;
+        CircleCollider2D spotCollider = spot.AddComponent<CircleCollider2D>();
         spotCollider.radius = 0.45f;
-        var weak = spot.AddComponent<BossWeakSpot>();
-        weak.target = health;
+        BossWeakSpot weakSpot = spot.AddComponent<BossWeakSpot>();
+        weakSpot.target = health;
 
         return Save(root, BossPrefabPath);
     }
 
     static SporeCloud BuildSporeCloud(Sprite puff)
     {
-        var root = new GameObject("SporeCloud");
-        var cloud = root.AddComponent<SporeCloud>();
+        GameObject root = new GameObject("SporeCloud");
+        SporeCloud cloud = root.AddComponent<SporeCloud>();
         cloud.radius = 1.3f;
         cloud.duration = 2.5f;
         cloud.attackMultiplier = 0.5f;
         cloud.towerDamage = 2f;
         cloud.damageInterval = 0.5f;
 
-        var visual = new GameObject("Visual");
+        GameObject visual = new GameObject("Visual");
         visual.transform.SetParent(root.transform, false);
-        var sr = visual.AddComponent<SpriteRenderer>();
-        sr.sprite = puff;
-        sr.sortingOrder = 2; // over enemies, so it reads as a cloud they stand in
-        sr.color = new Color(1f, 1f, 1f, 0.8f);
-        cloud.visual = sr;
+        SpriteRenderer renderer = visual.AddComponent<SpriteRenderer>();
+        renderer.sprite = puff;
+        renderer.sortingOrder = 2; // over enemies, so it reads as a cloud they stand in
+        renderer.color = new Color(1f, 1f, 1f, 0.8f);
+        cloud.visual = renderer;
 
         GameObject prefab = Save(root, SporePrefabPath);
         return prefab.GetComponent<SporeCloud>();
@@ -232,42 +227,44 @@ public static class EnemyBuilder
 
     // ---------------------------------------------------------------- shared parts
 
+    // An enemy object with movement, attack, health and a click collider.
     static GameObject NewEnemy(string name, float speed, float damage, float attackInterval,
         int hp, int reward, float colliderRadius, float attackSpread)
     {
-        var root = new GameObject(name);
+        GameObject root = new GameObject(name);
 
-        var move = root.AddComponent<EnemyMovement>();
+        EnemyMovement move = root.AddComponent<EnemyMovement>();
         move.speed = speed;
         move.attackSpread = attackSpread;
 
-        var attack = root.AddComponent<EnemyAttack>();
+        EnemyAttack attack = root.AddComponent<EnemyAttack>();
         attack.damage = damage;
         attack.attackInterval = attackInterval;
 
-        var health = root.AddComponent<EnemyHealth>();
+        EnemyHealth health = root.AddComponent<EnemyHealth>();
         health.maxHealth = hp;
         health.clickDamage = 10;
         health.rewardCoins = reward;
 
-        var collider = root.AddComponent<CircleCollider2D>();
+        CircleCollider2D collider = root.AddComponent<CircleCollider2D>();
         collider.radius = colliderRadius;
 
         return root;
     }
 
+    // A "Visual" child with the sprite, plus the EnemyVisual animator on the root.
     static EnemyVisual AddVisual(GameObject root, Sprite[] frames, float scale,
         float fps, float bob, float tilt, bool flip)
     {
-        var child = new GameObject("Visual");
+        GameObject child = new GameObject("Visual");
         child.transform.SetParent(root.transform, false);
         child.transform.localScale = new Vector3(scale, scale, 1f);
-        var sr = child.AddComponent<SpriteRenderer>();
-        sr.sprite = frames[0];
-        sr.sortingOrder = 1; // same as the other enemies
+        SpriteRenderer renderer = child.AddComponent<SpriteRenderer>();
+        renderer.sprite = frames[0];
+        renderer.sortingOrder = 1; // same as the other enemies
 
-        var visual = root.AddComponent<EnemyVisual>();
-        visual.visual = sr;
+        EnemyVisual visual = root.AddComponent<EnemyVisual>();
+        visual.visual = renderer;
         visual.walkFrames = frames;
         visual.framesPerSecond = fps;
         visual.bobHeight = bob;
@@ -276,6 +273,7 @@ public static class EnemyBuilder
         return visual;
     }
 
+    // Saves the object as a prefab file and deletes the scene copy.
     static GameObject Save(GameObject root, string path)
     {
         GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
@@ -287,9 +285,9 @@ public static class EnemyBuilder
 
     static void AssignToGameScene(GameObject[] prefabs, GameObject boss)
     {
+        // Open the Game scene in the background if it isn't open.
         Scene scene = SceneManager.GetSceneByPath(GameScenePath);
         bool openedHere = false;
-
         if (!scene.IsValid() || !scene.isLoaded)
         {
             scene = EditorSceneManager.OpenScene(GameScenePath, OpenSceneMode.Additive);
@@ -305,52 +303,53 @@ public static class EnemyBuilder
         }
 
         if (spawner == null)
-        {
             Debug.LogWarning("[EnemyBuilder] No EnemySpawner in " + GameScenePath + "; add the prefabs by hand.");
-        }
         else
         {
-            var so = new SerializedObject(spawner);
+            // Change the fields through SerializedObject, so Unity saves them with the scene.
+            SerializedObject so = new SerializedObject(spawner);
             SerializedProperty list = so.FindProperty("enemyPrefabs");
             list.arraySize = prefabs.Length;
             for (int i = 0; i < prefabs.Length; i++)
                 list.GetArrayElementAtIndex(i).objectReferenceValue = prefabs[i];
-            if (boss != null)
-                so.FindProperty("bossPrefab").objectReferenceValue = boss;
+            if (boss != null) so.FindProperty("bossPrefab").objectReferenceValue = boss;
             so.ApplyModifiedProperties();
             EditorSceneManager.MarkSceneDirty(scene);
 
             // Don't save someone's unsaved work in the Game scene behind their back.
-            if (!wasDirty)
-                EditorSceneManager.SaveScene(scene);
+            if (!wasDirty) EditorSceneManager.SaveScene(scene);
             else
-                Debug.Log("[EnemyBuilder] Game scene had unsaved changes — enemies assigned, save the scene to keep them.");
+                Debug.Log("[EnemyBuilder] Game scene had unsaved changes - enemies assigned, save the scene to keep them.");
         }
 
-        if (openedHere)
-            EditorSceneManager.CloseScene(scene, true);
+        if (openedHere) EditorSceneManager.CloseScene(scene, true);
     }
 
     // ---------------------------------------------------------------- helpers
 
-    static Sprite Sprite(string name, float pixelsPerUnit = PixelsPerUnit)
+    static Sprite LoadSprite(string name)
+    {
+        return LoadSprite(name, PixelsPerUnit);
+    }
+
+    // Loads a sprite and fixes its import settings (sprite, no mipmaps, transparent) when needed.
+    static Sprite LoadSprite(string name, float pixelsPerUnit)
     {
         string path = SpriteDir + "/" + name + ".png";
-        var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+        TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
         if (importer == null)
         {
             AssetDatabase.ImportAsset(path);
             importer = AssetImporter.GetAtPath(path) as TextureImporter;
-            if (importer == null)
-                return null;
+            if (importer == null) return null;
         }
 
-        bool changed = importer.textureType != TextureImporterType.Sprite
-                       || importer.spriteImportMode != SpriteImportMode.Single
-                       || !Mathf.Approximately(importer.spritePixelsPerUnit, pixelsPerUnit)
-                       || importer.mipmapEnabled
-                       || !importer.alphaIsTransparency;
-        if (changed)
+        bool wrongSettings = importer.textureType != TextureImporterType.Sprite
+                             || importer.spriteImportMode != SpriteImportMode.Single
+                             || !Mathf.Approximately(importer.spritePixelsPerUnit, pixelsPerUnit)
+                             || importer.mipmapEnabled
+                             || !importer.alphaIsTransparency;
+        if (wrongSettings)
         {
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
@@ -364,10 +363,10 @@ public static class EnemyBuilder
         return AssetDatabase.LoadAssetAtPath<Sprite>(path);
     }
 
+    // Creates a folder (and its parent folders) if it doesn't exist yet.
     static void EnsureFolder(string path)
     {
-        if (AssetDatabase.IsValidFolder(path))
-            return;
+        if (AssetDatabase.IsValidFolder(path)) return;
         string parent = System.IO.Path.GetDirectoryName(path).Replace('\\', '/');
         EnsureFolder(parent);
         AssetDatabase.CreateFolder(parent, System.IO.Path.GetFileName(path));

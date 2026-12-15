@@ -1,7 +1,6 @@
-// Передаёт выбранный на карте уровень в GameScene.
-// В GameScene (позже LevelManager) читает LevelSession.SelectedLevel, чтобы загрузить нужные данные уровня.
+// passes the level picked on the map to the game scene
 public static class LevelSession
 {
-    // Номер уровня с 1. Если GameScene запущена напрямую из редактора — будет 1.
+    // starts at 1, stays 1 if game scene is opened directly
     public static int SelectedLevel = 1;
 }

@@ -1,6 +1,6 @@
-
 using UnityEngine;
 
+// Hits the tower every attackInterval seconds once the enemy has reached it.
 public class EnemyAttack : MonoBehaviour
 {
     public TowerHealth target;
@@ -20,10 +20,11 @@ public class EnemyAttack : MonoBehaviour
     internal float SpecialCooldown(float fallback) => specialCooldown > 0f ? specialCooldown : fallback;
 
     private float timer = 0f;
+    private bool windingUp = false;
+
     private EnemyMovement movement;
     private MountainEnemy mountain;
     private EnemyVisual visual;
-    private bool windingUp;
 
     void Start()
     {
@@ -31,36 +32,30 @@ public class EnemyAttack : MonoBehaviour
         mountain = GetComponent<MountainEnemy>();
         visual = GetComponent<EnemyVisual>();
 
-        // Автоматически находим башню
+        // Find the tower automatically.
         if (target == null)
         {
             target = FindFirstObjectByType<TowerHealth>();
-
-            if (target == null)
-                Debug.LogError("EnemyAttack: Tower not found!");
+            if (target == null) Debug.LogError("EnemyAttack: Tower not found!");
         }
     }
 
     void Update()
     {
-        if (target == null)
-            return;
+        if (target == null) return;
 
-        // Attack once standing at the foot of the tower.
-        // (Without EnemyMovement, fall back to the distance from the tower's centre.)
-        bool inRange = movement != null
-            ? movement.HasArrived
-            : Vector2.Distance(transform.position, target.transform.position) <= attackRange;
-
-        if (!inRange)
+        if (!IsInRange())
         {
             timer = 0f;
             windingUp = false;
             return;
         }
 
-        timer += Time.deltaTime;
-        if (visual != null && !windingUp && timer >= Mathf.Max(0f, attackInterval - 0.32f))
+        timer = timer + Time.deltaTime;
+
+        // Start the swing animation a moment (0.32 s) before the hit lands.
+        float windUpTime = Mathf.Max(0f, attackInterval - 0.32f);
+        if (visual != null && !windingUp && timer >= windUpTime)
         {
             windingUp = true;
             visual.PlayMelee(Mathf.Max(0f, attackInterval - timer));
@@ -70,12 +65,20 @@ public class EnemyAttack : MonoBehaviour
         {
             timer = 0f;
             windingUp = false;
-            if (visual != null)
-                visual.PlayMeleeImpact();
-            if (mountain != null)
-                mountain.PlayMeleeStrike();
+
+            if (visual != null) visual.PlayMeleeImpact();
+            if (mountain != null) mountain.PlayMeleeStrike();
             BattleAudio.PlayCreature(gameObject, BattleAudio.CreatureCue.Attack);
             target.TakeDamage(damage, transform.position);
         }
+    }
+
+    // Attack once standing at the foot of the tower.
+    // (Without EnemyMovement, use the distance from the tower's centre instead.)
+    bool IsInRange()
+    {
+        if (movement != null) return movement.hasArrived;
+        float distance = Vector2.Distance(transform.position, target.transform.position);
+        return distance <= attackRange;
     }
 }

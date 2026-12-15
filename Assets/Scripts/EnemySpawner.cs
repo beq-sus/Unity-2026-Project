@@ -52,10 +52,11 @@ public partial class EnemySpawner : MonoBehaviour
     private ElementalBiome waveVolcano;
     internal int WaveCount => levelConfig != null ? Mathf.Max(1, levelConfig.enemiesByWave.Length) : 5;
     internal int? BossHealthPercent => activeBoss != null
-        ? Mathf.Clamp(Mathf.CeilToInt(activeBoss.HealthFraction * 100f), 0, 100) : null;
+        ? Mathf.Clamp(Mathf.CeilToInt(activeBoss.GetHealthFraction() * 100f), 0, 100) : null;
 
     internal void TrackWaveEnemy(GameObject enemy) => waveEnemies.Add(enemy);
-    private bool HasBoss => elemental != null || mountain != null || sea != null || (levelConfig.levelNumber == 1 && bossPrefab != null);
+    private int NativeBiomeLevel => (int)levelConfig.biome + 1;
+    private bool HasBoss => elemental != null || mountain != null || sea != null || (NativeBiomeLevel == 1 && bossPrefab != null);
 
     private List<GameObject> waveEnemies =
         new List<GameObject>();
@@ -90,17 +91,17 @@ public partial class EnemySpawner : MonoBehaviour
 
         ApplyArena();
 
-        if (levelConfig.levelNumber == MountainBiome.Level)
+        if (NativeBiomeLevel == MountainBiome.Level)
         {
             mountain = new MountainBiome(enemyPrefabs[0]);
         }
-        else if (levelConfig.levelNumber == SeaBiome.Level)
+        else if (NativeBiomeLevel == SeaBiome.Level)
         {
             sea = new SeaBiome(enemyPrefabs[0]);
         }
-        else if (levelConfig.levelNumber == ElementalBiome.StormLevel || levelConfig.levelNumber == ElementalBiome.VolcanoLevel)
+        else if (NativeBiomeLevel == ElementalBiome.StormLevel || NativeBiomeLevel == ElementalBiome.VolcanoLevel)
         {
-            elemental = new ElementalBiome(levelConfig.levelNumber, enemyPrefabs[0], this);
+            elemental = new ElementalBiome(NativeBiomeLevel, enemyPrefabs[0], this);
         }
 
         Debug.Log("LEVEL " + levelConfig.levelNumber + " STARTED - " +
@@ -136,7 +137,7 @@ public partial class EnemySpawner : MonoBehaviour
 
             Canvas canvas = waveText != null ? waveText.canvas : FindFirstObjectByType<Canvas>();
             if (!fixedWave)
-                yield return EnemyWaveCard.Preview(canvas, levelConfig.levelNumber, wave, GameEnded);
+                yield return EnemyWaveCard.Preview(canvas, NativeBiomeLevel, wave, GameEnded);
             if (GameEnded())
                 yield break;
 
@@ -339,7 +340,7 @@ public partial class EnemySpawner : MonoBehaviour
 
         float x = Random.value < 0.5f ? -5f : 5f;
         float y = Random.Range(-2f, 2f);
-        bool forestPrefab = levelConfig.levelNumber == 1 && type < enemyPrefabs.Length;
+        bool forestPrefab = NativeBiomeLevel == 1 && type < enemyPrefabs.Length;
         int placesForPack = remaining - typesToIntroduce;
         bool isPack = allowPack && forestPrefab && placesForPack >= minPackSize &&
             enemyPrefabs[type].GetComponent<ThornWolf>() != null;
@@ -347,10 +348,10 @@ public partial class EnemySpawner : MonoBehaviour
 
         if (!isPack)
         {
-            GameObject enemy = CreateCatalogEnemy(levelConfig.levelNumber, type, type, new Vector3(x, y, 0f));
+            GameObject enemy = CreateCatalogEnemy(NativeBiomeLevel, type, type, new Vector3(x, y, 0f));
             ScaleEnemy(enemy, type);
             waveEnemies.Add(enemy);
-            SaveManager.RecordEncounter(levelConfig.levelNumber, type);
+            SaveManager.RecordEncounter(NativeBiomeLevel, type);
             return 1;
         }
 
@@ -385,7 +386,7 @@ public partial class EnemySpawner : MonoBehaviour
 
         ThornWolf.FormPack(members);
         if (size > 0)
-            SaveManager.RecordEncounter(summoned ? 1 : levelConfig.levelNumber, 1);
+            SaveManager.RecordEncounter(summoned ? 1 : NativeBiomeLevel, 1);
         return size;
     }
 
@@ -434,10 +435,10 @@ public partial class EnemySpawner : MonoBehaviour
         // The boss walks in from one side.
         float side = Random.value < 0.5f ? -1f : 1f;
         Vector3 entrance = new Vector3(side * bossSpawnDistance, -0.3f, 0f);
-        GameObject boss = CreateCatalogEnemy(levelConfig.levelNumber, 5, 5, entrance);
+        GameObject boss = CreateCatalogEnemy(NativeBiomeLevel, 5, 5, entrance);
         EnemyHealth health = boss.GetComponent<EnemyHealth>();
         activeBoss = health;
-        SaveManager.RecordEncounter(levelConfig.levelNumber, 5);
+        SaveManager.RecordEncounter(NativeBiomeLevel, 5);
         if (health != null)
         {
             // HP comes from the level; damage to the tower grows like the last wave's.

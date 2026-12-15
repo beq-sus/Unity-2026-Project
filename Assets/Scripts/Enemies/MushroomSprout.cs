@@ -11,12 +11,8 @@ public class MushroomSprout : MonoBehaviour
     public SporeCloud sporeCloudPrefab;
     public int sporesFromWave = 2;
 
-    void Awake()
-    {
-        GetComponent<EnemyHealth>().Died += OnDied;
-    }
-
-    void OnDied(EnemyHealth _)
+    // Sent by EnemyHealth right before this enemy is destroyed.
+    void OnEnemyDied()
     {
         if (sporeCloudPrefab == null || EnemySpawner.CurrentWave < sporesFromWave)
             return;
