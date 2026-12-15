@@ -5,7 +5,7 @@ using UnityEngine;
 // Sits a little in front of the boss (z = -0.1) so its collider gets the click first.
 [RequireComponent(typeof(SpriteRenderer))]
 [RequireComponent(typeof(CircleCollider2D))]
-public class BossWeakSpot : MonoBehaviour
+public class BossWeakSpot : MonoBehaviour, IWorldClickable
 {
     public EnemyHealth target;
     [Tooltip("Spots on the body, in the boss's local space, for a boss facing right.")]
@@ -90,7 +90,7 @@ public class BossWeakSpot : MonoBehaviour
         transform.localPosition = new Vector3(a.x, a.y, -0.1f);
     }
 
-    void OnMouseDown()
+    public void OnWorldClick()
     {
         if (target == null || EnemyHealth.ClickBlocked())
             return;

@@ -132,7 +132,7 @@ internal sealed class MountainEnemy : MonoBehaviour
             return 1.9f;
         if (kind == Kind.Stonecrab && Camera.main != null)
         {
-            float clickX = Camera.main.ScreenToWorldPoint(Input.mousePosition).x;
+            float clickX = Camera.main.ScreenToWorldPoint(WorldClickInput.PointerScreenPosition).x;
             bool onFront = (clickX >= art.bounds.center.x) == (windupSprite != null ? !art.flipX : art.flipX);
             if (!onFront)
                 return 1f;

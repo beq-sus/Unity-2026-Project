@@ -3,7 +3,7 @@ using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-public class EnemyHealth : MonoBehaviour
+public class EnemyHealth : MonoBehaviour, IWorldClickable
 {
     [Header("Enemy Stats")]
     public int maxHealth = 30;
@@ -69,7 +69,7 @@ public class EnemyHealth : MonoBehaviour
         }
     }
 
-    void OnMouseDown()
+    public void OnWorldClick()
     {
         Hit();
     }
