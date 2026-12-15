@@ -38,7 +38,6 @@ internal sealed class MountainEnemy : MonoBehaviour
         strikeSprite = strike;
         hitbox = collider;
         hitboxCenter = hitbox.offset;
-        health.Damaged += OnDamaged;
 
         switch (kind)
         {
@@ -52,7 +51,7 @@ internal sealed class MountainEnemy : MonoBehaviour
                 health.maxHealth = 26;
                 health.rewardCoins = 11;
                 movement.speed = 2.65f;
-                movement.TravelSpeedScale = 0f;
+                movement.travelSpeedScale = 0f;
                 attack.damage = 6f;
                 break;
             case Kind.Boulderhurler:
@@ -76,14 +75,18 @@ internal sealed class MountainEnemy : MonoBehaviour
         }
     }
 
-    private void OnDamaged(EnemyHealth enemy) => hitTime = 0.16f;
+    // Sent by EnemyHealth after every hit.
+    private void OnEnemyDamaged()
+    {
+        hitTime = 0.16f;
+    }
 
     internal void PlayMeleeStrike() => strikeTime = 0.23f;
 
     private void LateUpdate()
     {
         float dt = Time.deltaTime;
-        bool walking = !movement.HasArrived;
+        bool walking = !movement.hasArrived;
         bool hopping = kind == Kind.Cliffclimber;
         float cadence = kind switch
         {
@@ -99,7 +102,7 @@ internal sealed class MountainEnemy : MonoBehaviour
         if (hopping)
         {
             HopHeight = walking ? arc * 0.45f : Mathf.MoveTowards(HopHeight, 0f, dt * 3f);
-            movement.TravelSpeedScale = stride > 0.26f ? 1f : 0f;
+            movement.travelSpeedScale = stride > 0.26f ? 1f : 0f;
         }
         hitbox.offset = hitboxCenter + Vector2.up * HopHeight;
 
@@ -132,7 +135,7 @@ internal sealed class MountainEnemy : MonoBehaviour
             return 1.9f;
         if (kind == Kind.Stonecrab && Camera.main != null)
         {
-            float clickX = Camera.main.ScreenToWorldPoint(Input.mousePosition).x;
+            float clickX = Camera.main.ScreenToWorldPoint(WorldClickInput.PointerScreenPosition).x;
             bool onFront = (clickX >= art.bounds.center.x) == (windupSprite != null ? !art.flipX : art.flipX);
             if (!onFront)
                 return 1f;
@@ -160,11 +163,11 @@ internal sealed class MountainEnemy : MonoBehaviour
         if (warningSprite == null)
             warningSprite = MakeStoneMark(true);
 
-        yield return new WaitUntil(() => HasEnded() || movement.HasArrived);
+        yield return new WaitUntil(() => HasEnded() || movement.hasArrived);
         while (!HasEnded())
         {
-            Vector3 destination = new Vector3(tower.Bounds.center.x,
-                tower.Bounds.min.y + tower.Bounds.size.y * 0.15f, tower.transform.position.z);
+            Vector3 destination = new Vector3(tower.GetBounds().center.x,
+                tower.GetBounds().min.y + tower.GetBounds().size.y * 0.15f, tower.transform.position.z);
             SpriteRenderer marker = MakeEffect("Impact Warning", warningSprite, destination,
                 titan ? 1.15f : 0.63f, new Color(1f, 0.38f, 0.22f, 0.85f));
             art.color = new Color(1f, 0.77f, 0.58f);

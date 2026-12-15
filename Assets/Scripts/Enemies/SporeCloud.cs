@@ -72,7 +72,7 @@ public class SporeCloud : MonoBehaviour
         if (tower == null)
             return false;
 
-        Bounds b = tower.Bounds;
+        Bounds b = tower.GetBounds();
         Vector2 c = transform.position;
         Vector2 closest = new Vector2(
             Mathf.Clamp(c.x, b.min.x, b.max.x),

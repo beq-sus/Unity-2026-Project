@@ -35,10 +35,10 @@ public class ThornWolf : MonoBehaviour
         movement = GetComponent<EnemyMovement>();
         visual = GetComponent<EnemyVisual>();
         baseSpeed = movement.speed;
-        GetComponent<EnemyHealth>().Died += OnDied;
     }
 
-    void OnDied(EnemyHealth _)
+    // Sent by EnemyHealth right before this enemy is destroyed.
+    void OnEnemyDied()
     {
         if (pack == null)
             return;

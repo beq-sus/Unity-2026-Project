@@ -37,7 +37,6 @@ public class MossbackGolem : MonoBehaviour
         health = GetComponent<EnemyHealth>();
         movement = GetComponent<EnemyMovement>();
         visual = GetComponent<EnemyVisual>();
-        health.Damaged += OnDamaged;
     }
 
     void Start()
@@ -88,13 +87,14 @@ public class MossbackGolem : MonoBehaviour
         movement.enabled = true;
     }
 
-    void OnDamaged(EnemyHealth _)
+    // Sent by EnemyHealth after every hit.
+    void OnEnemyDamaged()
     {
         // Clicking the "rock" gives the disguise away.
         if (dormant)
             waking = true;
 
-        if (!mossLost && health.CurrentHealth > 0 && health.HealthFraction <= mossLossHealthFraction)
+        if (!mossLost && health.currentHealth > 0 && health.GetHealthFraction() <= mossLossHealthFraction)
             LoseMoss();
     }
 

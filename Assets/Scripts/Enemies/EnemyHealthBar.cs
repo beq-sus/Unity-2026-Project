@@ -50,8 +50,13 @@ public class EnemyHealthBar : MonoBehaviour
         golem = GetComponent<MossbackGolem>();
         mountain = GetComponent<MountainEnemy>();
         specialist = GetComponent<WaveSpecialist>();
-        health.Damaged += _ => trailDelay = 0.35f;
         Build();
+    }
+
+    // Sent by EnemyHealth after every hit.
+    void OnEnemyDamaged()
+    {
+        trailDelay = 0.35f;
     }
 
     void Build()
@@ -111,7 +116,7 @@ public class EnemyHealthBar : MonoBehaviour
 
     void LateUpdate()
     {
-        bool visible = health.CurrentHealth > 0 && (golem == null || !golem.IsDormant);
+        bool visible = health.currentHealth > 0 && (golem == null || !golem.IsDormant);
         if (bar.gameObject.activeSelf != visible)
             bar.gameObject.SetActive(visible);
         if (!visible)
@@ -122,7 +127,7 @@ public class EnemyHealthBar : MonoBehaviour
         else if (specialist != null)
             bar.localPosition = barRestPosition + Vector3.up * specialist.VisualLift;
 
-        float target = Mathf.Clamp01(health.HealthFraction);
+        float target = Mathf.Clamp01(health.GetHealthFraction());
         shown = Mathf.MoveTowards(shown, target, Time.deltaTime * 4f);
 
         if (trailDelay > 0f)

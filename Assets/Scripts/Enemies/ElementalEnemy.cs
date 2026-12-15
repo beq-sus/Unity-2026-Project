@@ -59,8 +59,6 @@ internal sealed partial class ElementalEnemy : MonoBehaviour
                 attack.damage = 7f;
                 if (IsStorm)
                     MakeRanged(1.9f);
-                else
-                    health.Died += OnSlimeDied;
                 break;
             case 2:
                 health.maxHealth = 92;
@@ -113,9 +111,11 @@ internal sealed partial class ElementalEnemy : MonoBehaviour
         attack.enabled = false;
     }
 
-    private void OnSlimeDied(EnemyHealth _)
+    // Sent by EnemyHealth right before this enemy is destroyed.
+    // Only the (non-storm) slime splits into droplets.
+    private void OnEnemyDied()
     {
-        if (!Ended())
+        if (slot == 1 && !IsStorm && biome != null && !Ended())
             biome.SpawnDroplets(transform.position);
     }
 
@@ -124,9 +124,9 @@ internal sealed partial class ElementalEnemy : MonoBehaviour
         age += Time.deltaTime;
         bool cold = age < chilledUntil;
         float surge = IsStorm && slot == 0 && Mathf.Repeat(age, 2.25f) > 1.68f ? 1.9f : 1f;
-        if (slot == 3 && !movement.HasArrived)
+        if (slot == 3 && !movement.hasArrived)
             surge = IsStorm ? (Mathf.Repeat(age, 1.9f) > 1.45f ? 2.7f : 0.85f) : 1.3f;
-        movement.TravelSpeedScale = surge * (cold ? 1f - PlayerStats.CoolingPower : 1f);
+        movement.travelSpeedScale = surge * (cold ? 1f - PlayerStats.CoolingPower : 1f);
         visual.animationSpeed = surge;
         Color tint = cold ? new Color32(147, 228, 255, 255) :
             IsStorm && (pylonShield || (slot == 1 && DroneShield)) ? new Color32(151, 166, 255, 255) :
@@ -202,7 +202,7 @@ internal sealed partial class ElementalEnemy : MonoBehaviour
         float best = 1.75f * 1.75f;
         foreach (ElementalEnemy other in FindObjectsByType<ElementalEnemy>(FindObjectsSortMode.None))
         {
-            if (other == this || other.health.CurrentHealth <= 0 || other.slot == ElementalBiome.PylonSlot ||
+            if (other == this || other.health.currentHealth <= 0 || other.slot == ElementalBiome.PylonSlot ||
                 other.ClickMultiplier() <= 0f)
                 continue;
             float distance = (other.transform.position - transform.position).sqrMagnitude;
@@ -228,13 +228,13 @@ internal sealed partial class ElementalEnemy : MonoBehaviour
         TowerHealth tower = FindFirstObjectByType<TowerHealth>();
         if (tower == null)
             yield break;
-        yield return new WaitUntil(() => Ended() || movement.HasArrived);
+        yield return new WaitUntil(() => Ended() || movement.hasArrived);
         if (Ended())
             yield break;
 
         if (slot == ElementalBiome.BossSlot && IsStorm)
         {
-            Vector3 foot = tower.Bounds.center - Vector3.up * tower.Bounds.extents.y;
+            Vector3 foot = tower.GetBounds().center - Vector3.up * tower.GetBounds().extents.y;
             leftPylon = biome.Spawn(ElementalBiome.PylonSlot, foot + new Vector3(-1.75f, -1.55f, 0f));
             rightPylon = biome.Spawn(ElementalBiome.PylonSlot, foot + new Vector3(1.75f, -1.55f, 0f));
             leftPylon.transform.SetParent(transform, true);
@@ -275,7 +275,7 @@ internal sealed partial class ElementalEnemy : MonoBehaviour
     {
         bool isBoss = slot == ElementalBiome.BossSlot;
         Color32 color = IsStorm ? new Color32(132, 223, 255, 255) : new Color32(255, 111, 48, 255);
-        Vector3 impactPoint = tower.Bounds.center - Vector3.up * tower.Bounds.extents.y * 0.62f;
+        Vector3 impactPoint = tower.GetBounds().center - Vector3.up * tower.GetBounds().extents.y * 0.62f;
         float chargeTime = isBoss ? 4.5f : 0.65f;
         visual.PlayMelee(chargeTime);
         visual.Flash(color, chargeTime);

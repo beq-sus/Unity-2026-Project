@@ -29,7 +29,7 @@ public class BossHealthBar : MonoBehaviour
 
     public static BossHealthBar Create(RotrootBoss boss, Canvas canvas, TMP_FontAsset font)
     {
-        return CreateBar(boss.Health, boss, null, null, null, boss.bossName, canvas, font);
+        return CreateBar(boss.health, boss, null, null, null, boss.bossName, canvas, font);
     }
 
     internal static BossHealthBar CreateTitan(EnemyHealth health, MountainEnemy titan, Canvas canvas, TMP_FontAsset font)
@@ -110,8 +110,6 @@ public class BossHealthBar : MonoBehaviour
         phaseText.rectTransform.anchoredPosition = new Vector2(0f, Height + 16f + 26f);
 
         UpdatePhase();
-        if (boss != null)
-            boss.PhaseChanged += _ => UpdatePhase();
 
         rect.localScale = new Vector3(1f, 0f, 1f);
     }
@@ -156,7 +154,7 @@ public class BossHealthBar : MonoBehaviour
         if (boss == null || phaseText == null)
             return;
 
-        switch (boss.Phase)
+        switch (boss.phase)
         {
             case 1: phaseText.text = "ROOTS"; phaseText.color = new Color(0.75f, 1f, 0.55f); break;
             case 2: phaseText.text = "HOWL"; phaseText.color = new Color(0.7f, 0.9f, 1f); break;
@@ -181,7 +179,10 @@ public class BossHealthBar : MonoBehaviour
             return;
         }
 
-        float target = Mathf.Clamp01(bossHealth.HealthFraction);
+        // Rotroot's phase name follows its current phase.
+        UpdatePhase();
+
+        float target = Mathf.Clamp01(bossHealth.GetHealthFraction());
         shown = Mathf.MoveTowards(shown, target, Time.deltaTime * 2f);
         trailShown = trailShown > shown ? Mathf.MoveTowards(trailShown, shown, Time.deltaTime * 0.6f) : shown;
 
@@ -213,8 +214,8 @@ public class BossHealthBar : MonoBehaviour
             return;
         }
 
-        fillImage.color = boss.Phase == 3 ? ArmourColor
-                        : boss.Phase == 4 ? Color.Lerp(RageColor, new Color(1f, 0.7f, 0.3f), Mathf.PingPong(Time.time * 3f, 1f))
+        fillImage.color = boss.phase == 3 ? ArmourColor
+                        : boss.phase == 4 ? Color.Lerp(RageColor, new Color(1f, 0.7f, 0.3f), Mathf.PingPong(Time.time * 3f, 1f))
                         : FillColor;
     }
 }

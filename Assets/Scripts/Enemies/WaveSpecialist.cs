@@ -111,7 +111,7 @@ internal sealed class WaveSpecialist : MonoBehaviour
             case 3:
                 health.maxHealth = 45;
                 movement.speed = 2.75f;
-                movement.TravelSpeedScale = 0f;
+                movement.travelSpeedScale = 0f;
                 attack.damage = 12f;
                 visual.bobHeight = 0f;
                 break;
@@ -133,12 +133,12 @@ internal sealed class WaveSpecialist : MonoBehaviour
         switch (variant)
         {
             case 0:
-                return health.HealthFraction > 0.5f ? 0.61f : 1f;
+                return health.GetHealthFraction() > 0.5f ? 0.61f : 1f;
             case 2:
                 return Mathf.Repeat(age, 3.4f) < 1.75f
                     ? Mathf.Lerp(0.43f, 1f, PlayerStats.ArmorPiercing) : 1f;
             case 4:
-                return movement.HasArrived ? 0.56f : 1f;
+                return movement.hasArrived ? 0.56f : 1f;
             default:
                 return 1f;
         }
@@ -151,8 +151,8 @@ internal sealed class WaveSpecialist : MonoBehaviour
         {
             float cycle = Mathf.Repeat(age, 0.86f);
             float air = Mathf.InverseLerp(0.27f, 0.86f, cycle);
-            bool jumping = !movement.HasArrived && cycle > 0.27f;
-            movement.TravelSpeedScale = jumping ? 1f : 0f;
+            bool jumping = !movement.hasArrived && cycle > 0.27f;
+            movement.travelSpeedScale = jumping ? 1f : 0f;
             VisualLift = jumping ? air * (1f - air) * 2.15f :
                 Mathf.MoveTowards(VisualLift, 0f, Time.deltaTime * 3f);
             hitbox.offset = hitboxCenter + Vector2.up * VisualLift;
@@ -177,7 +177,7 @@ internal sealed class WaveSpecialist : MonoBehaviour
         foreach (EnemyHealth ally in FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None))
         {
             if (ally == health || !ally.countsAsWaveKill || !ally.showHealthBar ||
-                ally.CurrentHealth <= 0 || ally.HealthFraction >= 1f)
+                ally.currentHealth <= 0 || ally.GetHealthFraction() >= 1f)
                 continue;
             float distance = (ally.transform.position - transform.position).sqrMagnitude;
             if (distance >= closest)
@@ -204,7 +204,7 @@ internal sealed class WaveSpecialist : MonoBehaviour
         TowerHealth tower = FindFirstObjectByType<TowerHealth>();
         if (tower == null)
             yield break;
-        yield return new WaitUntil(() => HasEnded() || movement.HasArrived);
+        yield return new WaitUntil(() => HasEnded() || movement.hasArrived);
         while (!HasEnded())
         {
             visual.PlayMelee(0.42f);
@@ -221,7 +221,7 @@ internal sealed class WaveSpecialist : MonoBehaviour
     private IEnumerator Shoot(TowerHealth tower)
     {
         Vector3 from = visual.visual.bounds.center;
-        Vector3 to = tower.Bounds.center;
+        Vector3 to = tower.GetBounds().center;
         Vector2 direction = to - from;
         BattleAudio.PlayCreature(gameObject, BattleAudio.CreatureCue.Attack);
         var arrow = new GameObject("Spore Arrow");
