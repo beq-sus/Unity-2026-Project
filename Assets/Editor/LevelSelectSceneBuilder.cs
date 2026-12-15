@@ -7,9 +7,8 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using TMPro;
 
-// Собирает сцену LevelSelect.unity по референсу одним нажатием:
-//     меню Tools > Doomspire > Build Level Select Scene
-// После сборки сцену можно править руками как обычно. Повторный запуск пересоздаёт сцену с нуля.
+// builds LevelSelect.unity: tools > doomspire > build level select scene
+// running it again rebuilds the scene from scratch
 public static class LevelSelectSceneBuilder
 {
     const string ScenePath = "Assets/Scenes/LevelSelect.unity";
@@ -17,11 +16,11 @@ public static class LevelSelectSceneBuilder
     const string SpriteFolder = "Assets/Sprites/UI/LevelSelect";
     const string BackgroundPath = "Assets/Sprites/Backgrounds/ForestBackground.jpg";
 
-    // Референсное разрешение интерфейса.
+    // reference ui resolution
     const float RefW = 1920f;
     const float RefH = 1080f;
 
-    // Позиции замков (центр основания башни) в пикселях референса 1920x1080, отсчёт от левого верхнего угла.
+    // tower positions in 1920x1080 px, from top left
     static readonly Vector2[] CastleBase =
     {
         new Vector2(250, 800),
@@ -40,9 +39,9 @@ public static class LevelSelectSceneBuilder
             return;
 
         if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null &&
-            !EditorUtility.DisplayDialog("LevelSelect уже существует",
-                "Сцена " + ScenePath + " будет пересоздана. Ручные изменения в ней пропадут. Продолжить?",
-                "Пересоздать", "Отмена"))
+            !EditorUtility.DisplayDialog("LevelSelect already exists",
+                "Scene " + ScenePath + " will be rebuilt and manual changes will be lost. Continue?",
+                "Rebuild", "Cancel"))
             return;
 
         ConfigureSprites();
@@ -77,31 +76,31 @@ public static class LevelSelectSceneBuilder
         scaler.matchWidthOrHeight = 0.5f;
         RectTransform canvasRT = (RectTransform)canvasGO.transform;
 
-        // Фон растягивается на весь экран.
+        // background fills the screen
         Image bg = CreateImage("Background", canvasRT, background, false);
         Stretch(bg.rectTransform);
         bg.raycastTarget = false;
         bg.preserveAspect = false;
 
-        // Карта фиксированного размера 1920x1080 по центру — замки не разъезжаются при другом разрешении.
+        // fixed 1920x1080 map in the center so towers stay in place
         RectTransform map = CreateRect("Map", canvasRT);
         map.anchorMin = map.anchorMax = new Vector2(0.5f, 0.5f);
         map.sizeDelta = new Vector2(RefW, RefH);
 
-        // --- Пунктирные дорожки (рисуются под замками) ---
+        // dashed paths (under towers)
         RectTransform paths = CreateRect("Paths", map);
         Stretch(paths);
         for (int i = 0; i < CastleBase.Length - 1; i++)
             CreateDashedPath(paths, dash, i);
 
-        // --- Замки ---
+        // towers
         RectTransform levelsRoot = CreateRect("Levels", map);
         Stretch(levelsRoot);
         List<LevelNode> nodes = new List<LevelNode>();
         for (int i = 0; i < CastleBase.Length; i++)
             nodes.Add(CreateLevelNode(levelsRoot, i + 1, CastleBase[i], towerOpen, towerLocked, starGold, starEmpty, flag, ring));
 
-        // Декоративная иконка дерева навыков в правом нижнем углу.
+        // skill tree icon, bottom right
         if (skillTreeIcon != null)
         {
             Image icon = CreateImage("SkillTreeIcon", map, skillTreeIcon, true);
@@ -113,14 +112,14 @@ public static class LevelSelectSceneBuilder
         RectTransform hud = CreateRect("HUD", canvasRT);
         Stretch(hud);
 
-        // Back — левый верхний угол.
+        // back button, top left
         Button back = CreateButton("BackButton", hud, backButton);
         RectTransform backRT = (RectTransform)back.transform;
         backRT.anchorMin = backRT.anchorMax = backRT.pivot = new Vector2(0f, 1f);
         backRT.sizeDelta = new Vector2(110, 108);
         backRT.anchoredPosition = new Vector2(48, -44);
 
-        // XP-бар — правый верхний угол.
+        // xp bar, top right
         Image frame = CreateImage("XPBar", hud, xpFrame, true);
         RectTransform frameRT = frame.rectTransform;
         frameRT.anchorMin = frameRT.anchorMax = frameRT.pivot = new Vector2(1f, 1f);
@@ -128,7 +127,7 @@ public static class LevelSelectSceneBuilder
         frameRT.anchoredPosition = new Vector2(-50, -44);
         frame.raycastTarget = false;
 
-        // Область дорожки внутри рамки (в пикселях спрайта 502x140: x 133..466, y 31..64 сверху).
+        // bar track inside the frame (sprite 502x140: x 133..466, y 31..64 from top)
         RectTransform track = CreateRect("Track", frameRT);
         SetAnchorsFromPixels(track, 502, 140, 133, 31, 466, 64);
 
@@ -151,14 +150,14 @@ public static class LevelSelectSceneBuilder
         xpText.alignment = TextAlignmentOptions.Right;
         xpText.raycastTarget = false;
 
-        // SKILL TREE — снизу справа.
+        // skill tree button, bottom right
         Button skill = CreateButton("SkillTreeButton", hud, skillTreeButton);
         RectTransform skillRT = (RectTransform)skill.transform;
         skillRT.anchorMin = skillRT.anchorMax = skillRT.pivot = new Vector2(1f, 0f);
         skillRT.sizeDelta = new Vector2(330, 102);
         skillRT.anchoredPosition = new Vector2(-420, 56);
 
-        // --- Менеджер ---
+        // manager
         GameObject managerGO = new GameObject("LevelSelectManager");
         LevelSelectManager manager = managerGO.AddComponent<LevelSelectManager>();
         manager.levels = nodes.ToArray();
@@ -171,7 +170,7 @@ public static class LevelSelectSceneBuilder
         EditorSceneManager.SaveScene(scene, ScenePath);
         AddScenesToBuildList();
 
-        Debug.Log("LevelSelect собрана и сохранена: " + ScenePath);
+        Debug.Log("LevelSelect built and saved: " + ScenePath);
     }
 
     // ---------------- helpers ----------------
@@ -185,7 +184,7 @@ public static class LevelSelectSceneBuilder
         root.sizeDelta = TowerSize;
         root.anchoredPosition = ToMap(basePx);
 
-        // Кольцо под башней.
+        // ring under the tower
         Image ring = CreateImage("GlowRing", root, ringSprite, true);
         RectTransform ringRT = ring.rectTransform;
         ringRT.anchorMin = ringRT.anchorMax = new Vector2(0.5f, 0f);
@@ -193,7 +192,7 @@ public static class LevelSelectSceneBuilder
         ringRT.anchoredPosition = new Vector2(0, 12);
         ring.raycastTarget = false;
 
-        // Башня — она же кнопка.
+        // tower is the button
         Image tower = CreateImage("Tower", root, open, true);
         Stretch(tower.rectTransform);
         Button button = tower.gameObject.AddComponent<Button>();
@@ -203,7 +202,7 @@ public static class LevelSelectSceneBuilder
         colors.pressedColor = new Color(0.85f, 0.85f, 0.85f);
         button.colors = colors;
 
-        // Флаг над текущим уровнем.
+        // flag over current level
         Image flag = CreateImage("Flag", root, flagSprite, true);
         RectTransform flagRT = flag.rectTransform;
         flagRT.anchorMin = flagRT.anchorMax = new Vector2(0.5f, 1f);
@@ -212,7 +211,7 @@ public static class LevelSelectSceneBuilder
         flagRT.anchoredPosition = new Vector2(-10, -8);
         flag.raycastTarget = false;
 
-        // Три звезды над пройденным уровнем.
+        // three stars over a finished level
         RectTransform starsRT = CreateRect("Stars", root);
         starsRT.anchorMin = starsRT.anchorMax = new Vector2(0.5f, 1f);
         starsRT.pivot = new Vector2(0.5f, 0f);
@@ -247,7 +246,7 @@ public static class LevelSelectSceneBuilder
         node.flag = flag.gameObject;
         node.glowRing = ring.gameObject;
 
-        // Превью в редакторе: первый уровень — текущий, остальные закрыты.
+        // editor preview: level 1 current, rest locked
         node.Refresh(level == 1, 0, level == 1);
 
         return node;
@@ -255,7 +254,7 @@ public static class LevelSelectSceneBuilder
 
     static void CreateDashedPath(RectTransform parent, Sprite dash, int index)
     {
-        // Соединяем середины башен, отступая от краёв.
+        // connect tower centers with a gap at the ends
         Vector2 a = ToMap(CastleBase[index]) + new Vector2(0, TowerSize.y * 0.4f);
         Vector2 b = ToMap(CastleBase[index + 1]) + new Vector2(0, TowerSize.y * 0.4f);
         Vector2 dir = (b - a).normalized;
@@ -291,7 +290,7 @@ public static class LevelSelectSceneBuilder
         rt.anchoredPosition = ToMap(centerPx);
     }
 
-    // Якоря дочернего элемента по прямоугольнику в пикселях спрайта (y отсчитывается сверху).
+    // anchors from a sprite pixel rect (y from top)
     static void SetAnchorsFromPixels(RectTransform rt, float w, float h, float x0, float yTop0, float x1, float yTop1)
     {
         rt.anchorMin = new Vector2(x0 / w, 1f - yTop1 / h);
@@ -364,11 +363,11 @@ public static class LevelSelectSceneBuilder
         string path = SpriteFolder + "/" + name + ".png";
         Sprite s = AssetDatabase.LoadAssetAtPath<Sprite>(path);
         if (s == null)
-            Debug.LogWarning("Не найден спрайт " + path);
+            Debug.LogWarning("sprite not found " + path);
         return s;
     }
 
-    // Все PNG в папке LevelSelect импортируются как UI-спрайты; у полосы XP — 9-slice границы.
+    // all pngs in LevelSelect import as ui sprites, xp bar is 9-sliced
     static void ConfigureSprites()
     {
         string[] guids = AssetDatabase.FindAssets("t:Texture2D", new[] { SpriteFolder });

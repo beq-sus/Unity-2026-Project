@@ -57,7 +57,7 @@ public class EnemySpawner : MonoBehaviour
     private int previousEnemyType = -1;
     private int typesToIntroduce;
 
-    // Selected level (LevelSelect): spawn speed, enemy mix and per-wave growth.
+    // level asset of the selected level
     private LevelConfig levelConfig;
     private MountainBiome mountain;
     private SeaBiome sea;
@@ -68,7 +68,7 @@ public class EnemySpawner : MonoBehaviour
         ? Mathf.Clamp(Mathf.CeilToInt(activeBoss.HealthFraction * 100f), 0, 100) : null;
 
     internal void TrackWaveEnemy(GameObject enemy) => waveEnemies.Add(enemy);
-    private bool HasBoss => elemental != null || mountain != null || sea != null || (levelConfig.levelNumber == 1 && bossPrefab != null);
+    private bool HasBoss => elemental != null || mountain != null || sea != null || (levelConfig.biome == Biome.Forest && bossPrefab != null);
 
     private List<GameObject> waveEnemies =
         new List<GameObject>();
@@ -84,43 +84,10 @@ public class EnemySpawner : MonoBehaviour
         CurrentWave = 0;
         HealthMultiplier = DamageMultiplier = RewardMultiplier = 1f;
 
-        // Every level is 5 waves x 24 kills; higher levels spawn faster, send more
-        // wolves and golems, and make enemies grow stronger quicker.
-        levelConfig = LevelConfig.ForLevel(LevelSession.SelectedLevel);
-        secondsBetweenSpawns = levelConfig.spawnInterval;
-        healthPerWave = levelConfig.healthPerWave;
-        damagePerWave = levelConfig.damagePerWave;
-
-        if (enemyPrefabs == null || enemyPrefabs.Length != 3)
-        {
-            Debug.LogError("EnemySpawner: assign Mushroom Sprout, Thorn Wolf and Mossback Golem in this order.");
+        ApplyLevelConfig();
+        if (!PrefabsReady())
             yield break;
-        }
-
-        foreach (GameObject prefab in enemyPrefabs)
-        {
-            if (prefab == null)
-            {
-                Debug.LogError("EnemySpawner: missing enemy prefab.");
-                yield break;
-            }
-        }
-
-        if (levelConfig.levelNumber == MountainBiome.Level)
-        {
-            mountain = new MountainBiome(enemyPrefabs[0]);
-            mountain.ApplyArena();
-        }
-        else if (levelConfig.levelNumber == SeaBiome.Level)
-        {
-            sea = new SeaBiome(enemyPrefabs[0]);
-            sea.ApplyArena();
-        }
-        else if (levelConfig.levelNumber == ElementalBiome.StormLevel || levelConfig.levelNumber == ElementalBiome.VolcanoLevel)
-        {
-            elemental = new ElementalBiome(levelConfig.levelNumber, enemyPrefabs[0], this);
-            elemental.ApplyArena();
-        }
+        SetUpBiome();
 
         Debug.Log("LEVEL " + levelConfig.levelNumber + " STARTED - " +
                   waves + " waves.");
@@ -205,6 +172,57 @@ public class EnemySpawner : MonoBehaviour
         if (GameManager.Instance != null)
         {
             GameManager.Instance.WinGame();
+        }
+    }
+
+    // spawn speed and wave growth come from the level asset
+    void ApplyLevelConfig()
+    {
+        levelConfig = LevelConfig.ForLevel(LevelSession.SelectedLevel);
+        secondsBetweenSpawns = levelConfig.spawnInterval;
+        healthPerWave = levelConfig.healthPerWave;
+        damagePerWave = levelConfig.damagePerWave;
+    }
+
+    bool PrefabsReady()
+    {
+        if (enemyPrefabs == null || enemyPrefabs.Length != 3)
+        {
+            Debug.LogError("EnemySpawner: assign Mushroom Sprout, Thorn Wolf and Mossback Golem in this order.");
+            return false;
+        }
+        foreach (GameObject prefab in enemyPrefabs)
+        {
+            if (prefab == null)
+            {
+                Debug.LogError("EnemySpawner: missing enemy prefab.");
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // biome picks the arena and enemy set (forest uses the default prefabs)
+    void SetUpBiome()
+    {
+        switch (levelConfig.biome)
+        {
+            case Biome.Mountain:
+                mountain = new MountainBiome(enemyPrefabs[0]);
+                mountain.ApplyArena();
+                break;
+            case Biome.Sea:
+                sea = new SeaBiome(enemyPrefabs[0]);
+                sea.ApplyArena();
+                break;
+            case Biome.Storm:
+                elemental = new ElementalBiome(ElementalBiome.StormLevel, enemyPrefabs[0], this);
+                elemental.ApplyArena();
+                break;
+            case Biome.Volcano:
+                elemental = new ElementalBiome(ElementalBiome.VolcanoLevel, enemyPrefabs[0], this);
+                elemental.ApplyArena();
+                break;
         }
     }
 
