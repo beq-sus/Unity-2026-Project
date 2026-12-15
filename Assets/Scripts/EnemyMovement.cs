@@ -1,6 +1,6 @@
-
 using UnityEngine;
 
+// Walks the enemy to the foot of the tower.
 public class EnemyMovement : MonoBehaviour
 {
     public TowerHealth target;
@@ -15,21 +15,24 @@ public class EnemyMovement : MonoBehaviour
     [Tooltip("Counts as arrived when this close to the attack point.")]
     public float arriveDistance = 0.05f;
 
-    // True once the enemy stands at the foot of the tower (EnemyAttack starts hitting then).
-    public bool HasArrived { get; private set; }
-    internal float TravelSpeedScale { get; set; } = 1f;
+    // true once the enemy stands at the foot of the tower (EnemyAttack starts hitting then).
+    [HideInInspector] public bool hasArrived;
+
+    // Other scripts change this to slow down (0.5), stop (0) or speed up (2) the enemy.
+    [HideInInspector] public float travelSpeedScale = 1f;
 
     private float verticalOffset;
 
     void Start()
     {
-        // Автоматически находим башню
+        // Find the tower automatically.
         if (target == null)
         {
             target = FindFirstObjectByType<TowerHealth>();
-
             if (target == null)
+            {
                 Debug.LogError("EnemyMovement: Tower not found!");
+            }
         }
 
         verticalOffset = Random.Range(-attackSpread, attackSpread);
@@ -38,23 +41,31 @@ public class EnemyMovement : MonoBehaviour
     void Update()
     {
         if (target == null)
-            return;
-
-        // Walk to the foot of the tower on our side, not to its centre (that is halfway up the wall).
-        Vector2 point = target.GetAttackPoint(transform.position, verticalOffset);
-        point.x += (transform.position.x < target.transform.position.x ? -1f : 1f) * sideOffset;
-        Vector2 toPoint = point - (Vector2)transform.position;
-        float distance = toPoint.magnitude;
-
-        if (distance <= arriveDistance)
         {
-            HasArrived = true;
             return;
         }
 
-        HasArrived = false;
+        // Walk to the foot of the tower on our side, not to its centre (that is halfway up the wall).
+        Vector2 point = target.GetAttackPoint(transform.position, verticalOffset);
+        if (transform.position.x < target.transform.position.x)
+        {
+            point.x = point.x - sideOffset;
+        }
+        else
+        {
+            point.x = point.x + sideOffset;
+        }
 
-        float step = Mathf.Min(speed * TravelSpeedScale * Time.deltaTime, distance);
-        transform.position += (Vector3)(toPoint / distance * step);
+        Vector3 destination = new Vector3(point.x, point.y, transform.position.z);
+
+        if (Vector3.Distance(transform.position, destination) <= arriveDistance)
+        {
+            hasArrived = true;
+            return;
+        }
+
+        hasArrived = false;
+        float step = speed * travelSpeedScale * Time.deltaTime;
+        transform.position = Vector3.MoveTowards(transform.position, destination, step);
     }
 }

@@ -154,9 +154,9 @@ public class GameManager : MonoBehaviour
         // Stars come from the tower's health (Tower Health upgrades raise maxHealth too).
         TowerHealth tower = FindFirstObjectByType<TowerHealth>();
         bool hasTowerHealth = tower != null && tower.maxHealth > 0f;
-        int stars = hasTowerHealth ? SaveManager.StarsForHealth(tower.CurrentHealth, tower.maxHealth) : 1;
+        int stars = hasTowerHealth ? SaveManager.StarsForHealth(tower.currentHealth, tower.maxHealth) : 1;
         int? healthPercent = hasTowerHealth
-            ? Mathf.RoundToInt(Mathf.Clamp01(tower.CurrentHealth / tower.maxHealth) * 100f)
+            ? Mathf.RoundToInt(Mathf.Clamp01(tower.currentHealth / tower.maxHealth) * 100f)
             : (int?)null;
 
         int level = levelConfig.levelNumber;
@@ -174,9 +174,16 @@ public class GameManager : MonoBehaviour
     public void LoseGame()
     {
         EnemySpawner spawner = FindFirstObjectByType<EnemySpawner>();
+        int waveCount = 0;
+        int? bossHealthPercent = null;
+        if (spawner != null)
+        {
+            waveCount = spawner.waves;
+            if (spawner.GetBossHealthPercent() >= 0)
+                bossHealthPercent = spawner.GetBossHealthPercent();
+        }
         ShowEndScreen(new BattleResult(levelConfig.levelNumber, false, waveReached: EnemySpawner.CurrentWave,
-            waveCount: spawner != null ? spawner.WaveCount : 0, coinsLeft: coins,
-            bossHealthPercent: spawner != null ? spawner.BossHealthPercent : null));
+            waveCount: waveCount, coinsLeft: coins, bossHealthPercent: bossHealthPercent));
     }
 
     private void ShowEndScreen(BattleResult result)

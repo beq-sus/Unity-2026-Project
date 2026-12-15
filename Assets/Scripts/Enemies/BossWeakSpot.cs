@@ -95,7 +95,7 @@ public class BossWeakSpot : MonoBehaviour, IWorldClickable
         if (target == null || EnemyHealth.ClickBlocked())
             return;
 
-        target.Hit(damageMultiplier, transform.position + Vector3.up * 0.35f, weakSpot: true);
+        target.HitWithBonus(damageMultiplier, transform.position + Vector3.up * 0.35f, true);
         popTimer = 0.25f;
     }
 }

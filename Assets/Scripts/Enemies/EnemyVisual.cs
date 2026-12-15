@@ -56,10 +56,12 @@ public class EnemyVisual : MonoBehaviour
             baseColor = visual.color;
             ForestWalkArt.Apply(this);
         }
+    }
 
-        EnemyHealth health = GetComponent<EnemyHealth>();
-        if (health != null)
-            health.Damaged += _ => squashTimer = squashDuration;
+    // Sent by EnemyHealth after every hit.
+    void OnEnemyDamaged()
+    {
+        squashTimer = squashDuration;
     }
 
     void Start()
