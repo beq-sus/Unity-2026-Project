@@ -7,6 +7,17 @@ public class EnemyAttack : MonoBehaviour
     public float damage = 10f;
     public float attackInterval = 1f;
     public float attackRange = 1.05f;
+    [Tooltip("Optional delay between special attacks. -1 keeps the enemy default.")]
+    [Min(-1)] public float specialCooldown = -1f;
+
+    [Min(-1)] public float specialWindup = -1f;
+    [Min(-1)] public float specialDuration = -1f;
+    [Min(-1)] public int specialAmount = -1;
+
+    internal float SpecialWindup(float fallback) => specialWindup > 0f ? specialWindup : fallback;
+    internal float SpecialDuration(float fallback) => specialDuration > 0f ? specialDuration : fallback;
+    internal int SpecialAmount(int fallback) => specialAmount >= 0 ? specialAmount : fallback;
+    internal float SpecialCooldown(float fallback) => specialCooldown > 0f ? specialCooldown : fallback;
 
     private float timer = 0f;
     private bool windingUp = false;

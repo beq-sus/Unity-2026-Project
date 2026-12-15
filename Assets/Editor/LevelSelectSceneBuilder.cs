@@ -6,7 +6,6 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-using TMPro;
 
 // builds LevelSelect.unity: tools > doomspire > build level select scene
 // running it again rebuilds the scene from scratch
@@ -57,8 +56,6 @@ public static class LevelSelectSceneBuilder
         Sprite ring = LoadSprite("GlowRing");
         Sprite dash = LoadSprite("PathDash");
         Sprite backButton = LoadSprite("BackButton");
-        Sprite xpFrame = LoadSprite("XPBarFrame");
-        Sprite xpFill = LoadSprite("XPBarFill");
         Sprite skillTreeButton = LoadSprite("SkillTreeButton");
         Sprite skillTreeIcon = LoadSprite("SkillTreeIcon");
 
@@ -118,37 +115,7 @@ public static class LevelSelectSceneBuilder
         Pin(backRT, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(110, 108));
         backRT.anchoredPosition = new Vector2(48, -44);
 
-        // xp bar, top right
-        Image frame = CreateImage("XPBar", hud, xpFrame, true);
-        RectTransform frameRT = frame.rectTransform;
-        Pin(frameRT, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(470, 131));
-        frameRT.anchoredPosition = new Vector2(-50, -44);
-        frame.raycastTarget = false;
-
-        // bar track inside the frame (sprite 502x140: x 133..466, y 31..64 from top)
-        RectTransform track = CreateRect("Track", frameRT);
-        SetAnchorsFromPixels(track, 502, 140, 133, 31, 466, 64);
-
-        Image fill = CreateImage("Fill", track, xpFill, false);
-        fill.type = Image.Type.Sliced;
-        fill.raycastTarget = false;
-        RectTransform fillRT = fill.rectTransform;
-        fillRT.anchorMin = new Vector2(0f, 0f);
-        fillRT.anchorMax = new Vector2(0.2f, 1f);
-        fillRT.offsetMin = new Vector2(1f, 2f);
-        fillRT.offsetMax = new Vector2(-1f, -2f);
-
-        RectTransform textArea = CreateRect("XPText", frameRT);
-        SetAnchorsFromPixels(textArea, 502, 140, 250, 70, 470, 116);
-        TextMeshProUGUI xpText = textArea.gameObject.AddComponent<TextMeshProUGUI>();
-        xpText.text = "200/1000";
-        xpText.fontSize = 30;
-        xpText.fontStyle = FontStyles.Bold;
-        xpText.color = Color.white;
-        xpText.alignment = TextAlignmentOptions.Right;
-        xpText.raycastTarget = false;
-
-        // skill tree button, bottom right
+        // SKILL TREE — снизу справа.
         Button skill = CreateButton("SkillTreeButton", hud, skillTreeButton);
         RectTransform skillRT = skill.GetComponent<RectTransform>();
         Pin(skillRT, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(330, 102));
@@ -158,8 +125,6 @@ public static class LevelSelectSceneBuilder
         GameObject managerGO = new GameObject("LevelSelectManager");
         LevelSelectManager manager = managerGO.AddComponent<LevelSelectManager>();
         manager.levels = nodes.ToArray();
-        manager.xpFill = fillRT;
-        manager.xpText = xpText;
         manager.backButton = back;
         manager.skillTreeButton = skill;
 
@@ -276,15 +241,7 @@ public static class LevelSelectSceneBuilder
         rt.anchoredPosition = ToMap(centerPx);
     }
 
-    // anchors from a sprite pixel rect (y from top)
-    static void SetAnchorsFromPixels(RectTransform rt, float w, float h, float x0, float yTop0, float x1, float yTop1)
-    {
-        rt.anchorMin = new Vector2(x0 / w, 1f - yTop1 / h);
-        rt.anchorMax = new Vector2(x1 / w, 1f - yTop0 / h);
-        rt.offsetMin = Vector2.zero;
-        rt.offsetMax = Vector2.zero;
-    }
-
+    // Якоря дочернего элемента по прямоугольнику в пикселях спрайта (y отсчитывается сверху).
     static RectTransform CreateRect(string name, Transform parent)
     {
         GameObject go = new GameObject(name, typeof(RectTransform));
@@ -348,7 +305,7 @@ public static class LevelSelectSceneBuilder
         return s;
     }
 
-    // all pngs in LevelSelect import as ui sprites, xp bar is 9-sliced
+    // Все PNG в папке LevelSelect импортируются как UI-спрайты.
     static void ConfigureSprites()
     {
         string[] folders = { SpriteFolder };
@@ -381,17 +338,8 @@ public static class LevelSelectSceneBuilder
                 changed = true;
             }
 
-            if (path.EndsWith("XPBarFill.png"))
-            {
-                Vector4 border = new Vector4(14, 0, 14, 0);
-                if (ti.spriteBorder != border)
-                {
-                    ti.spriteBorder = border;
-                    changed = true;
-                }
-            }
-
-            if (changed) ti.SaveAndReimport();
+            if (changed)
+                ti.SaveAndReimport();
         }
     }
 

@@ -88,13 +88,13 @@ internal sealed class MountainEnemy : MonoBehaviour
         float dt = Time.deltaTime;
         bool walking = !movement.hasArrived;
         bool hopping = kind == Kind.Cliffclimber;
-        float cadence = kind switch
-        {
-            Kind.Stonecrab => 3f,
-            Kind.Cliffclimber => 1.6f,
-            Kind.Boulderhurler => 1.3f,
-            _ => 1.25f
-        };
+        float cadence = 1.25f;
+        if (kind == Kind.Stonecrab)
+            cadence = 3f;
+        else if (hopping)
+            cadence = 1.6f;
+        else if (kind == Kind.Boulderhurler)
+            cadence = 1.3f;
         stride = walking ? Mathf.Repeat(stride + dt * cadence, 1f) : 0f;
         float step = Mathf.Sin(stride * Mathf.PI);
         float airborneProgress = Mathf.Clamp01((stride - 0.26f) / 0.74f);
@@ -212,7 +212,7 @@ internal sealed class MountainEnemy : MonoBehaviour
             tower.TakeDamage(attack.damage * (1f - PlayerStats.StoneGuard), transform.position);
             CoreExposed = titan;
             art.color = titan ? new Color(0.72f, 1f, 1f) : Color.white;
-            yield return new WaitForSeconds(titan ? 2.3f : 2.1f);
+            yield return new WaitForSeconds(attack.SpecialCooldown(titan ? 2.3f : 2.1f));
             CoreExposed = false;
             art.color = Color.white;
             if (titan)

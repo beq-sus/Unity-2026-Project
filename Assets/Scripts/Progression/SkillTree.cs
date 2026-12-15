@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // skill tree: permanent tower skills, kept between levels
-// points: +1 for first 3 stars on a level, +1 per 1000 xp
+// points: +1 for the first 3-star completion of a level
 public enum SkillBranch { Attack, Defense, Gold }
 
 public enum SkillId

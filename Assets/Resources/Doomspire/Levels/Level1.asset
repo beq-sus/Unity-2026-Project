@@ -1,0 +1,111 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5b62cc7b09d4d92862b80ed44a990ce, type: 3}
+  m_Name: Level1
+  m_EditorClassIdentifier:
+  levelNumber: 1
+  biome: 0
+  bossHealth: 850
+  arena: {fileID: 0}
+  towerArtwork: {fileID: 0}
+  enemiesByWave: 0a0000000e000000110000001400000017000000
+  customWaves: []
+  spawnInterval: 1.45
+  firstWaveInterval: 0.7
+  breakBetweenWaves: 6
+  firstWaveBreak: 5
+  healthPerWave: 0.13
+  damagePerWave: 0.07
+  normalChance: 65
+  fastChance: 30
+  guardWeight: 15
+  specialistWeight: 14
+  enemies:
+  - name: MUSHROOM SPROUT
+    description: From wave 2, leaves spores that weaken your hits.
+    portraitSheet: ForestSproutWalk
+    health: -1
+    coins: -1
+    speed: -1
+    damage: -1
+    attackInterval: -1
+    attackRange: -1
+    specialCooldown: -1
+    specialWindup: -1
+    specialDuration: -1
+    specialAmount: -1
+  - name: THORN WOLF
+    description: The pack speeds up whenever a wolf falls.
+    portraitSheet: ForestThornWolfRun
+    health: -1
+    coins: -1
+    speed: -1
+    damage: -1
+    attackInterval: -1
+    attackRange: -1
+    specialCooldown: -1
+    specialWindup: -1
+    specialDuration: -1
+    specialAmount: -1
+  - name: MOSSBACK GOLEM
+    description: Disguises itself as a rock. Speeds up when it loses its moss.
+    portraitSheet: ForestGolemWalk
+    health: -1
+    coins: -1
+    speed: -1
+    damage: -1
+    attackInterval: -1
+    attackRange: -1
+    specialCooldown: -1
+    specialWindup: -1
+    specialDuration: -1
+    specialAmount: -1
+  - name: BRAMBLE BOAR
+    description: Thick brambles absorb damage above half health.
+    portraitSheet: ForestSpecialistMotion
+    health: -1
+    coins: -1
+    speed: -1
+    damage: -1
+    attackInterval: -1
+    attackRange: -1
+    specialCooldown: -1
+    specialWindup: -1
+    specialDuration: -1
+    specialAmount: -1
+  - name: SPORE ARCHER
+    description: Stops at range and fires arrows at the tower.
+    portraitSheet: ForestSpecialistMotion
+    health: -1
+    coins: -1
+    speed: -1
+    damage: -1
+    attackInterval: -1
+    attackRange: -1
+    specialCooldown: -1
+    specialWindup: -1
+    specialDuration: -1
+    specialAmount: -1
+  - name: ROTROOT ANCIENT
+    description: Summons sprouts and wolves. Aim for the glowing weak spot as it moves.
+    portraitSheet: RotrootWalk
+    health: -1
+    coins: -1
+    speed: -1
+    damage: -1
+    attackInterval: -1
+    attackRange: -1
+    specialCooldown: -1
+    specialWindup: -1
+    specialDuration: -1
+    specialAmount: -1
+  biomeUpgrades: []

@@ -116,7 +116,7 @@ internal sealed partial class ElementalEnemy : MonoBehaviour
     private void OnEnemyDied()
     {
         if (slot == 1 && !IsStorm && biome != null && !Ended())
-            biome.SpawnDroplets(transform.position);
+            biome.SpawnDroplets(transform.position, attack.SpecialAmount(2));
     }
 
     private void Update()
@@ -251,7 +251,7 @@ internal sealed partial class ElementalEnemy : MonoBehaviour
         float cooldown = slot == 2 ? 3f : 2f;
         while (!Ended())
         {
-            yield return new WaitForSeconds(cooldown);
+            yield return new WaitForSeconds(attack.SpecialCooldown(cooldown));
             if (Ended())
                 yield break;
             if (slot == 2 || (slot == 3 && !IsStorm))
@@ -276,7 +276,7 @@ internal sealed partial class ElementalEnemy : MonoBehaviour
         bool isBoss = slot == ElementalBiome.BossSlot;
         Color32 color = IsStorm ? new Color32(132, 223, 255, 255) : new Color32(255, 111, 48, 255);
         Vector3 impactPoint = tower.GetBounds().center - Vector3.up * tower.GetBounds().extents.y * 0.62f;
-        float chargeTime = isBoss ? 4.5f : 0.65f;
+        float chargeTime = attack.SpecialWindup(isBoss ? 4.5f : 0.65f);
         visual.PlayMelee(chargeTime);
         visual.Flash(color, chargeTime);
         var warning = MakeEffect("Incoming Attack", impactPoint, new Vector3(0.84f, 0.35f, 1f),

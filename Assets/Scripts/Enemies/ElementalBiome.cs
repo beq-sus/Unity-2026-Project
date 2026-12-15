@@ -13,7 +13,6 @@ internal sealed class ElementalBiome
         { "ASH IMP", "LAVA SLIME", "OBSIDIAN GUARD", "EMBER CENTIPEDE", "EMBER SALAMANDER", "MAGMAHORN", "", "LAVA DROPLET" };
 
     private static readonly Sprite[][] art = { new Sprite[6], new Sprite[6] };
-    private static readonly Sprite[] arenas = new Sprite[2];
     private static Sprite pylon;
     private readonly SpriteRenderer source;
     private readonly EnemySpawner spawner;
@@ -28,25 +27,6 @@ internal sealed class ElementalBiome
     }
 
     internal string Name(int slot) => (IsStorm ? StormNames : VolcanoNames)[slot];
-
-    internal void ApplyArena()
-    {
-        var background = GameObject.Find("ForestBackground")?.GetComponent<SpriteRenderer>();
-        if (background == null || background.sprite == null)
-            return;
-
-        int index = IsStorm ? 0 : 1;
-        if (arenas[index] == null)
-        {
-            Texture2D texture = Resources.Load<Texture2D>(IsStorm ? "Doomspire/StormArena" : "Doomspire/VolcanoArena");
-            if (texture == null)
-                return;
-            arenas[index] = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
-                new Vector2(0.5f, 0.5f), texture.width / background.sprite.bounds.size.x);
-        }
-
-        background.sprite = arenas[index];
-    }
 
     internal GameObject Spawn(int slot, Vector3 position)
     {
@@ -105,11 +85,11 @@ internal sealed class ElementalBiome
         return enemy;
     }
 
-    internal void SpawnDroplets(Vector3 position)
+    internal void SpawnDroplets(Vector3 position, int count)
     {
-        for (int j = 0; j < 2; j++)
+        for (int j = 0; j < count; j++)
         {
-            GameObject droplet = Spawn(DropletSlot, position + Vector3.up * (j == 0 ? -0.23f : 0.23f));
+            GameObject droplet = Spawn(DropletSlot, position + Vector3.up * ((j - (count - 1) * 0.5f) * 0.46f));
             spawner.TrackWaveEnemy(droplet);
         }
     }

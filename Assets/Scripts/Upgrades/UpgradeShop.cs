@@ -44,7 +44,7 @@ public class UpgradeShop : MonoBehaviour
     {
         IsOpen = false;
         PlayerStats.Reset();
-        SetUpBiomeUpgrades();
+        ApplyBiomeUpgrades(LevelConfig.ForLevel(LevelSession.SelectedLevel));
         levels = new int[upgrades.Count];
 
         // One row per upgrade, copied from the hidden template row.
@@ -81,50 +81,28 @@ public class UpgradeShop : MonoBehaviour
         if (panel != null) panel.SetActive(false);
     }
 
-    // Some biomes swap two upgrades for their own ones.
-    void SetUpBiomeUpgrades()
+    void ApplyBiomeUpgrades(LevelConfig level)
     {
-        int level = LevelSession.SelectedLevel;
-        if (level == MountainBiome.Level)
+        foreach (LevelConfig.BiomeUpgrade replacement in level.biomeUpgrades)
         {
-            ReplaceBiomeUpgrade(UpgradeType.CritDamage, UpgradeType.PiercingBallista, "Piercing Ballista", 25, 0.25f);
-            ReplaceBiomeUpgrade(UpgradeType.Armor, UpgradeType.StoneGuard, "Stone Guard", 32, 0.15f);
-        }
-        else if (level == SeaBiome.Level)
-        {
-            ReplaceBiomeUpgrade(UpgradeType.CritDamage, UpgradeType.Harpoon, "Harpoon", 24, 0.15f);
-            ReplaceBiomeUpgrade(UpgradeType.Armor, UpgradeType.AnchorNet, "Anchor Net", 32, 0.12f);
-        }
-        else if (level == ElementalBiome.StormLevel)
-        {
-            ReplaceBiomeUpgrade(UpgradeType.CritDamage, UpgradeType.ChainCoil, "Chain Coil", 30, 0.18f);
-            ReplaceBiomeUpgrade(UpgradeType.Armor, UpgradeType.GroundRod, "Lightning Rod", 34, 0.15f);
-        }
-        else if (level == ElementalBiome.VolcanoLevel)
-        {
-            ReplaceBiomeUpgrade(UpgradeType.CritDamage, UpgradeType.CoolingCannon, "Cooling Cannon", 32, 0.14f);
-            ReplaceBiomeUpgrade(UpgradeType.Armor, UpgradeType.HeatScreen, "Heat Screen", 35, 0.18f);
+            int index = upgrades.FindIndex(item => item.type == replacement.replaces);
+            if (index < 0)
+                continue;
+
+            UpgradeDefinition item = replacement.upgrade;
+            upgrades[index] = new UpgradeDefinition
+            {
+                type = item.type,
+                displayName = item.displayName,
+                icon = item.icon != null ? item.icon : upgrades[index].icon,
+                baseCost = item.baseCost,
+                costMultiplier = item.costMultiplier,
+                maxLevel = item.maxLevel,
+                valuePerLevel = item.valuePerLevel
+            };
         }
     }
 
-    void ReplaceBiomeUpgrade(UpgradeType oldType, UpgradeType newType, string title, int price, float bonus)
-    {
-        for (int i = 0; i < upgrades.Count; i++)
-        {
-            if (upgrades[i].type == oldType)
-            {
-                UpgradeDefinition replacement = new UpgradeDefinition();
-                replacement.type = newType;
-                replacement.displayName = title;
-                replacement.icon = upgrades[i].icon;
-                replacement.baseCost = price;
-                replacement.maxLevel = 4;
-                replacement.valuePerLevel = bonus;
-                upgrades[i] = replacement;
-                return;
-            }
-        }
-    }
 
     void Start()
     {

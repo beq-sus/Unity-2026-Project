@@ -67,7 +67,7 @@ public static class DoomspireDebugMenu
         ProgressData data = SaveManager.Data;
         string text = "[Debug] Unlocked levels: " + data.highestUnlockedLevel + " / " + SaveManager.LevelCount;
         text = text + "\nStars: " + string.Join(", ", data.stars);
-        text = text + "\nXP: " + data.totalXp + "   Skill points: " + data.skillPoints;
+        text = text + "\nSkill points: " + data.skillPoints;
         text = text + "\nLearned skills:";
         for (int i = 0; i < SkillTree.All.Length; i++)
         {

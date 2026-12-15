@@ -12,31 +12,12 @@ internal sealed class SeaBiome
     };
 
     private static readonly Sprite[] sprites = new Sprite[5];
-    private static Sprite arena;
     private readonly SpriteRenderer reference;
 
     internal SeaBiome(GameObject forestEnemy)
     {
         reference = forestEnemy.GetComponentInChildren<SpriteRenderer>(true);
         LoadArtwork();
-    }
-
-    internal void ApplyArena()
-    {
-        var background = GameObject.Find("ForestBackground")?.GetComponent<SpriteRenderer>();
-        if (background == null || background.sprite == null)
-            return;
-
-        if (arena == null)
-        {
-            Texture2D texture = Resources.Load<Texture2D>("Doomspire/SeaArena");
-            if (texture == null)
-                return;
-            arena = CreateSprite(texture, new Rect(0f, 0f, 1f, 1f),
-                texture.height * background.sprite.bounds.size.x / texture.width, 0.5f);
-        }
-
-        background.sprite = arena;
     }
 
     internal GameObject Spawn(SeaEnemy.Kind kind, Vector3 position)

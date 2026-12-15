@@ -1,0 +1,129 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5b62cc7b09d4d92862b80ed44a990ce, type: 3}
+  m_Name: Level4
+  m_EditorClassIdentifier:
+  levelNumber: 4
+  biome: 3
+  bossHealth: 1700
+  arena: {fileID: 2800000, guid: 79c65205968548ad818e0b3a9565d475, type: 3}
+  towerArtwork: {fileID: 21300000, guid: f0845219dfe34abe96e58e2f2b0b9128, type: 3}
+  enemiesByWave: 0a0000000e000000110000001400000017000000
+  customWaves: []
+  spawnInterval: 1.16
+  firstWaveInterval: 0.7
+  breakBetweenWaves: 6
+  firstWaveBreak: 5
+  healthPerWave: 0.18
+  damagePerWave: 0.10
+  normalChance: 40
+  fastChance: 37
+  guardWeight: 15
+  specialistWeight: 14
+  enemies:
+  - name: SPARK WISP
+    description: Surges forward in bursts of speed.
+    portraitSheet: StormMotionA
+    health: -1
+    coins: -1
+    speed: -1
+    damage: -1
+    attackInterval: -1
+    attackRange: -1
+    specialCooldown: -1
+    specialWindup: -1
+    specialDuration: -1
+    specialAmount: -1
+  - name: STORM DRONE
+    description: Cycles its shield while firing from range.
+    portraitSheet: StormMotionA
+    health: -1
+    coins: -1
+    speed: -1
+    damage: -1
+    attackInterval: -1
+    attackRange: -1
+    specialCooldown: -1
+    specialWindup: -1
+    specialDuration: -1
+    specialAmount: -1
+  - name: THUNDER GOLEM
+    description: Slow, heavy hits follow a long windup.
+    portraitSheet: StormMotionB
+    health: -1
+    coins: -1
+    speed: -1
+    damage: -1
+    attackInterval: -1
+    attackRange: -1
+    specialCooldown: -1
+    specialWindup: -1
+    specialDuration: -1
+    specialAmount: -1
+  - name: COIL SCARAB
+    description: Armored between bursts, vulnerable while dashing.
+    portraitSheet: StormMotionB
+    health: -1
+    coins: -1
+    speed: -1
+    damage: -1
+    attackInterval: -1
+    attackRange: -1
+    specialCooldown: -1
+    specialWindup: -1
+    specialDuration: -1
+    specialAmount: -1
+  - name: LIGHTNING MAGE
+    description: Channels lightning that deals more damage the longer it lasts.
+    portraitSheet: StormMotionC
+    health: -1
+    coins: -1
+    speed: -1
+    damage: -1
+    attackInterval: -1
+    attackRange: -1
+    specialCooldown: -1
+    specialWindup: -1
+    specialDuration: -1
+    specialAmount: -1
+  - name: STORM WARDEN
+    description: Destroy both pylons, then hit the moving spark to bypass its armor.
+    portraitSheet: StormMotionC
+    health: -1
+    coins: -1
+    speed: -1
+    damage: -1
+    attackInterval: -1
+    attackRange: -1
+    specialCooldown: -1
+    specialWindup: -1
+    specialDuration: -1
+    specialAmount: -1
+  biomeUpgrades:
+  - replaces: 2
+    upgrade:
+      type: 12
+      displayName: Chain Coil
+      icon: {fileID: 0}
+      baseCost: 30
+      costMultiplier: 1.5
+      maxLevel: 4
+      valuePerLevel: 0.18
+  - replaces: 4
+    upgrade:
+      type: 11
+      displayName: Lightning Rod
+      icon: {fileID: 0}
+      baseCost: 34
+      costMultiplier: 1.5
+      maxLevel: 4
+      valuePerLevel: 0.15

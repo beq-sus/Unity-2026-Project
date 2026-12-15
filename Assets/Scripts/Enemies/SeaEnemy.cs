@@ -228,7 +228,7 @@ internal sealed class SeaEnemy : MonoBehaviour
 
         while (!Ended())
         {
-            yield return new WaitForSeconds(kind == Kind.Tentacle ? 1.85f : 2.2f);
+            yield return new WaitForSeconds(attack.SpecialCooldown(kind == Kind.Tentacle ? 1.85f : 2.2f));
             if (!Ended())
                 yield return Launch(tower);
         }
@@ -271,7 +271,7 @@ internal sealed class SeaEnemy : MonoBehaviour
     private IEnumerator Launch(TowerHealth tower)
     {
         EnemyVisual animation = GetComponent<EnemyVisual>();
-        float chargeTime = kind == Kind.TideKraken ? 1.05f : 0.48f;
+        float chargeTime = attack.SpecialWindup(kind == Kind.TideKraken ? 1.05f : 0.48f);
         animation?.PlayMelee(chargeTime);
         if (kind == Kind.TideKraken)
             BattleAudio.PlayChargeWarning(1);

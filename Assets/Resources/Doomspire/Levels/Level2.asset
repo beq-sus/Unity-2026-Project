@@ -1,0 +1,129 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5b62cc7b09d4d92862b80ed44a990ce, type: 3}
+  m_Name: Level2
+  m_EditorClassIdentifier:
+  levelNumber: 2
+  biome: 1
+  bossHealth: 1100
+  arena: {fileID: 2800000, guid: 8ec12ec9784d23e498c4d528ea1a4c2b, type: 3}
+  towerArtwork: {fileID: 21300000, guid: 93f0212f8be84a4abfa2d53421a70598, type: 3}
+  enemiesByWave: 0a0000000e000000110000001400000017000000
+  customWaves: []
+  spawnInterval: 1.35
+  firstWaveInterval: 0.7
+  breakBetweenWaves: 6
+  firstWaveBreak: 5
+  healthPerWave: 0.15
+  damagePerWave: 0.08
+  normalChance: 55
+  fastChance: 33
+  guardWeight: 15
+  specialistWeight: 14
+  enemies:
+  - name: STONECRAB
+    description: Click the rear side to bypass its armored shell.
+    portraitSheet: MountainCoreMotionA
+    health: -1
+    coins: -1
+    speed: -1
+    damage: -1
+    attackInterval: -1
+    attackRange: -1
+    specialCooldown: -1
+    specialWindup: -1
+    specialDuration: -1
+    specialAmount: -1
+  - name: CLIFFCLIMBER
+    description: Bounds toward the tower in leaps.
+    portraitSheet: MountainCoreMotionA
+    health: -1
+    coins: -1
+    speed: -1
+    damage: -1
+    attackInterval: -1
+    attackRange: -1
+    specialCooldown: -1
+    specialWindup: -1
+    specialDuration: -1
+    specialAmount: -1
+  - name: BOULDERHURLER
+    description: Slow tank that throws heavy boulders from range.
+    portraitSheet: MountainCoreMotionB
+    health: -1
+    coins: -1
+    speed: -1
+    damage: -1
+    attackInterval: -1
+    attackRange: -1
+    specialCooldown: -1
+    specialWindup: -1
+    specialDuration: -1
+    specialAmount: -1
+  - name: CRYSTAL SENTINEL
+    description: Its crystal shield hardens and drops in cycles.
+    portraitSheet: MountainSpecialistMotion
+    health: -1
+    coins: -1
+    speed: -1
+    damage: -1
+    attackInterval: -1
+    attackRange: -1
+    specialCooldown: -1
+    specialWindup: -1
+    specialDuration: -1
+    specialAmount: -1
+  - name: SCREE RUNNER
+    description: Closes the gap with quick, repeated jumps.
+    portraitSheet: MountainSpecialistMotion
+    health: -1
+    coins: -1
+    speed: -1
+    damage: -1
+    attackInterval: -1
+    attackRange: -1
+    specialCooldown: -1
+    specialWindup: -1
+    specialDuration: -1
+    specialAmount: -1
+  - name: GRANITE TITAN
+    description: Throws massive boulders. Its core opens after impact.
+    portraitSheet: MountainCoreMotionB
+    health: -1
+    coins: -1
+    speed: -1
+    damage: -1
+    attackInterval: -1
+    attackRange: -1
+    specialCooldown: -1
+    specialWindup: -1
+    specialDuration: -1
+    specialAmount: -1
+  biomeUpgrades:
+  - replaces: 2
+    upgrade:
+      type: 7
+      displayName: Piercing Ballista
+      icon: {fileID: 0}
+      baseCost: 25
+      costMultiplier: 1.5
+      maxLevel: 4
+      valuePerLevel: 0.25
+  - replaces: 4
+    upgrade:
+      type: 8
+      displayName: Stone Guard
+      icon: {fileID: 0}
+      baseCost: 32
+      costMultiplier: 1.5
+      maxLevel: 4
+      valuePerLevel: 0.15

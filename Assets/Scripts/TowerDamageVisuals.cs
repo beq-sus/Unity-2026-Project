@@ -22,18 +22,29 @@ internal sealed class TowerDamageVisuals : MonoBehaviour
     private Coroutine shake;
     private int activeChips;
 
-    internal void Initialize(SpriteRenderer tower)
+    internal void Initialize(SpriteRenderer tower, Sprite skin)
     {
         source = tower;
         visual = new GameObject("Tower Artwork").transform;
         visual.SetParent(transform, false);
-        SpriteRenderer artwork = CreateRenderer("Stone Tower", visual, tower.sprite, 0);
+        Bounds bounds = tower.sprite.bounds;
+        SpriteRenderer artwork = CreateRenderer("Stone Tower", visual, skin != null ? skin : tower.sprite, 0);
+        if (skin != null)
+        {
+            Bounds skinBounds = skin.bounds;
+            float scale = bounds.size.y / skinBounds.size.y;
+            artwork.transform.localScale = new Vector3(scale, scale, 1f);
+            artwork.transform.localPosition = new Vector3(
+                bounds.center.x - skinBounds.center.x * scale,
+                bounds.min.y - skinBounds.min.y * scale,
+                0f);
+            bounds = new Bounds(skinBounds.center * scale + artwork.transform.localPosition, skinBounds.size * scale);
+        }
         artwork.color = tower.color;
         artwork.flipX = tower.flipX;
         artwork.flipY = tower.flipY;
         tower.enabled = false;
 
-        Bounds bounds = tower.sprite.bounds;
         for (int i = 0; i < cracks.Length; i++)
         {
             if (CrackSprites[i] == null)

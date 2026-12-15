@@ -2,7 +2,7 @@
 using UnityEditor;
 using UnityEngine;
 
-/// <summary>Preview the new result screen without clearing 24+ enemies or granting XP.</summary>
+/// <summary>Preview the new result screen without playing a battle or changing progress.</summary>
 public static class DoomspireVictoryPreviewMenu
 {
     [MenuItem("Tools/Doomspire/Preview VICTORY (Play Mode)")]

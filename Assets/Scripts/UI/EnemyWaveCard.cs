@@ -5,50 +5,6 @@ using UnityEngine.UI;
 
 internal static class EnemyWaveCard
 {
-    private static readonly (string Name, string Ability, string Sheet)[][] Enemies =
-    {
-        new[] {
-            ("MUSHROOM SPROUT", "From wave 2, leaves spores that weaken your hits.", "ForestSproutWalk"),
-            ("THORN WOLF", "The pack speeds up whenever a wolf falls.", "ForestThornWolfRun"),
-            ("MOSSBACK GOLEM", "Disguises itself as a rock. Speeds up when it loses its moss.", "ForestGolemWalk"),
-            ("BRAMBLE BOAR", "Thick brambles absorb damage above half health.", "ForestSpecialistMotion"),
-            ("SPORE ARCHER", "Stops at range and fires arrows at the tower.", "ForestSpecialistMotion"),
-            ("ROTROOT ANCIENT", "Summons sprouts and wolves. Aim for the glowing weak spot as it moves.", "RotrootWalk"),
-        },
-        new[] {
-            ("STONECRAB", "Click the rear side to bypass its armored shell.", "MountainCoreMotionA"),
-            ("CLIFFCLIMBER", "Bounds toward the tower in leaps.", "MountainCoreMotionA"),
-            ("BOULDERHURLER", "Slow tank that throws heavy boulders from range.", "MountainCoreMotionB"),
-            ("CRYSTAL SENTINEL", "Its crystal shield hardens and drops in cycles.", "MountainSpecialistMotion"),
-            ("SCREE RUNNER", "Closes the gap with quick, repeated jumps.", "MountainSpecialistMotion"),
-            ("GRANITE TITAN", "Throws massive boulders. Its core opens after impact.", "MountainCoreMotionB"),
-        },
-        new[] {
-            ("SHELLGUARD", "Shields a nearby ally, reducing the damage it takes.", "SeaCoreMotionA"),
-            ("TIDE EEL", "Dives to move faster and resist clicks.", "SeaCoreMotionA"),
-            ("BUBBLE JELLY", "Fires bubbles at the tower from range.", "SeaCoreMotionB"),
-            ("REEF TURTLE", "Hides in its shell when it reaches the tower.", "SeaSpecialistMotion"),
-            ("PEARL MENDER", "Heals wounded enemies nearby.", "SeaSpecialistMotion"),
-            ("TIDE KRAKEN", "Its tentacles maintain a shield. Destroy each tentacle to expose the Kraken.", "SeaCoreMotionB"),
-        },
-        new[] {
-            ("SPARK WISP", "Surges forward in bursts of speed.", "StormMotionA"),
-            ("STORM DRONE", "Cycles its shield while firing from range.", "StormMotionA"),
-            ("THUNDER GOLEM", "Slow, heavy hits follow a long windup.", "StormMotionB"),
-            ("COIL SCARAB", "Armored between bursts, vulnerable while dashing.", "StormMotionB"),
-            ("LIGHTNING MAGE", "Channels lightning that deals more damage the longer it lasts.", "StormMotionC"),
-            ("STORM WARDEN", "Destroy both pylons, then hit the moving spark to bypass its armor.", "StormMotionC"),
-        },
-        new[] {
-            ("ASH IMP", "Rushes to the tower and attacks up close.", "VolcanoMotionA"),
-            ("LAVA SLIME", "Splits into two smaller droplets when defeated.", "VolcanoMotionA"),
-            ("OBSIDIAN GUARD", "Bashes with its shield and opens its guard after striking.", "VolcanoMotionB"),
-            ("EMBER CENTIPEDE", "Bites twice in quick succession.", "VolcanoMotionB"),
-            ("EMBER SALAMANDER", "Breathes a cone of fire and leaves burning ground.", "VolcanoMotionC"),
-            ("MAGMAHORN", "Hit three glowing weak points during its charge to stop the eruption.", "VolcanoMotionC"),
-        }
-    };
-
     // Face center (bottom-left origin) and crop size within the animation frame.
     private static readonly Vector3[][] PortraitCrops =
     {
@@ -66,15 +22,22 @@ internal static class EnemyWaveCard
 
     private static Sprite circle;
 
-    internal static (string Name, string Ability, string Sheet) GetEntry(int level, int slot) =>
-        Enemies[level - 1][slot];
+    internal static (string Name, string Ability, string Sheet) GetEntry(int level, int slot)
+    {
+        LevelConfig.EnemyStats enemy = LevelConfig.ForLevel(level).GetEnemy(slot);
+        if (enemy == null)
+            return ("Enemy", "", "");
+
+        return (enemy.name, enemy.description, enemy.portraitSheet);
+    }
+
 
     internal static IEnumerator Preview(Canvas canvas, int level, int wave, System.Func<bool> ended)
     {
-        if (canvas == null || level < 1 || level > Enemies.Length || wave < 1 || wave > 5)
+        if (canvas == null || level < 1 || level > SaveManager.LevelCount || wave < 1 || wave > 5)
             yield break;
 
-        var enemy = Enemies[level - 1][wave - 1];
+        var enemy = GetEntry(level, wave - 1);
         RectTransform root = Box("Enemy Introduction", canvas.transform, new Vector2(680, 176), new Vector2(0, -260));
         var sorting = root.gameObject.AddComponent<Canvas>();
         sorting.overrideSorting = true;

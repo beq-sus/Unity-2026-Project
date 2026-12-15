@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -10,7 +11,6 @@ internal sealed class BattleAudio : MonoBehaviour
 {
     private const string MusicKey = "settings.battleMusic";
     private const string EffectsKey = "settings.battleEffects";
-    private const int SampleRate = 22050;
     private static BattleAudio current;
     private const string AudioFolder = "Doomspire/Audio/";
     private AudioClip buttonClick;
@@ -27,6 +27,7 @@ internal sealed class BattleAudio : MonoBehaviour
     private static AudioClip towerCollapse;
     private static AudioClip towerHit;
     private static readonly AudioClip[] chargeWarning = new AudioClip[3];
+    private AudioMixer mixer;
     private AudioSource music;
     private AudioSource effects;
 
@@ -81,17 +82,27 @@ internal sealed class BattleAudio : MonoBehaviour
     private void ApplyMusicVolume(int volume)
     {
         float baseline = battleMusic == true ? 0.42f : 0.56f;
-        music.volume = Mathf.Lerp(0f, baseline, volume / 50f)
+        float gain = Mathf.Lerp(0f, baseline, volume / 50f)
             + Mathf.Lerp(0f, Mathf.Min(baseline, 1f - baseline), (volume - 50f) / 50f);
-        music.mute = volume == 0;
+        ApplyVolume(music, "MusicVolume", gain);
     }
 
     private void ApplyEffectsVolume(int volume)
     {
-        effects.volume = 0.64f * volume / 100f;
-        effects.mute = volume == 0;
+        ApplyVolume(effects, "SFXVolume", 0.64f * volume / 100f);
         if (effects.mute)
             effects.Stop();
+    }
+
+    private void ApplyVolume(AudioSource source, string parameter, float gain)
+    {
+        float decibels = gain > 0f ? 20f * Mathf.Log10(gain) : -80f;
+        if (source.outputAudioMixerGroup != null && mixer.SetFloat(parameter, decibels))
+            source.volume = 1f;
+        else
+            source.volume = gain;
+
+        source.mute = gain == 0f;
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -116,9 +127,9 @@ internal sealed class BattleAudio : MonoBehaviour
         fallbackListener.enabled = false;
         ApplyMusicVolume(MusicVolume);
         ApplyEffectsVolume(EffectsVolume);
-        buttonClick = CreateButtonClick();
+        buttonClick = BattleSoundClips.CreateButtonClick();
 
-        if (towerHit == null) towerHit = CreateHit("Tower hit", 0.17f, 115f);
+        if (towerHit == null) towerHit = BattleSoundClips.CreateHit("Tower hit", 0.17f, 115f);
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
@@ -140,7 +151,8 @@ internal sealed class BattleAudio : MonoBehaviour
         if (current == null || current.effects.mute)
             return;
 
-        towerCollapse ??= CreateCollapse();
+        if (towerCollapse == null)
+            towerCollapse = BattleSoundClips.CreateCollapse();
         current.effects.PlayOneShot(towerCollapse);
     }
 
@@ -153,20 +165,27 @@ internal sealed class BattleAudio : MonoBehaviour
         var key = (name, cue);
         float now = Time.unscaledTime;
         string kind = name.ToLowerInvariant();
-        string animal = kind.Contains("wolf") ? "Wolf" :
-            kind.Contains("boar") ? "Boar" :
-            kind.Contains("cliffclimber") || kind.Contains("goat") ? "Goat" : null;
+        string animal = null;
+        if (kind.Contains("wolf"))
+            animal = "Wolf";
+        else if (kind.Contains("boar"))
+            animal = "Boar";
+        else if (kind.Contains("cliffclimber") || kind.Contains("goat"))
+            animal = "Goat";
         float cooldown = animal != null && cue == CreatureCue.Spawn ? 2.4f : 0.18f;
         if (current.lastCreatureCue.TryGetValue(key, out float last) && now - last < cooldown)
             return;
 
         current.lastCreatureCue[key] = now;
-        if (!creatureClips.TryGetValue(key, out AudioClip clip))
+        if (!creatureClips.TryGetValue(key, out AudioClip clip) || clip == null)
         {
             if (animal != null)
                 clip = Resources.Load<AudioClip>(AudioFolder + animal + cue);
-            clip ??= CreateCreatureCue(name, cue);
-            creatureClips.Add(key, clip);
+            if (clip == null)
+                clip = BattleSoundClips.CreateCreatureCue(name, cue);
+            if (clip == null)
+                return;
+            creatureClips[key] = clip;
         }
 
         float volume = cue == CreatureCue.Hurt ? 0.50f : 0.78f;
@@ -175,125 +194,32 @@ internal sealed class BattleAudio : MonoBehaviour
         current.effects.PlayOneShot(clip, animal != null ? volume : volume * 0.68f);
     }
 
-    private static AudioClip CreateCreatureCue(string name, CreatureCue cue)
-    {
-        var random = new System.Random(StableSeed(name));
-        float pitch = 90f + (float)random.NextDouble() * 410f;
-        float rasp = 0.12f + (float)random.NextDouble() * 0.6f;
-        float trill = 8f + (float)random.NextDouble() * 32f;
-        float sweep = (float)random.NextDouble();
-        string kind = name.ToLowerInvariant();
-        if (kind.Contains("sprout") || kind.Contains("mushroom") || kind.Contains("imp"))
-        {
-            pitch = 440f + pitch * 0.55f;
-            rasp *= 0.45f;
-        }
-        else if (kind.Contains("wolf") || kind.Contains("boar") || kind.Contains("salamander"))
-        {
-            pitch = 85f + pitch * 0.24f;
-            rasp = 0.52f + 0.38f * rasp;
-        }
-        else if (kind.Contains("golem") || kind.Contains("titan") || kind.Contains("boulder"))
-        {
-            pitch = 47f + pitch * 0.15f;
-            rasp *= 1.35f;
-        }
-        else if (kind.Contains("storm") || kind.Contains("spark") || kind.Contains("lightning") || kind.Contains("scarab"))
-        {
-            trill *= 2.6f;
-            sweep = 0.75f + 0.25f * sweep;
-        }
-        else if (kind.Contains("eel") || kind.Contains("jelly") || kind.Contains("kraken") || kind.Contains("slime"))
-        {
-            trill *= 0.45f;
-            pitch *= 0.7f;
-            rasp *= 0.4f;
-        }
-        float length = cue switch
-        {
-            CreatureCue.Spawn => 0.29f,
-            CreatureCue.Hurt => 0.11f,
-            CreatureCue.Attack => 0.24f,
-            _ => 0.40f
-        };
-
-        float phase = 0f;
-        float breath = 0f;
-        var samples = new float[(int)(SampleRate * length)];
-        for (int i = 0; i < samples.Length; i++)
-        {
-            float t = (float)i / SampleRate;
-            float u = t / length;
-            float contour = cue switch
-            {
-                CreatureCue.Spawn => 0.72f + (0.55f + sweep) * u,
-                CreatureCue.Hurt => 1.48f - 0.75f * u,
-                CreatureCue.Attack => 0.92f + 0.30f * Mathf.Sin(Mathf.PI * u),
-                _ => 1.12f - 0.79f * u
-            };
-            phase += 2f * Mathf.PI * pitch * contour / SampleRate;
-            breath = Mathf.Lerp(breath, NextNoise(random), 0.28f);
-            float pulse = 0.68f + 0.32f * Mathf.Sin(2f * Mathf.PI * trill * t);
-            float voice = Mathf.Sin(phase) * 0.5f + Mathf.Sin(phase * 2f) * 0.19f +
-                          Mathf.Sin(phase * (3f + sweep)) * 0.12f;
-            float envelope = Mathf.Clamp01(t * 160f) * Mathf.Pow(1f - u, 1.5f);
-            samples[i] = envelope * pulse * (voice * (1f - 0.5f * rasp) + breath * rasp);
-        }
-
-        return CreateClip($"{name}: {cue}", samples);
-    }
-
-    private static AudioClip CreateCollapse()
-    {
-        const float duration = 1.5f;
-        float[] impacts = { 0.01f, 0.16f, 0.31f, 0.47f, 0.63f, 0.79f };
-        var random = new System.Random(197);
-        var samples = new float[(int)(SampleRate * duration)];
-        float rumble = 0f;
-        for (int i = 0; i < samples.Length; i++)
-        {
-            float t = (float)i / SampleRate;
-            float noise = NextNoise(random);
-            rumble = Mathf.Lerp(rumble, noise, 0.045f);
-            float signal = 0.62f * rumble * Mathf.Exp(-2.3f * t);
-            for (int hit = 0; hit < impacts.Length; hit++)
-            {
-                float age = t - impacts[hit];
-                if (age < 0f)
-                    break;
-
-                float pitch = 79f - hit * 6f;
-                float impact = 0.52f * Mathf.Sin(2f * Mathf.PI * pitch * age / (1f + 2f * age));
-                signal += (impact * Mathf.Exp(-24f * age) + 0.42f * noise * Mathf.Exp(-75f * age)) /
-                          (1f + 0.32f * hit) * Mathf.Clamp01(age * 500f);
-            }
-            samples[i] = Mathf.Clamp(signal, -1f, 1f) * Mathf.Clamp01((duration - t) * 5f);
-        }
-
-        return CreateClip("Tower stone collapse", samples);
-    }
-
-    private static float NextNoise(System.Random random) => (float)random.NextDouble() * 2f - 1f;
-
-    private static int StableSeed(string name)
-    {
-        int seed = 17;
-        foreach (char letter in name)
-            seed = unchecked(seed * 31 + letter);
-        return seed;
-    }
-
     internal static void PlayChargeWarning(int step)
     {
         if (current == null || current.effects.mute)
             return;
 
         if (chargeWarning[step] == null)
-            chargeWarning[step] = CreateHit("Boss warning", 0.22f, 270f + step * 165f);
+            chargeWarning[step] = BattleSoundClips.CreateHit("Boss warning", 0.22f, 270f + step * 165f);
         current.effects.PlayOneShot(chargeWarning[step], 0.78f);
     }
 
-    private void Start() => ApplyScene(SceneManager.GetActiveScene());
+    private void Start()
+    {
+        mixer = Resources.Load<AudioMixer>(AudioFolder + "DoomspireMixer");
+        if (mixer != null)
+        {
+            var musicGroups = mixer.FindMatchingGroups("Music");
+            var effectsGroups = mixer.FindMatchingGroups("SFX");
+            if (musicGroups.Length > 0)
+                music.outputAudioMixerGroup = musicGroups[0];
+            if (effectsGroups.Length > 0)
+                effects.outputAudioMixerGroup = effectsGroups[0];
+        }
+
+        RestoreSavedVolumes();
+        ApplyScene(SceneManager.GetActiveScene());
+    }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
@@ -307,7 +233,13 @@ internal sealed class BattleAudio : MonoBehaviour
         fallbackListener.enabled = false;
         bool hasListener = false;
         foreach (var listener in FindObjectsByType<AudioListener>(FindObjectsSortMode.None))
-            hasListener |= listener != fallbackListener && listener.isActiveAndEnabled;
+        {
+            if (listener != fallbackListener && listener.isActiveAndEnabled)
+            {
+                hasListener = true;
+                break;
+            }
+        }
         fallbackListener.enabled = !hasListener;
 
         foreach (GameObject root in next.GetRootGameObjects())
@@ -331,7 +263,15 @@ internal sealed class BattleAudio : MonoBehaviour
         if (events == null || events.currentInputModule == null)
             return;
 
-        var pointer = (Pointer)Mouse.current ?? Pointer.current;
+        ReadPointer(events);
+        ReadSubmit(events);
+    }
+
+    private void ReadPointer(EventSystem events)
+    {
+        Pointer pointer = Mouse.current;
+        if (pointer == null)
+            pointer = Pointer.current;
         if (pointer != null)
         {
             if (pointer.press.wasPressedThisFrame)
@@ -348,7 +288,10 @@ internal sealed class BattleAudio : MonoBehaviour
                 pressedControl = null;
             }
         }
+    }
 
+    private void ReadSubmit(EventSystem events)
+    {
         var keyboard = Keyboard.current;
         bool submit = keyboard != null && (keyboard.enterKey.wasPressedThisFrame ||
             keyboard.numpadEnterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame);
@@ -384,7 +327,8 @@ internal sealed class BattleAudio : MonoBehaviour
         if (current == null || current.effects.mute)
             return;
 
-        current.purchase ??= CreatePurchase();
+        if (current.purchase == null)
+            current.purchase = BattleSoundClips.CreatePurchase();
         current.effects.PlayOneShot(current.purchase, 0.95f);
     }
 
@@ -392,67 +336,5 @@ internal sealed class BattleAudio : MonoBehaviour
     {
         if (!effects.mute)
             effects.PlayOneShot(buttonClick);
-    }
-
-    private static AudioClip CreatePurchase()
-    {
-        var samples = new float[(int)(SampleRate * 0.60f)];
-        for (int i = 0; i < samples.Length; i++)
-        {
-            float time = (float)i / SampleRate;
-            float bell = Ring(time - 0.045f, 1479.98f) + 0.65f * Ring(time - 0.11f, 1975.53f);
-            float coin = 0.45f * Ring(time, 2700f) + 0.28f * Ring(time - 0.025f, 3100f);
-            samples[i] = Mathf.Clamp(bell + coin, -1f, 1f);
-        }
-        return CreateClip("Register bell and coins", samples);
-    }
-
-    private static float Ring(float age, float frequency)
-    {
-        if (age <= 0f)
-            return 0f;
-
-        float phase = 2f * Mathf.PI * frequency * age;
-        return Mathf.Clamp01(age * 1100f) *
-               (0.42f * Mathf.Sin(phase) * Mathf.Exp(-10f * age) +
-                0.20f * Mathf.Sin(phase * 1.38f) * Mathf.Exp(-27f * age) +
-                0.12f * Mathf.Sin(phase * 2.19f) * Mathf.Exp(-66f * age));
-    }
-
-    private static AudioClip CreateButtonClick()
-    {
-        var random = new System.Random(361);
-        var samples = new float[(int)(SampleRate * 0.078f)];
-        float filtered = 0f;
-        for (int i = 0; i < samples.Length; i++)
-        {
-            float t = (float)i / SampleRate;
-            filtered = Mathf.Lerp(filtered, NextNoise(random), 0.25f);
-            float tap = Mathf.Sin(2f * Mathf.PI * 480f * t) * Mathf.Exp(-105f * t);
-            float snap = filtered * Mathf.Exp(-190f * t);
-            samples[i] = Mathf.Clamp01(t * 1500f) * (tap * 0.48f + snap * 0.65f);
-        }
-        return CreateClip("UI wooden tap", samples);
-    }
-
-    private static AudioClip CreateHit(string name, float length, float pitch)
-    {
-        var samples = new float[(int)(SampleRate * length)];
-        for (int i = 0; i < samples.Length; i++)
-        {
-            float t = (float)i / SampleRate;
-            float decay = (1f - t / length) * Mathf.Exp(-18f * t);
-            float phase = 2f * Mathf.PI * pitch * t / (1f + 4f * t);
-            samples[i] = Mathf.Min(t * 450f, 1f) * decay *
-                (0.62f * Mathf.Sin(phase) + 0.18f * Mathf.Sin(phase * 2.47f));
-        }
-        return CreateClip(name, samples);
-    }
-
-    private static AudioClip CreateClip(string name, float[] data)
-    {
-        AudioClip clip = AudioClip.Create(name, data.Length, 1, SampleRate, false);
-        clip.SetData(data, 0);
-        return clip;
     }
 }

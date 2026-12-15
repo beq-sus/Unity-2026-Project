@@ -282,11 +282,8 @@ public class RotrootBoss : MonoBehaviour
 
         if (visual != null && combatPoses != null)
             visual.PlayAction(combatPoses[2], combatPoses[2], 0f, 0.46f, true);
-
-        // Wolves come from the opposite side, so the player has to look both ways.
-        float side = -1f;
-        if (transform.position.x < 0f) side = 1f;
-        spawner.SpawnPackAt(side * 6f, Random.Range(-1.5f, 1.5f), packSize);
+        float side = transform.position.x < 0f ? 1f : -1f;
+        spawner.SpawnPackAt(side * 6f, UnityEngine.Random.Range(-1.5f, 1.5f), packSize, summoned: true);
     }
 
     // ---------------------------------------------------------------- feedback

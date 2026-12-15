@@ -49,13 +49,13 @@ internal static class EnemyMotionArt
                 rect.height = top ? atlas.height - boundary : boundary;
             }
 
-            float pivotY = sheetName switch
-            {
-                "VolcanoMotionC" when top => 0.23f,
-                "SeaCoreMotionA" => top ? 0.17f : 0.26f,
-                "MountainCoreMotionA" => 0.20f,
-                _ => 0.12f
-            };
+            float pivotY = 0.12f;
+            if (sheetName == "VolcanoMotionC" && top)
+                pivotY = 0.23f;
+            else if (sheetName == "SeaCoreMotionA")
+                pivotY = top ? 0.17f : 0.26f;
+            else if (sheetName == "MountainCoreMotionA")
+                pivotY = 0.20f;
             frames[index] = Sprite.Create(atlas, rect, new Vector2(pivotX, pivotY),
                 rect.height / (top ? topHeight : bottomHeight), 0, SpriteMeshType.FullRect);
         }

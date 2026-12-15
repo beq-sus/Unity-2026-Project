@@ -13,7 +13,8 @@ public sealed class DoomspireVictoryOverlay : MonoBehaviour
     private static DoomspireVictoryOverlay current;
     private static Sprite roundedSprite;
     private static Sprite plaqueSprite;
-    private static Sprite starSprite;
+    private Sprite goldStar;
+    private Sprite emptyStar;
 
     private RectTransform card;
     private TMP_FontAsset uiFont;
@@ -24,7 +25,6 @@ public sealed class DoomspireVictoryOverlay : MonoBehaviour
     private Texture2D victoryHeading;
     private Texture2D defeatHeading;
     private TextMeshProUGUI levelDescription;
-    private TextMeshProUGUI xpValue;
     private TextMeshProUGUI nextLevelValue;
     private TextMeshProUGUI healthNote;
     private TextMeshProUGUI topTag;
@@ -34,14 +34,12 @@ public sealed class DoomspireVictoryOverlay : MonoBehaviour
     private GameObject nextButtonRoot;
     private RectTransform bottomButtonRow;
     private Image[] stars = new Image[3];
-    private Image[] starsBack = new Image[3];
     private bool built;
     private bool preview;
 
     private static readonly Color Gold = new Color(1f, 0.81f, 0.23f, 1f);
     private static readonly Color Muted = new Color(0.95f, 0.87f, 0.99f, 1f);
     private static readonly Color White = new Color(1f, 0.99f, 0.97f, 1f);
-    private static readonly Color Purple = new Color(0.49f, 0.19f, 0.78f, 1f);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Register()
@@ -93,7 +91,7 @@ public sealed class DoomspireVictoryOverlay : MonoBehaviour
         int level = Mathf.Clamp(LevelSession.SelectedLevel, 1, SaveManager.LevelCount);
         bool hasNext = level < SaveManager.LevelCount;
         current.Render(new GameManager.BattleResult(level, true, 3, 82,
-            LevelConfig.ForLevel(level).xpReward, hasNext, hasNext));
+            hasNext, hasNext));
         Time.timeScale = 0f;
         return true;
     }
@@ -169,6 +167,17 @@ public sealed class DoomspireVictoryOverlay : MonoBehaviour
         for (int i = transform.childCount - 1; i >= 0; i--)
             transform.GetChild(i).gameObject.SetActive(false);
 
+        BuildPlaque();
+        BuildHeading();
+        BuildStars();
+        BuildRewards();
+        BuildSummary();
+        BuildButtons();
+        built = true;
+    }
+
+    private void BuildPlaque()
+    {
         // Decorative fantasy plaque: actual game artwork with castle, vines and gold edging.
         card = MakeRect("DoomspireFantasyVictoryPlaque", transform,
             new Vector2(1130, 1162), Vector2.zero);
@@ -190,7 +199,10 @@ public sealed class DoomspireVictoryOverlay : MonoBehaviour
             Debug.LogWarning("[DoomspireVictoryOverlay] Missing Resources/Doomspire/VictoryPlaque.png");
         }
         plaque.raycastTarget = false;
+    }
 
+    private void BuildHeading()
+    {
         // Content sits below the ornate castle crest, inside the gold-trimmed plaque.
         topTag = MakeText("CampaignTag", card, "THE ENCHANTED FOREST", 27,
             new Vector2(0, 226), new Vector2(800, 42),
@@ -211,45 +223,51 @@ public sealed class DoomspireVictoryOverlay : MonoBehaviour
         }
         levelDescription = MakeText("LevelDescription", card, "LEVEL 1 COMPLETE", 36,
             new Vector2(0, 70), new Vector2(800, 52), White, FontStyles.Bold);
+    }
 
+    private void BuildStars()
+    {
         RectTransform starsParent = MakeRect("StarRating", card,
             new Vector2(600, 101), new Vector2(0, -22));
         starRow = starsParent.gameObject;
-        for (int i = 0; i < 3; i++)
+        goldStar = Resources.Load<Sprite>("Doomspire/StarGold");
+        emptyStar = Resources.Load<Sprite>("Doomspire/StarEmpty");
+        for (int i = 0; i < stars.Length; i++)
         {
             float x = (i - 1) * 131f;
-            RectTransform bg = MakeRect("StarGlow_" + (i + 1), starsParent,
-                new Vector2(110, 110), new Vector2(x, -4));
-            Image shadow = bg.gameObject.AddComponent<Image>();
-            shadow.sprite = GetStarSprite();
-            shadow.color = new Color(0.40f, 0.11f, 0.10f, 0.83f);
-            shadow.raycastTarget = false;
-            starsBack[i] = shadow;
-
-            RectTransform fg = MakeRect("GoldStar_" + (i + 1), starsParent,
+            RectTransform icon = MakeRect("Star_" + (i + 1), starsParent,
                 new Vector2(100, 100), new Vector2(x, 4));
-            Image star = fg.gameObject.AddComponent<Image>();
-            star.sprite = GetStarSprite();
-            star.color = Gold;
+            Image star = icon.gameObject.AddComponent<Image>();
+            star.preserveAspect = true;
             star.raycastTarget = false;
             stars[i] = star;
         }
+    }
 
-        RectTransform rewards = MakeRect("RewardCards", card,
-            new Vector2(824, 126), new Vector2(0, -147));
+    private void BuildRewards()
+    {
+        RectTransform rewards = MakeRect("CampaignProgress", card,
+            new Vector2(440, 126), new Vector2(0, -141));
         rewardRow = rewards.gameObject;
-        MakeRewardPanel("XPCard", rewards, -194);
-        MakeRewardPanel("UnlockCard", rewards, 194);
-        MakeText("XPLabel", rewards, "XP EARNED", 22,
-            new Vector2(-194, 34), new Vector2(332, 33), Muted, FontStyles.Bold);
-        xpValue = MakeText("XPValue", rewards, "+200 XP", 42,
-            new Vector2(-194, -21), new Vector2(335, 56), Gold, FontStyles.Bold);
-        MakeText("UnlockLabel", rewards, "CAMPAIGN PROGRESS", 21,
-            new Vector2(194, 34), new Vector2(335, 33), Muted, FontStyles.Bold);
-        nextLevelValue = MakeText("NextLevelValue", rewards, "LEVEL 2 UNLOCKED", 32,
-            new Vector2(194, -21), new Vector2(345, 56),
-            new Color(0.63f, 1f, 0.42f, 1f), FontStyles.Bold);
+        RectTransform frame = MakePanel("UnlockFrame", rewards, 440, 124,
+            new Color32(89, 46, 31, 255), Vector2.zero, true);
+        MakePanel("GoldTrim", frame, 434, 118,
+            new Color32(235, 176, 61, 255), Vector2.zero, true);
+        MakePanel("PurpleBevel", frame, 426, 110,
+            new Color32(111, 45, 151, 255), Vector2.zero, true);
+        MakePanel("PurpleFace", frame, 416, 99,
+            new Color32(49, 17, 76, 255), new Vector2(0, -2), true);
 
+        MakeText("UnlockLabel", rewards, "CAMPAIGN PROGRESS", 21,
+            new Vector2(0, 25), new Vector2(403, 33), White, FontStyles.Bold);
+        nextLevelValue = MakeText("NextLevelValue", rewards, "LEVEL 2 UNLOCKED", 32,
+            new Vector2(0, -16), new Vector2(403, 48),
+            new Color(0.63f, 1f, 0.42f, 1f), FontStyles.Bold);
+    }
+
+
+    private void BuildSummary()
+    {
         // Subtle gold dividers frame the result text like the game's menu.
         MakePanel("TagLineLeft", card, 62, 3, new Color(1f, 0.81f, 0.35f, 0.9f),
             new Vector2(-264, 226), false);
@@ -257,46 +275,28 @@ public sealed class DoomspireVictoryOverlay : MonoBehaviour
             new Vector2(264, 226), false);
 
         healthNote = MakeText("TowerIntegrity", card, "RATING BASED ON TOWER HEALTH", 23,
-            new Vector2(0, -245), new Vector2(850, 38), White, FontStyles.Normal);
+            new Vector2(0, -225), new Vector2(850, 38), White, FontStyles.Normal);
 
         RectTransform summary = MakePanel("DefeatSummary", card, 660, 154,
             new Color(0.17f, 0.055f, 0.24f, 0.93f), new Vector2(0, -132), true);
         defeatSummary = MakeText("DefeatStats", summary, "", 30, Vector2.zero,
             new Vector2(610, 133), White, FontStyles.Bold);
+    }
 
+    private void BuildButtons()
+    {
         Button next = MakeButton("NextLevelButton", card, "NEXT LEVEL", 435, 84,
-            new Vector2(0, -307), Purple, 38, GoToNextLevel);
+            new Vector2(0, -285), 38, GoToNextLevel);
         nextButtonRoot = next.gameObject;
 
         bottomButtonRow = MakeRect("BottomButtonRow", card,
-            new Vector2(840, 78), new Vector2(0, -407));
+            new Vector2(840, 78), new Vector2(0, -385));
         MakeButton("RetryButton", bottomButtonRow, "RETRY", 238, 78,
-            new Vector2(-271, 0), Purple, 28, Retry);
+            new Vector2(-271, 0), 28, Retry);
         MakeButton("LevelSelectButton", bottomButtonRow, "LEVEL SELECT", 256, 78,
-            new Vector2(0, 0), Purple, 27, GoToMap);
+            new Vector2(0, 0), 27, GoToMap);
         MakeButton("MainMenuNewButton", bottomButtonRow, "MAIN MENU", 238, 78,
-            new Vector2(271, 0), Purple, 28, GoToMenu);
-
-        built = true;
-    }
-
-    private RectTransform MakeRewardPanel(string panelName, Transform parent, float x)
-    {
-        RectTransform panel = MakePanel(panelName, parent, 371, 124,
-            new Color(0.19f, 0.065f, 0.23f, 0.87f), new Vector2(x, 0), true);
-        Outline outline = panel.gameObject.AddComponent<Outline>();
-        outline.effectColor = new Color(0.95f, 0.66f, 0.17f, 0.7f);
-        outline.effectDistance = new Vector2(2f, -2f);
-        MakePanel("Gloss", panel, 334, 3,
-            new Color(1f, 0.86f, 0.42f, 0.82f), new Vector2(0, 54), false);
-        return panel;
-    }
-
-    private static void AddTextShadow(Graphic text, Color color, Vector2 offset)
-    {
-        Shadow shadow = text.gameObject.AddComponent<Shadow>();
-        shadow.effectColor = color;
-        shadow.effectDistance = offset;
+            new Vector2(271, 0), 28, GoToMenu);
     }
 
     private void Render(GameManager.BattleResult result)
@@ -310,15 +310,7 @@ public sealed class DoomspireVictoryOverlay : MonoBehaviour
         levelDescription.text = victory
             ? "LEVEL " + level + " COMPLETE"
             : "LEVEL " + level + " FAILED";
-        string biome = level switch
-        {
-            ElementalBiome.StormLevel => "THUNDER REACH",
-            ElementalBiome.VolcanoLevel => "EMBER CRATER",
-            MountainBiome.Level => "GRANITE PASS",
-            SeaBiome.Level => "TIDAL SHOALS",
-            _ => "THE ENCHANTED FOREST"
-        };
-        topTag.text = victory ? biome : "DEFEND YOUR KINGDOM";
+        topTag.text = victory ? BiomeTitle(level) : "DEFEND YOUR KINGDOM";
         if (victory && !result.ProgressSaved)
             topTag.text = "PROGRESS NOT SAVED";
 
@@ -329,23 +321,47 @@ public sealed class DoomspireVictoryOverlay : MonoBehaviour
 
         bool next = victory && result.NextLevelAvailable;
         nextButtonRoot.SetActive(next && !preview);
-        bottomButtonRow.anchoredPosition = new Vector2(0, next ? -407 : -298);
+        bottomButtonRow.anchoredPosition = new Vector2(0, next ? -385 : -278);
         levelDescription.rectTransform.anchoredPosition =
             new Vector2(0, victory ? 70 : 7);
 
-        if (!victory)
+        if (victory)
+            RenderRewards(result, next);
+        else
+            RenderDefeat(result);
+    }
+
+    private static string BiomeTitle(int level)
+    {
+        switch (level)
         {
-            string wave = result.WaveReached > 0
-                ? (result.WaveCount > 0 ? $"{result.WaveReached} / {result.WaveCount}" : result.WaveReached.ToString())
-                : "BEFORE WAVE 1";
-            defeatSummary.text = $"WAVE REACHED: <color=#FFD05A>{wave}</color>\n" +
-                $"COINS LEFT: <color=#FFD05A>{result.CoinsLeft}</color>";
-            if (result.BossHealthPercent.HasValue)
-                defeatSummary.text += $"\nBOSS HP LEFT: <color=#FFD05A>{result.BossHealthPercent.Value}%</color>";
-            return;
+            case ElementalBiome.StormLevel: return "THUNDER REACH";
+            case ElementalBiome.VolcanoLevel: return "EMBER CRATER";
+            case MountainBiome.Level: return "GRANITE PASS";
+            case SeaBiome.Level: return "TIDAL SHOALS";
+            default: return "THE ENCHANTED FOREST";
+        }
+    }
+
+    private void RenderDefeat(GameManager.BattleResult result)
+    {
+        string wave = "BEFORE WAVE 1";
+        if (result.WaveReached > 0)
+        {
+            wave = result.WaveReached.ToString();
+            if (result.WaveCount > 0)
+                wave += " / " + result.WaveCount;
         }
 
-        xpValue.text = "+" + result.XpEarned + " XP";
+        defeatSummary.text = $"WAVE REACHED: <color=#FFD05A>{wave}</color>\n" +
+            $"COINS LEFT: <color=#FFD05A>{result.CoinsLeft}</color>";
+        if (result.BossHealthPercent.HasValue)
+            defeatSummary.text += $"\nBOSS HP LEFT: <color=#FFD05A>{result.BossHealthPercent.Value}%</color>";
+    }
+
+    private void RenderRewards(GameManager.BattleResult result, bool next)
+    {
+        int level = result.Level;
         if (result.NextLevelNewlyUnlocked)
             nextLevelValue.text = "LEVEL " + (level + 1) + " UNLOCKED";
         else if (next)
@@ -358,13 +374,7 @@ public sealed class DoomspireVictoryOverlay : MonoBehaviour
             healthNote.text = "TOWER INTEGRITY: " + result.TowerHealthPercent.Value + "%  -  " + healthNote.text;
 
         for (int i = 0; i < stars.Length; i++)
-        {
-            bool won = i < result.Stars;
-            stars[i].color = won ? Gold : new Color(0.32f, 0.30f, 0.40f, 1f);
-            starsBack[i].color = won
-                ? new Color(0.42f, 0.27f, 0.07f, 0.8f)
-                : new Color(0.19f, 0.17f, 0.24f, 0.7f);
-        }
+            stars[i].sprite = i < result.Stars ? goldStar : emptyStar;
     }
 
     private void RenderTitle(bool victory)
@@ -480,7 +490,7 @@ public sealed class DoomspireVictoryOverlay : MonoBehaviour
         RectTransform rect = MakeRect(name, parent, size, position);
         TextMeshProUGUI tmp = rect.gameObject.AddComponent<TextMeshProUGUI>();
         bool display = name == "VictoryTitle" || name == "LevelDescription" ||
-                       name == "XPValue" || name == "NextLevelValue" || name == "Caption";
+                       name == "NextLevelValue" || name == "Caption";
         if (uiFont != null)
             tmp.font = uiFont;
         tmp.characterSpacing = name == "VictoryTitle" ? 1.1f :
@@ -501,25 +511,21 @@ public sealed class DoomspireVictoryOverlay : MonoBehaviour
     }
 
     private Button MakeButton(string name, Transform parent, string caption,
-        float w, float h, Vector2 position, Color color, float fontSize, Action click)
+        float w, float h, Vector2 position, float fontSize, Action click)
     {
         RectTransform rect = MakeRect(name, parent, new Vector2(w, h), position);
-        Image frame = rect.gameObject.AddComponent<Image>();
-        frame.sprite = GetRoundedSprite();
-        frame.type = Image.Type.Sliced;
-        frame.color = new Color(0.91f, 0.63f, 0.22f);
-
-        RectTransform face = MakePanel("Face", rect, w - 6f, h - 6f,
-            Color.Lerp(color, new Color(0.23f, 0.06f, 0.35f), 0.45f), Vector2.zero, true);
-        MakePanel("Highlight", face, w - 36f, 2f, new Color(0.97f, 0.71f, 1f, 0.45f),
-            new Vector2(0f, h * 0.5f - 10f), false);
+        Image image = rect.gameObject.AddComponent<Image>();
+        image.sprite = GetRoundedSprite();
+        image.type = Image.Type.Sliced;
+        image.color = new Color(0.49f, 0.19f, 0.78f);
 
         Button button = rect.gameObject.AddComponent<Button>();
-        button.targetGraphic = face.GetComponent<Image>();
+        button.targetGraphic = image;
+        DoomspireTypography.ApplyGemButton(button);
         button.transition = Selectable.Transition.ColorTint;
         ColorBlock colors = button.colors;
         colors.normalColor = Color.white;
-        colors.highlightedColor = new Color(1.08f, 1.06f, 1.08f, 1f);
+        colors.highlightedColor = new Color(1f, 0.93f, 1f, 1f);
         colors.pressedColor = new Color(0.74f, 0.7f, 0.81f, 1f);
         button.colors = colors;
         button.onClick.AddListener(() => click());
@@ -576,64 +582,5 @@ public sealed class DoomspireVictoryOverlay : MonoBehaviour
             new Vector4(16f, 16f, 16f, 16f));
         roundedSprite.hideFlags = HideFlags.DontSave;
         return roundedSprite;
-    }
-
-    private static Sprite GetStarSprite()
-    {
-        if (starSprite != null)
-            return starSprite;
-
-        const int n = 128;
-        var texture = new Texture2D(n, n, TextureFormat.RGBA32, false);
-        texture.hideFlags = HideFlags.DontSave;
-        texture.filterMode = FilterMode.Bilinear;
-        Color32[] pixels = new Color32[n * n];
-        Vector2[] vertex = new Vector2[10];
-        for (int i = 0; i < 10; i++)
-        {
-            float angle = -Mathf.PI / 2f + i * Mathf.PI / 5f;
-            float radius = (i % 2 == 0) ? 0.47f : 0.22f;
-            vertex[i] = new Vector2(0.5f + Mathf.Cos(angle) * radius,
-                                    0.5f + Mathf.Sin(angle) * radius);
-        }
-
-        // 2x2 subpixel sampling avoids sharp edges and missing fonts/Unicode glyphs.
-        for (int y = 0; y < n; y++)
-        {
-            for (int x = 0; x < n; x++)
-            {
-                int covered = 0;
-                for (int oy = 0; oy < 2; oy++)
-                {
-                    for (int ox = 0; ox < 2; ox++)
-                    {
-                        Vector2 p = new Vector2((x + (ox + 0.5f) / 2f) / n,
-                                                 (y + (oy + 0.5f) / 2f) / n);
-                        if (InsidePolygon(vertex, p))
-                            covered++;
-                    }
-                }
-                pixels[y * n + x] = new Color32(255, 255, 255, (byte)(covered * 255 / 4));
-            }
-        }
-        texture.SetPixels32(pixels);
-        texture.Apply();
-        starSprite = Sprite.Create(texture, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f);
-        starSprite.hideFlags = HideFlags.DontSave;
-        return starSprite;
-    }
-
-    private static bool InsidePolygon(Vector2[] points, Vector2 p)
-    {
-        bool inside = false;
-        for (int i = 0, j = points.Length - 1; i < points.Length; j = i++)
-        {
-            bool crossed = (points[i].y > p.y) != (points[j].y > p.y) &&
-                           p.x < (points[j].x - points[i].x) * (p.y - points[i].y) /
-                           (points[j].y - points[i].y) + points[i].x;
-            if (crossed)
-                inside = !inside;
-        }
-        return inside;
     }
 }

@@ -229,8 +229,6 @@ MonoBehaviour:
   - {fileID: 2057411560}
   - {fileID: 1348380673}
   - {fileID: 1586064755}
-  xpFill: {fileID: 0}
-  xpText: {fileID: 0}
   backButton: {fileID: 1704387492}
   skillTreeButton: {fileID: 2139158925}
   artBaked: 1

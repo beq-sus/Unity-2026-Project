@@ -68,8 +68,8 @@ public static class LevelMapArt
 
             foreach (Image image in root.GetComponentsInChildren<Image>(true))
             {
-                if (image.name == "Dash" && image.transform.parent != null &&
-                    image.transform.parent.name.StartsWith("Path_", System.StringComparison.Ordinal))
+                Transform parent = image.transform.parent;
+                if (image.name == "Dash" && parent != null && parent.name.StartsWith("Path_", System.StringComparison.Ordinal))
                     image.color = new Color32(235, 194, 138, 255);
             }
         }
@@ -79,9 +79,6 @@ public static class LevelMapArt
 
     private static void ApplyHud(LevelSelectManager map)
     {
-        Transform xpBar = map.backButton != null ? map.backButton.transform.parent?.Find("XPBar") : null;
-        if (xpBar != null)
-            xpBar.gameObject.SetActive(false);
 
         DoomspireTypography.ApplyGemBackButton(map.backButton);
         if (DoomspireTypography.ApplyGemButton(map.skillTreeButton))

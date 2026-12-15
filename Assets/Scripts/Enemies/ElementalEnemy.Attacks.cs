@@ -117,8 +117,8 @@ internal sealed partial class ElementalEnemy
 
     private IEnumerator LightningBeam(TowerHealth tower)
     {
-        const float charge = 0.95f;
-        const float duration = 2.55f;
+        float charge = attack.SpecialWindup(0.95f);
+        float duration = attack.SpecialDuration(2.55f);
         Vector3 point = tower.GetBounds().center;
         visual.PlayMelee(charge);
         var warning = MakeEffect("Lightning Target", point, Vector3.one * 0.6f, LightningColor);
@@ -171,7 +171,7 @@ internal sealed partial class ElementalEnemy
 
     private IEnumerator FlameBreath(TowerHealth tower)
     {
-        const float windup = 1.05f;
+        float windup = attack.SpecialWindup(1.05f);
         Vector3 foot = tower.GetBounds().center - Vector3.up * tower.GetBounds().extents.y * 0.63f;
         visual.PlayMelee(windup);
         var scorch = MakeEffect("Scorch Warning", foot, Vector3.one * 0.75f, FlameColor * 0.7f);
