@@ -15,6 +15,7 @@ internal sealed class BattleAudio : MonoBehaviour
     private const string AudioFolder = "Doomspire/Audio/";
     private AudioClip buttonClick;
     private AudioClip purchase;
+    private float nextEffectsPreviewTime;
     private AudioListener fallbackListener;
     private bool? battleMusic;
     private Selectable pressedControl;
@@ -29,29 +30,68 @@ internal sealed class BattleAudio : MonoBehaviour
     private AudioSource music;
     private AudioSource effects;
 
-    internal static bool MusicEnabled
+    internal const int DefaultVolume = 50;
+    private const string MusicVolumeKey = "settings.musicVolume";
+    private const string EffectsVolumeKey = "settings.effectsVolume";
+
+    internal static int MusicVolume
     {
-        get => PlayerPrefs.GetInt(MusicKey, 1) != 0;
+        get => ReadVolume(MusicVolumeKey, MusicKey);
         set
         {
-            Save(MusicKey, value);
-            if (current != null)
-                current.music.mute = !value;
+            PlayerPrefs.SetInt(MusicVolumeKey, Mathf.Clamp(value, 0, 100));
+            current?.ApplyMusicVolume(MusicVolume);
         }
     }
 
-    internal static bool EffectsEnabled
+    internal static int EffectsVolume
     {
-        get => PlayerPrefs.GetInt(EffectsKey, 1) != 0;
+        get => ReadVolume(EffectsVolumeKey, EffectsKey);
         set
         {
-            Save(EffectsKey, value);
-            if (current != null)
-            {
-                current.effects.mute = !value;
-                if (!value) current.effects.Stop();
-            }
+            PlayerPrefs.SetInt(EffectsVolumeKey, Mathf.Clamp(value, 0, 100));
+            current?.ApplyEffectsVolume(EffectsVolume);
         }
+    }
+
+    private static int ReadVolume(string key, string oldToggleKey) =>
+        Mathf.Clamp(PlayerPrefs.GetInt(key, PlayerPrefs.GetInt(oldToggleKey, 1) == 0 ? 0 : DefaultVolume), 0, 100);
+
+    internal static void PreviewMusicVolume(int volume) => current?.ApplyMusicVolume(volume);
+
+    internal static void PreviewEffectsVolume(int volume)
+    {
+        if (current == null)
+            return;
+
+        current.ApplyEffectsVolume(volume);
+        if (volume == 0 || Time.unscaledTime < current.nextEffectsPreviewTime)
+            return;
+
+        current.nextEffectsPreviewTime = Time.unscaledTime + 0.22f;
+        current.PlayButtonClick();
+    }
+
+    internal static void RestoreSavedVolumes()
+    {
+        current?.ApplyMusicVolume(MusicVolume);
+        current?.ApplyEffectsVolume(EffectsVolume);
+    }
+
+    private void ApplyMusicVolume(int volume)
+    {
+        float baseline = battleMusic == true ? 0.42f : 0.56f;
+        music.volume = Mathf.Lerp(0f, baseline, volume / 50f)
+            + Mathf.Lerp(0f, Mathf.Min(baseline, 1f - baseline), (volume - 50f) / 50f);
+        music.mute = volume == 0;
+    }
+
+    private void ApplyEffectsVolume(int volume)
+    {
+        effects.volume = 0.64f * volume / 100f;
+        effects.mute = volume == 0;
+        if (effects.mute)
+            effects.Stop();
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -74,9 +114,8 @@ internal sealed class BattleAudio : MonoBehaviour
         music.loop = true;
         fallbackListener = gameObject.AddComponent<AudioListener>();
         fallbackListener.enabled = false;
-        effects.volume = 0.32f;
-        music.mute = !MusicEnabled;
-        effects.mute = !EffectsEnabled;
+        ApplyMusicVolume(MusicVolume);
+        ApplyEffectsVolume(EffectsVolume);
         buttonClick = CreateButtonClick();
 
         if (towerHit == null) towerHit = CreateHit("Tower hit", 0.17f, 115f);
@@ -254,12 +293,6 @@ internal sealed class BattleAudio : MonoBehaviour
         current.effects.PlayOneShot(chargeWarning[step], 0.78f);
     }
 
-    private static void Save(string key, bool value)
-    {
-        PlayerPrefs.SetInt(key, value ? 1 : 0);
-        PlayerPrefs.Save();
-    }
-
     private void Start() => ApplyScene(SceneManager.GetActiveScene());
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -287,7 +320,7 @@ internal sealed class BattleAudio : MonoBehaviour
 
         battleMusic = inBattle;
         music.clip = Resources.Load<AudioClip>(AudioFolder + (inBattle ? "BattleMusic" : "MenuMusic"));
-        music.volume = inBattle ? 0.42f : 0.56f;
+        ApplyMusicVolume(MusicVolume);
         if (music.clip != null)
             music.Play();
     }

@@ -9,6 +9,8 @@ internal sealed class BattlePauseMenu : MonoBehaviour
 
     private RectTransform overlay;
     private TMP_Text exitLabel;
+    private Slider musicSlider;
+    private Slider effectsSlider;
     private bool confirmingExit;
     private float previousTimeScale;
 
@@ -31,8 +33,12 @@ internal sealed class BattlePauseMenu : MonoBehaviour
         var panel = CreateRect("Panel", frame, new Vector2(652, 642), Vector2.zero);
         AddRoundedPanel(panel, new Color32(53, 22, 73, 255));
         MakeLabel(panel, "PAUSED", new Vector2(560, 76), new Vector2(0, 252), 64);
-        MakeSetting(panel, "MUSIC", 145, () => BattleAudio.MusicEnabled, value => BattleAudio.MusicEnabled = value);
-        MakeSetting(panel, "SOUND EFFECTS", 58, () => BattleAudio.EffectsEnabled, value => BattleAudio.EffectsEnabled = value);
+        musicSlider = MakeVolumeRow(panel, "MUSIC", 145, value => BattleAudio.MusicVolume = value);
+        effectsSlider = MakeVolumeRow(panel, "SOUND EFFECTS", 58, value =>
+        {
+            BattleAudio.EffectsVolume = value;
+            BattleAudio.PreviewEffectsVolume(value);
+        });
         MakeSetting(panel, "SCREEN SHAKE", -29, () => GameSettings.ScreenShake, value => GameSettings.ScreenShake = value);
         MakeButton(panel, "RESUME", new Vector2(420, 77), new Vector2(0, -155), Close);
         exitLabel = MakeButton(panel, "LEVEL SELECT", new Vector2(420, 77), new Vector2(0, -250), ExitToMap);
@@ -68,6 +74,8 @@ internal sealed class BattlePauseMenu : MonoBehaviour
         Time.timeScale = 0f;
         confirmingExit = false;
         exitLabel.text = "LEVEL SELECT";
+        musicSlider.SetValueWithoutNotify(BattleAudio.MusicVolume);
+        effectsSlider.SetValueWithoutNotify(BattleAudio.EffectsVolume);
         overlay.SetAsLastSibling();
         overlay.gameObject.SetActive(true);
         UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(null);
@@ -79,6 +87,7 @@ internal sealed class BattlePauseMenu : MonoBehaviour
             return;
 
         IsOpen = false;
+        PlayerPrefs.Save();
         if (overlay != null)
             overlay.gameObject.SetActive(false);
         if (GameManager.Instance == null || !GameManager.Instance.IsGameEnded)
@@ -99,6 +108,12 @@ internal sealed class BattlePauseMenu : MonoBehaviour
         if (!SceneNames.TryLoad(SceneNames.LevelSelect))
             return;
         Close();
+    }
+
+    private static Slider MakeVolumeRow(Transform panel, string label, float y, System.Action<int> write)
+    {
+        var row = CreateRect(label, panel, new Vector2(560, 70), new Vector2(0, y));
+        return AudioVolumeSlider.Create(row, label, 280, write);
     }
 
     private static void MakeSetting(Transform panel, string label, float y, System.Func<bool> read, System.Action<bool> write)
