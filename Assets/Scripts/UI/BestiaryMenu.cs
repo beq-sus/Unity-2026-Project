@@ -8,7 +8,7 @@ internal sealed class BestiaryMenu : MonoBehaviour
 {
     private const int EntriesPerPage = 5;
     private static Sprite wolfBookIcon;
-    private static TMP_FontAsset handwriting;
+    private static TMP_FontAsset bookFont;
     private static readonly Color Ink = new Color32(67, 31, 35, 255);
     private static readonly Color Cream = new Color32(255, 239, 198, 255);
     private static readonly Color Plum = new Color32(69, 27, 84, 255);
@@ -132,6 +132,7 @@ internal sealed class BestiaryMenu : MonoBehaviour
         RectTransform rightPage = Box("Enemy Details", book, new Vector2(480, 575), new Vector2(255, -10));
         enemyName = Label(rightPage, "", new Vector2(0, 228), new Vector2(455, 55), 38f, Ink, true);
         biomeName = Label(rightPage, "", new Vector2(0, 181), new Vector2(425, 35), 23f, Ink);
+        biomeName.fontStyle = FontStyles.Italic;
         artwork = Box("Enemy Artwork", rightPage, Vector2.zero, new Vector2(0, 16))
             .gameObject.AddComponent<RawImage>();
         artwork.raycastTarget = false;
@@ -168,7 +169,7 @@ internal sealed class BestiaryMenu : MonoBehaviour
             button.targetGraphic = background;
             button.onClick.AddListener(() => SelectEntry(entry, background));
             EnemyWaveCard.AddPortrait(row, entry.Level, entry.Slot, new Vector2(-173, 0), 62f);
-            TMP_Text label = Label(row, item.Name, new Vector2(40, 0), new Vector2(316, 60), 27f, Cream, true);
+            TMP_Text label = Label(row, item.Name, new Vector2(40, 0), new Vector2(316, 60), 27f, Cream, true, bookText: true);
             label.alignment = TextAlignmentOptions.MidlineLeft;
             rows.Add(row.gameObject);
         }
@@ -234,7 +235,7 @@ internal sealed class BestiaryMenu : MonoBehaviour
         System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(text.ToLowerInvariant());
 
     private static TMP_Text Label(Transform parent, string text, Vector2 position, Vector2 size, float fontSize,
-        Color color, bool heading = false)
+        Color color, bool heading = false, bool bookText = false)
     {
         TMP_Text label = Box(text, parent, size, position).gameObject.AddComponent<TextMeshProUGUI>();
         label.text = text;
@@ -244,24 +245,37 @@ internal sealed class BestiaryMenu : MonoBehaviour
         label.fontSizeMin = fontSize * 0.68f;
         label.enableAutoSizing = true;
         label.raycastTarget = false;
-        DoomspireTypography.Apply(label, heading && color != Ink);
-        if (color == Ink)
+        if (bookText || color == Ink)
         {
-            if (handwriting == null)
+            if (bookFont == null)
             {
-                Font source = Font.CreateDynamicFontFromOSFont(
-                    new[] { "Segoe Print", "Chalkboard", "Comic Sans MS" }, 32);
+                Font source = Resources.Load<Font>("Doomspire/AveriaSerifLibre-Regular");
                 if (source != null)
-                    handwriting = TMP_FontAsset.CreateFontAsset(source);
+                    bookFont = TMP_FontAsset.CreateFontAsset(source);
             }
 
-            if (handwriting != null)
+            if (bookFont != null)
             {
-                label.font = handwriting;
-                label.fontSharedMaterial = handwriting.material;
+                label.font = bookFont;
+                label.fontSharedMaterial = bookFont.material;
+                label.fontStyle = heading ? FontStyles.Bold : FontStyles.Normal;
+                label.characterSpacing = heading ? 0.75f : 0f;
+
+                // Warm, uneven tones suggest faded ink on paper and worn gold on tabs.
+                Color32 light = color == Ink
+                    ? new Color32(133, 85, 56, 255)
+                    : new Color32(255, 233, 183, 255);
+                Color32 dark = color == Ink
+                    ? new Color32(74, 40, 36, 255)
+                    : new Color32(213, 168, 105, 255);
+                label.color = Color.white;
+                label.enableVertexGradient = true;
+                label.colorGradient = new VertexGradient(light, Color.Lerp(light, dark, 0.35f), dark, dark);
+                return label;
             }
-            label.fontStyle = heading ? FontStyles.Bold : FontStyles.Normal;
         }
+
+        DoomspireTypography.Apply(label, heading && color != Ink);
         return label;
     }
 

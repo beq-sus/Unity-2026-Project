@@ -287,7 +287,7 @@ public class RotrootBoss : MonoBehaviour
         if (visual != null && combatPoses != null)
             visual.PlayAction(combatPoses[2], combatPoses[2], 0f, 0.46f, true);
         float side = transform.position.x < 0f ? 1f : -1f;
-        spawner.SpawnPackAt(side * 6f, UnityEngine.Random.Range(-1.5f, 1.5f), packSize);
+        spawner.SpawnPackAt(side * 6f, UnityEngine.Random.Range(-1.5f, 1.5f), packSize, summoned: true);
     }
 
     // ---------------------------------------------------------------- feedback

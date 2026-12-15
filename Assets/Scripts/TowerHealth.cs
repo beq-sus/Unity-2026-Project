@@ -29,7 +29,8 @@ public class TowerHealth : MonoBehaviour
         if (spriteRenderer != null && spriteRenderer.sprite != null && spriteRenderer.enabled)
         {
             damageVisuals = gameObject.AddComponent<TowerDamageVisuals>();
-            damageVisuals.Initialize(spriteRenderer);
+            Sprite artwork = LevelConfig.ForLevel(LevelSession.SelectedLevel).towerArtwork;
+            damageVisuals.Initialize(spriteRenderer, artwork);
         }
     }
 

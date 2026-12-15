@@ -6,12 +6,10 @@ using UnityEngine;
 // Статический класс: не нужно ставить объект в сцену, работает из любой сцены.
 //
 // Пример использования из GameScene при победе:
-//     SaveManager.CompleteLevel(LevelSession.SelectedLevel, stars, xpReward);
+//     SaveManager.CompleteLevel(LevelSession.SelectedLevel, stars);
 public static class SaveManager
 {
     public const int LevelCount = 5;
-    public const int XpPerPlayerLevel = 1000;
-    public const int SkillPointsPerPlayerLevel = 1;
 
     const string FileName = "progress.json";
 
@@ -45,9 +43,7 @@ public static class SaveManager
     // +1 point per new 3 star level
     static bool GrantThreeStarPoints()
     {
-        int threeStarLevels = 0;
-        foreach (int s in data.stars)
-            if (s >= 3) threeStarLevels++;
+        int threeStarLevels = ThreeStarLevelCount;
 
         if (threeStarLevels <= data.threeStarPointsGiven)
             return false;
@@ -162,8 +158,8 @@ public static class SaveManager
         return GetStars(level) > 0;
     }
 
-    // Вызывать после Victory. Сохраняет лучший результат по звёздам, открывает следующий уровень, начисляет XP.
-    public static bool CompleteLevel(int level, int stars, int xpReward)
+    // Вызывать после Victory. Сохраняет лучший результат по звёздам, открывает следующий уровень.
+    public static bool CompleteLevel(int level, int stars)
     {
         if (level < 1 || level > LevelCount)
         {
@@ -177,26 +173,9 @@ public static class SaveManager
         if (level < LevelCount && Data.highestUnlockedLevel < level + 1)
             Data.highestUnlockedLevel = level + 1;
 
-        AddXp(xpReward);
         GrantThreeStarPoints();
         return Save();
     }
-
-    // Начисляет XP. За каждые XpPerPlayerLevel опыта игрок получает очки навыков.
-    public static void AddXp(int amount)
-    {
-        if (amount <= 0) return;
-
-        int levelBefore = Data.totalXp / XpPerPlayerLevel;
-        Data.totalXp += amount;
-        int levelAfter = Data.totalXp / XpPerPlayerLevel;
-
-        if (levelAfter > levelBefore)
-            Data.skillPoints += (levelAfter - levelBefore) * SkillPointsPerPlayerLevel;
-    }
-
-    // Опыт внутри текущего уровня игрока, например 200 из 1000.
-    public static int XpInCurrentLevel => Data.totalXp % XpPerPlayerLevel;
 
     // Простое правило звёзд по доле оставшегося HP башни (этап 10 плана).
     public static int StarsForHealth(float currentHp, float maxHp)

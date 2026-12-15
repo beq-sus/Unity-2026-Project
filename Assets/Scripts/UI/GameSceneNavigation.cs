@@ -34,8 +34,12 @@ public static class GameSceneNavigation
                 {
                     SetUpPauseButton(button);
                 }
-                else if (button.name == "MainMenuButton")
-                    Bind(button, SceneNames.MainMenu);
+                else if (button.name is "MainMenuButton" or "RestartButton")
+                {
+                    DoomspireTypography.ApplyGemButton(button);
+                    if (button.name == "MainMenuButton")
+                        Bind(button, SceneNames.MainMenu);
+                }
                 else if (button.name == "UpgradesButton" && !DoomspireTypography.ApplyGemButton(button))
                     OutlineButton(button);
             }

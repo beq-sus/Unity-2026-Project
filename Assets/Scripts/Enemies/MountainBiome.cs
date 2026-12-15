@@ -11,7 +11,6 @@ internal sealed class MountainBiome
         new Rect(0.681f, 0.032f, 0.319f, 0.96f)
     };
 
-    private static Sprite arena;
     private static Sprite[] sprites;
     private static Sprite[] crabWalk;
     private static Sprite[] boulderWalk;
@@ -21,24 +20,6 @@ internal sealed class MountainBiome
     {
         reference = forestEnemy.GetComponentInChildren<SpriteRenderer>(true);
         LoadSprites();
-    }
-
-    internal void ApplyArena()
-    {
-        SpriteRenderer background = GameObject.Find("ForestBackground")?.GetComponent<SpriteRenderer>();
-        if (background == null || background.sprite == null)
-            return;
-
-        if (arena == null)
-        {
-            Texture2D texture = Resources.Load<Texture2D>("Doomspire/MountainArena");
-            if (texture == null)
-                return;
-
-            arena = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
-                new Vector2(0.5f, 0.5f), texture.width / background.sprite.bounds.size.x);
-        }
-        background.sprite = arena;
     }
 
     internal GameObject Spawn(int index, Vector3 position)
@@ -54,7 +35,11 @@ internal sealed class MountainBiome
             : EnemyMotionArt.Load("MountainCoreMotionB", 2.05f, 2.75f);
         int startFrame = index % 2 * 4;
         Sprite sprite = motion != null ? motion[startFrame] : sprites[index];
-        art.sprite = sprite != null ? sprite : reference?.sprite;
+        if (sprite == null && kind == MountainEnemy.Kind.Stonecrab)
+            sprite = crabWalk?[0];
+        if (sprite == null && kind == MountainEnemy.Kind.Boulderhurler)
+            sprite = boulderWalk?[0];
+        art.sprite = sprite;
         if (reference != null)
         {
             art.sharedMaterial = reference.sharedMaterial;
@@ -74,16 +59,25 @@ internal sealed class MountainBiome
         var movement = enemy.AddComponent<EnemyMovement>();
         var attack = enemy.AddComponent<EnemyAttack>();
         var behavior = enemy.AddComponent<MountainEnemy>();
-        Sprite[] walking = kind switch
-        {
-            MountainEnemy.Kind.Stonecrab => crabWalk,
-            MountainEnemy.Kind.Boulderhurler => boulderWalk,
-            _ => null
-        };
+        Sprite[] walking = null;
+        Sprite windup = null;
+        Sprite strike = null;
         if (motion != null)
+        {
             walking = new[] { motion[startFrame], motion[startFrame + 1] };
-        behavior.Initialize(kind, art, collider, health, movement, attack, walking,
-            motion != null ? motion[startFrame + 2] : null, motion != null ? motion[startFrame + 3] : null);
+            windup = motion[startFrame + 2];
+            strike = motion[startFrame + 3];
+        }
+        else if (kind == MountainEnemy.Kind.Stonecrab)
+        {
+            walking = crabWalk;
+        }
+        else if (kind == MountainEnemy.Kind.Boulderhurler)
+        {
+            walking = boulderWalk;
+        }
+
+        behavior.Initialize(kind, art, collider, health, movement, attack, walking, windup, strike);
         return enemy;
     }
 
@@ -94,11 +88,8 @@ internal sealed class MountainBiome
 
         sprites = new Sprite[EnemyCrops.Length];
         Texture2D texture = Resources.Load<Texture2D>("Doomspire/MountainEnemies");
-        if (texture == null)
-            return;
-
         float[] worldHeights = { 0.82f, 1.05f, 1.90f, 2.55f };
-        for (int i = 0; i < sprites.Length; i++)
+        for (int i = 0; texture != null && i < sprites.Length; i++)
         {
             Rect crop = EnemyCrops[i];
             var region = new Rect(crop.x * texture.width, crop.y * texture.height,

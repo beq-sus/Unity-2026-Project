@@ -1,4 +1,3 @@
-
 using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -159,9 +158,7 @@ public class EnemyHealth : MonoBehaviour
         Debug.Log("Enemy HP: " + currentHealth);
 
         if (currentHealth <= 0)
-        {
             Die();
-        }
     }
 
     Vector3 NumberPosition()
@@ -175,12 +172,13 @@ public class EnemyHealth : MonoBehaviour
     {
         BattleAudio.PlayCreature(gameObject, BattleAudio.CreatureCue.Death);
         Died?.Invoke(this);
-        if (!countsAsWaveKill)
-        {
-            Destroy(gameObject);
-            return;
-        }
+        if (countsAsWaveKill)
+            AwardCoins();
+        Destroy(gameObject);
+    }
 
+    private void AwardCoins()
+    {
         if (GameManager.Instance != null)
         {
             // Gold Bonus upgrade; "+12" pops up where the enemy died.
@@ -192,7 +190,5 @@ public class EnemyHealth : MonoBehaviour
         {
             Debug.LogError("GameManager not found!");
         }
-
-        Destroy(gameObject);
     }
 }

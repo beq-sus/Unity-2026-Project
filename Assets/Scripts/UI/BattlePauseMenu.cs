@@ -9,8 +9,8 @@ internal sealed class BattlePauseMenu : MonoBehaviour
 
     private RectTransform overlay;
     private TMP_Text exitLabel;
-    private Slider musicSlider;
-    private Slider effectsSlider;
+    private GameObject pauseFrame;
+    private GameObject optionsWindow;
     private bool confirmingExit;
     private float previousTimeScale;
 
@@ -28,20 +28,16 @@ internal sealed class BattlePauseMenu : MonoBehaviour
         pauseCanvas.sortingOrder = 200;
         overlay.gameObject.AddComponent<GraphicRaycaster>();
         AddImage(overlay, new Color32(15, 7, 24, 185));
-        var frame = CreateRect("Frame", overlay, new Vector2(660, 650), Vector2.zero);
+        var frame = CreateRect("Frame", overlay, new Vector2(660, 476), Vector2.zero);
+        pauseFrame = frame.gameObject;
         AddRoundedPanel(frame, new Color32(218, 145, 44, 255));
-        var panel = CreateRect("Panel", frame, new Vector2(652, 642), Vector2.zero);
+        var panel = CreateRect("Panel", frame, new Vector2(652, 468), Vector2.zero);
         AddRoundedPanel(panel, new Color32(53, 22, 73, 255));
-        MakeLabel(panel, "PAUSED", new Vector2(560, 76), new Vector2(0, 252), 64);
-        musicSlider = MakeVolumeRow(panel, "MUSIC", 145, value => BattleAudio.MusicVolume = value);
-        effectsSlider = MakeVolumeRow(panel, "SOUND EFFECTS", 58, value =>
-        {
-            BattleAudio.EffectsVolume = value;
-            BattleAudio.PreviewEffectsVolume(value);
-        });
-        MakeSetting(panel, "SCREEN SHAKE", -29, () => GameSettings.ScreenShake, value => GameSettings.ScreenShake = value);
-        MakeButton(panel, "RESUME", new Vector2(420, 77), new Vector2(0, -155), Close);
-        exitLabel = MakeButton(panel, "LEVEL SELECT", new Vector2(420, 77), new Vector2(0, -250), ExitToMap);
+        MakeLabel(panel, "PAUSED", new Vector2(560, 76), new Vector2(0, 155), 64);
+        MakeButton(panel, "RESUME", new Vector2(420, 77), new Vector2(0, 48), Close);
+        MakeButton(panel, "OPTIONS", new Vector2(420, 77), new Vector2(0, -50), OpenOptions);
+        exitLabel = MakeButton(panel, "LEVEL SELECT", new Vector2(420, 77), new Vector2(0, -148), ExitToMap);
+        optionsWindow = OptionsMenu.CreatePauseWindow(overlay, CloseOptions);
         overlay.gameObject.SetActive(false);
     }
 
@@ -61,7 +57,10 @@ internal sealed class BattlePauseMenu : MonoBehaviour
     {
         if (IsOpen)
         {
-            Close();
+            if (optionsWindow.activeSelf)
+                CloseOptions();
+            else
+                Close();
             return;
         }
 
@@ -74,8 +73,6 @@ internal sealed class BattlePauseMenu : MonoBehaviour
         Time.timeScale = 0f;
         confirmingExit = false;
         exitLabel.text = "LEVEL SELECT";
-        musicSlider.SetValueWithoutNotify(BattleAudio.MusicVolume);
-        effectsSlider.SetValueWithoutNotify(BattleAudio.EffectsVolume);
         overlay.SetAsLastSibling();
         overlay.gameObject.SetActive(true);
         UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(null);
@@ -87,7 +84,7 @@ internal sealed class BattlePauseMenu : MonoBehaviour
             return;
 
         IsOpen = false;
-        PlayerPrefs.Save();
+        CloseOptions();
         if (overlay != null)
             overlay.gameObject.SetActive(false);
         if (GameManager.Instance == null || !GameManager.Instance.IsGameEnded)
@@ -110,24 +107,16 @@ internal sealed class BattlePauseMenu : MonoBehaviour
         Close();
     }
 
-    private static Slider MakeVolumeRow(Transform panel, string label, float y, System.Action<int> write)
+    private void OpenOptions()
     {
-        var row = CreateRect(label, panel, new Vector2(560, 70), new Vector2(0, y));
-        return AudioVolumeSlider.Create(row, label, 280, write);
+        pauseFrame.SetActive(false);
+        optionsWindow.SetActive(true);
     }
 
-    private static void MakeSetting(Transform panel, string label, float y, System.Func<bool> read, System.Action<bool> write)
+    private void CloseOptions()
     {
-        TMP_Text caption = MakeLabel(panel, label, new Vector2(350, 70), new Vector2(-85, y), 39);
-        caption.alignment = TextAlignmentOptions.MidlineLeft;
-        TMP_Text value = null;
-        value = MakeButton(panel, read() ? "ON" : "OFF", new Vector2(160, 65), new Vector2(175, y), () =>
-        {
-            write(!read());
-            value.text = read() ? "ON" : "OFF";
-            value.color = read() ? new Color32(232, 255, 171, 255) : Color.white;
-        });
-        value.color = read() ? new Color32(232, 255, 171, 255) : Color.white;
+        optionsWindow.SetActive(false);
+        pauseFrame.SetActive(true);
     }
 
     private static TMP_Text MakeButton(Transform parent, string text, Vector2 size, Vector2 position,

@@ -40,7 +40,6 @@ public class GameManager : MonoBehaviour
         public readonly bool Victory;
         public readonly int Stars;
         public readonly int? TowerHealthPercent;
-        public readonly int XpEarned;
         public readonly bool NextLevelAvailable;
         public readonly bool NextLevelNewlyUnlocked;
         public readonly bool ProgressSaved;
@@ -50,7 +49,7 @@ public class GameManager : MonoBehaviour
         public readonly int? BossHealthPercent;
 
         public BattleResult(int level, bool victory, int stars = 0, int? towerHealthPercent = null,
-            int xpEarned = 0, bool nextLevelAvailable = false, bool nextLevelNewlyUnlocked = false,
+            bool nextLevelAvailable = false, bool nextLevelNewlyUnlocked = false,
             bool progressSaved = true, int waveReached = 0, int waveCount = 0, int coinsLeft = 0,
             int? bossHealthPercent = null)
         {
@@ -58,7 +57,6 @@ public class GameManager : MonoBehaviour
             Victory = victory;
             Stars = stars;
             TowerHealthPercent = towerHealthPercent;
-            XpEarned = xpEarned;
             NextLevelAvailable = nextLevelAvailable;
             NextLevelNewlyUnlocked = nextLevelNewlyUnlocked;
             ProgressSaved = progressSaved;
@@ -79,7 +77,7 @@ public class GameManager : MonoBehaviour
 
         Instance = this;
 
-        // Level number and XP reward; waves and coins are the same on every level.
+        // Read the selected level settings.
         levelConfig = LevelConfig.ForLevel(LevelSession.SelectedLevel);
         coins = startingCoins + SkillTree.BonusStartingCoins; // skill tree coins
         defeatedEnemies = 0;
@@ -162,12 +160,10 @@ public class GameManager : MonoBehaviour
         int level = levelConfig.levelNumber;
         int nextLevel = level + 1;
         bool nextWasAvailable = SaveManager.IsUnlocked(nextLevel);
-        int previousXp = SaveManager.Data.totalXp;
-        bool saved = SaveManager.CompleteLevel(level, stars, levelConfig.xpReward);
+        bool saved = SaveManager.CompleteLevel(level, stars);
         bool nextIsAvailable = SaveManager.IsUnlocked(nextLevel);
-        int xpEarned = SaveManager.Data.totalXp - previousXp;
 
-        ShowEndScreen(new BattleResult(level, true, stars, healthPercent, xpEarned,
+        ShowEndScreen(new BattleResult(level, true, stars, healthPercent,
             nextIsAvailable, nextIsAvailable && !nextWasAvailable, saved));
     }
 
@@ -214,7 +210,7 @@ public class GameManager : MonoBehaviour
     }
 
     // The old Test Victory command was removed because it would unlock levels
-    // and award XP without clearing enemies.
+    // and save a result without clearing enemies.
     [ContextMenu("Test Game Over")]
     private void TestGameOver()
     {

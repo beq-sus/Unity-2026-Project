@@ -1,16 +1,11 @@
 using UnityEngine;
 using UnityEngine.UI;
-using TMPro;
 
-// Управляет экраном выбора уровня: раскладывает состояния замков, XP-бар и кнопки Back / SKILL TREE.
+// Управляет экраном выбора уровня: раскладывает состояния замков и кнопки Back / SKILL TREE.
 public class LevelSelectManager : MonoBehaviour
 {
     [Header("Levels (по порядку: 1..5)")]
     public LevelNode[] levels;
-
-    [Header("XP bar")]
-    public RectTransform xpFill;
-    public TMP_Text xpText;
 
     [Header("Buttons")]
     public Button backButton;
@@ -55,8 +50,6 @@ public class LevelSelectManager : MonoBehaviour
                 level == current
             );
         }
-
-        UpdateXpBar();
     }
 
     // Текущий уровень — первый открытый, но ещё не пройденный. Если всё пройдено — последний.
@@ -68,22 +61,6 @@ public class LevelSelectManager : MonoBehaviour
                 return level;
         }
         return SaveManager.Data.highestUnlockedLevel;
-    }
-
-    void UpdateXpBar()
-    {
-        int xp = SaveManager.XpInCurrentLevel;
-        int max = SaveManager.XpPerPlayerLevel;
-        float progress = Mathf.Clamp01((float)xp / max);
-
-        if (xpFill != null)
-        {
-            xpFill.anchorMax = new Vector2(progress, xpFill.anchorMax.y);
-            xpFill.gameObject.SetActive(progress > 0.001f);
-        }
-
-        if (xpText != null)
-            xpText.text = xp + "/" + max;
     }
 
     void OnLevelClicked(LevelNode node)
@@ -114,14 +91,14 @@ public class LevelSelectManager : MonoBehaviour
     [ContextMenu("Debug: пройти текущий уровень на 3 звезды")]
     void DebugCompleteCurrent()
     {
-        SaveManager.CompleteLevel(CurrentLevel(), 3, 300);
+        SaveManager.CompleteLevel(CurrentLevel(), 3);
         Refresh();
     }
 
     [ContextMenu("Debug: пройти текущий уровень на 1 звезду")]
     void DebugCompleteCurrentOneStar()
     {
-        SaveManager.CompleteLevel(CurrentLevel(), 1, 150);
+        SaveManager.CompleteLevel(CurrentLevel(), 1);
         Refresh();
     }
 

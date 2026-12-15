@@ -1,0 +1,128 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5b62cc7b09d4d92862b80ed44a990ce, type: 3}
+  m_Name: Level5
+  m_EditorClassIdentifier:
+  levelNumber: 5
+  bossHealth: 2000
+  arena: {fileID: 2800000, guid: 6752be760661459b9e820c97a91adf9e, type: 3}
+  towerArtwork: {fileID: 21300000, guid: 5a0947f6e96242f29e90ca86ba11d6c1, type: 3}
+  enemiesByWave: 0a0000000e000000110000001400000017000000
+  customWaves: []
+  spawnInterval: 1.08
+  firstWaveInterval: 0.7
+  breakBetweenWaves: 6
+  firstWaveBreak: 5
+  healthPerWave: 0.20
+  damagePerWave: 0.11
+  normalChance: 32
+  fastChance: 38
+  guardWeight: 15
+  specialistWeight: 14
+  enemies:
+  - name: ASH IMP
+    description: Rushes to the tower and attacks up close.
+    portraitSheet: VolcanoMotionA
+    health: -1
+    coins: -1
+    speed: -1
+    damage: -1
+    attackInterval: -1
+    attackRange: -1
+    specialCooldown: -1
+    specialWindup: -1
+    specialDuration: -1
+    specialAmount: -1
+  - name: LAVA SLIME
+    description: Splits into two smaller droplets when defeated.
+    portraitSheet: VolcanoMotionA
+    health: -1
+    coins: -1
+    speed: -1
+    damage: -1
+    attackInterval: -1
+    attackRange: -1
+    specialCooldown: -1
+    specialWindup: -1
+    specialDuration: -1
+    specialAmount: -1
+  - name: OBSIDIAN GUARD
+    description: Bashes with its shield and opens its guard after striking.
+    portraitSheet: VolcanoMotionB
+    health: -1
+    coins: -1
+    speed: -1
+    damage: -1
+    attackInterval: -1
+    attackRange: -1
+    specialCooldown: -1
+    specialWindup: -1
+    specialDuration: -1
+    specialAmount: -1
+  - name: EMBER CENTIPEDE
+    description: Bites twice in quick succession.
+    portraitSheet: VolcanoMotionB
+    health: -1
+    coins: -1
+    speed: -1
+    damage: -1
+    attackInterval: -1
+    attackRange: -1
+    specialCooldown: -1
+    specialWindup: -1
+    specialDuration: -1
+    specialAmount: -1
+  - name: EMBER SALAMANDER
+    description: Breathes a cone of fire and leaves burning ground.
+    portraitSheet: VolcanoMotionC
+    health: -1
+    coins: -1
+    speed: -1
+    damage: -1
+    attackInterval: -1
+    attackRange: -1
+    specialCooldown: -1
+    specialWindup: -1
+    specialDuration: -1
+    specialAmount: -1
+  - name: MAGMAHORN
+    description: Hit three glowing weak points during its charge to stop the eruption.
+    portraitSheet: VolcanoMotionC
+    health: -1
+    coins: -1
+    speed: -1
+    damage: -1
+    attackInterval: -1
+    attackRange: -1
+    specialCooldown: -1
+    specialWindup: -1
+    specialDuration: -1
+    specialAmount: -1
+  biomeUpgrades:
+  - replaces: 2
+    upgrade:
+      type: 13
+      displayName: Cooling Cannon
+      icon: {fileID: 0}
+      baseCost: 32
+      costMultiplier: 1.5
+      maxLevel: 4
+      valuePerLevel: 0.14
+  - replaces: 4
+    upgrade:
+      type: 14
+      displayName: Heat Screen
+      icon: {fileID: 0}
+      baseCost: 35
+      costMultiplier: 1.5
+      maxLevel: 4
+      valuePerLevel: 0.18

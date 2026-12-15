@@ -159,7 +159,7 @@ internal sealed class WaveSpecialist : MonoBehaviour
         }
         else if (variant == 5 && age >= healTimer)
         {
-            healTimer = age + 3f;
+            healTimer = age + attack.SpecialCooldown(3f);
             HealAlly();
         }
     }
@@ -188,7 +188,7 @@ internal sealed class WaveSpecialist : MonoBehaviour
 
         if (target != null)
         {
-            int healed = target.RestoreHealth(14);
+            int healed = target.RestoreHealth(attack.SpecialAmount(14));
             if (healed > 0)
                 visual.PlayMeleeImpact();
             if (healed > 0 && GameSettings.ShowDamageNumbers)
@@ -214,7 +214,7 @@ internal sealed class WaveSpecialist : MonoBehaviour
                 yield break;
             visual.PlayMeleeImpact();
             yield return Shoot(tower);
-            yield return new WaitForSeconds(1.6f);
+            yield return new WaitForSeconds(attack.SpecialCooldown(1.6f));
         }
     }
 

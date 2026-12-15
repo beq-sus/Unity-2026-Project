@@ -4,32 +4,15 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-public class EnemySpawner : MonoBehaviour
+public partial class EnemySpawner : MonoBehaviour
 {
     [Header("Enemy Prefabs")]
     public GameObject[] enemyPrefabs;
-
-    // Each wave is a fixed number of kills (the HUD shows "0 / 24" and resets every wave).
-    // Clearing the last wave wins the level.
-    [Header("Wave Settings")]
-    [Tooltip("Waves in the level. Beating the last one wins.")]
-    public int waves = 5;
-    [Tooltip("Enemies (kills) in every wave. A wolf pack counts each wolf.")]
-    public int enemiesPerWave = 24;
-    [Tooltip("Seconds between two spawns inside a wave. Set by the selected level at runtime.")]
-    public float secondsBetweenSpawns = 2f;
-    [Tooltip("Pause after a wave is cleared (\"NEXT WAVE IN 5\"), time to buy upgrades.")]
-    public int breakBetweenWaves = 6;
 
     [Header("Packs (enemies with ThornWolf)")]
     public int minPackSize = 3;
     public int maxPackSize = 5;
 
-    [Header("Wave Scaling (HP / damage set by the selected level at runtime)")]
-    [Tooltip("Enemy HP grows by this much per wave (0.2 = +20%).")]
-    public float healthPerWave = 0.2f;
-    [Tooltip("Enemy damage to the tower grows by this much per wave.")]
-    public float damagePerWave = 0.1f;
     [Tooltip("Coins per kill grow by this much per wave, so upgrades keep up.")]
     public float rewardPerWave = 0.15f;
 
@@ -63,7 +46,11 @@ public class EnemySpawner : MonoBehaviour
     private SeaBiome sea;
     private ElementalBiome elemental;
     private EnemyHealth activeBoss;
-    internal int WaveCount => waves;
+    private MountainBiome waveMountain;
+    private SeaBiome waveSea;
+    private ElementalBiome waveStorm;
+    private ElementalBiome waveVolcano;
+    internal int WaveCount => levelConfig != null ? Mathf.Max(1, levelConfig.enemiesByWave.Length) : 5;
     internal int? BossHealthPercent => activeBoss != null
         ? Mathf.Clamp(Mathf.CeilToInt(activeBoss.HealthFraction * 100f), 0, 100) : null;
 
@@ -84,12 +71,7 @@ public class EnemySpawner : MonoBehaviour
         CurrentWave = 0;
         HealthMultiplier = DamageMultiplier = RewardMultiplier = 1f;
 
-        // Every level is 5 waves x 24 kills; higher levels spawn faster, send more
-        // wolves and golems, and make enemies grow stronger quicker.
         levelConfig = LevelConfig.ForLevel(LevelSession.SelectedLevel);
-        secondsBetweenSpawns = levelConfig.spawnInterval;
-        healthPerWave = levelConfig.healthPerWave;
-        damagePerWave = levelConfig.damagePerWave;
 
         if (enemyPrefabs == null || enemyPrefabs.Length != 3)
         {
@@ -106,49 +88,55 @@ public class EnemySpawner : MonoBehaviour
             }
         }
 
+        ApplyArena();
+
         if (levelConfig.levelNumber == MountainBiome.Level)
         {
             mountain = new MountainBiome(enemyPrefabs[0]);
-            mountain.ApplyArena();
         }
         else if (levelConfig.levelNumber == SeaBiome.Level)
         {
             sea = new SeaBiome(enemyPrefabs[0]);
-            sea.ApplyArena();
         }
         else if (levelConfig.levelNumber == ElementalBiome.StormLevel || levelConfig.levelNumber == ElementalBiome.VolcanoLevel)
         {
             elemental = new ElementalBiome(levelConfig.levelNumber, enemyPrefabs[0], this);
-            elemental.ApplyArena();
         }
 
         Debug.Log("LEVEL " + levelConfig.levelNumber + " STARTED - " +
-                  waves + " waves.");
+                  WaveCount + " waves.");
 
         // "3, 2, 1, GO!" before the first wave.
         yield return StartCountdown();
 
-        for (int wave = 1; wave <= waves; wave++)
+        for (int wave = 1; wave <= WaveCount; wave++)
         {
             if (GameEnded())
                 yield break;
 
             CurrentWave = wave;
-            int waveSize = Mathf.Clamp(10 + 3 * (wave - 1) + (wave >= 2 ? 1 : 0), 1, Mathf.Max(1, enemiesPerWave));
-            float spawnDelay = wave == 1 ? Mathf.Min(secondsBetweenSpawns, 0.70f) : secondsBetweenSpawns;
-            HealthMultiplier = Mathf.Pow(1f + healthPerWave, wave - 1);
-            DamageMultiplier = Mathf.Pow(1f + damagePerWave, wave - 1);
+            int waveSize = levelConfig.enemiesByWave.Length == 0 ? 1 : Mathf.Max(1, levelConfig.enemiesByWave[wave - 1]);
+            float spawnDelay = wave == 1 ? levelConfig.firstWaveInterval : levelConfig.spawnInterval;
+            LevelConfig.WaveRoster roster = levelConfig.GetWaveRoster(wave);
+            var groups = new List<(LevelConfig.EnemySlot enemy, int count)>();
+            int fixedCount = SnapshotFixedEnemies(roster, groups);
+            bool fixedWave = fixedCount > 0;
+            if (fixedWave)
+                waveSize = fixedCount;
+            HealthMultiplier = Mathf.Pow(1f + levelConfig.healthPerWave, wave - 1);
+            DamageMultiplier = Mathf.Pow(1f + levelConfig.damagePerWave, wave - 1);
             RewardMultiplier = 0.72f * Mathf.Pow(1f + rewardPerWave * 0.6f, wave - 1);
 
             if (waveText != null)
-                waveText.text = "WAVE " + wave + " / " + waves;
+                waveText.text = "WAVE " + wave + " / " + WaveCount;
 
             // Each wave displays its own kill target.
             if (GameManager.Instance != null)
                 GameManager.Instance.StartWave(waveSize);
 
             Canvas canvas = waveText != null ? waveText.canvas : FindFirstObjectByType<Canvas>();
-            yield return EnemyWaveCard.Preview(canvas, levelConfig.levelNumber, wave, GameEnded);
+            if (!fixedWave)
+                yield return EnemyWaveCard.Preview(canvas, levelConfig.levelNumber, wave, GameEnded);
             if (GameEnded())
                 yield break;
 
@@ -156,18 +144,22 @@ public class EnemySpawner : MonoBehaviour
 
             waveEnemies.Clear();
             previousEnemyType = -1;
-            typesToIntroduce = Mathf.Min(AvailableTypes(wave), waveSize);
+            typesToIntroduce = fixedWave ? 0 : Mathf.Min(AvailableTypes(wave), waveSize);
 
-            // A pack takes several places in the wave, so the wave total stays the same.
-            for (int i = 0; i < waveSize;)
+            if (fixedWave)
+                yield return SpawnFixedWave(groups, waveSize, spawnDelay);
+            else
             {
-                if (GameEnded())
-                    yield break;
+                // A wolf pack fills several places in the wave.
+                for (int i = 0; i < waveSize;)
+                {
+                    if (GameEnded())
+                        yield break;
 
-                i += SpawnNext(wave, waveSize - i);
-
-                if (i < waveSize)
-                    yield return new WaitForSeconds(spawnDelay);
+                    i += SpawnNext(wave, waveSize - i);
+                    if (i < waveSize)
+                        yield return new WaitForSeconds(spawnDelay);
+                }
             }
 
             // The wave ends when every enemy in it is dead (or the tower fell).
@@ -182,7 +174,7 @@ public class EnemySpawner : MonoBehaviour
             Debug.Log("WAVE " + wave + " COMPLETED!");
 
             // Break after every wave; after the last one it's the break before the boss.
-            if (wave < waves || HasBoss)
+            if (wave < WaveCount || HasBoss)
                 yield return WaveBreak(wave);
         }
 
@@ -209,45 +201,155 @@ public class EnemySpawner : MonoBehaviour
     }
 
     // Spawns one enemy, or a whole pack. Returns how many were spawned.
+    private void ApplyArena()
+    {
+        Texture2D texture = levelConfig.arena;
+        if (texture == null)
+            return;
+
+        SpriteRenderer background = GameObject.Find("ForestBackground")?.GetComponent<SpriteRenderer>();
+        if (background == null || background.sprite == null)
+            return;
+
+        float pixelsPerUnit = texture.width / background.sprite.bounds.size.x;
+        background.sprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
+            new Vector2(0.5f, 0.5f), pixelsPerUnit);
+    }
+
+
+    private static int SnapshotFixedEnemies(LevelConfig.WaveRoster roster, List<(LevelConfig.EnemySlot enemy, int count)> groups)
+    {
+        if (roster == null)
+            return 0;
+
+        long count = 0;
+        foreach (LevelConfig.EnemyGroup group in roster.groups)
+        {
+            if (group == null || group.count <= 0)
+                continue;
+            groups.Add((group.enemy, group.count));
+            count += group.count;
+        }
+        return (int)System.Math.Min(count, int.MaxValue);
+    }
+
+    private IEnumerator SpawnFixedWave(List<(LevelConfig.EnemySlot enemy, int count)> groups, int remaining, float delay)
+    {
+        foreach (var group in groups)
+        {
+            for (int i = 0; i < group.count && remaining > 0; i++)
+            {
+                if (GameEnded())
+                    yield break;
+
+                SpawnFixedEnemy(group.enemy);
+                remaining--;
+                if (remaining > 0)
+                    yield return new WaitForSeconds(delay);
+            }
+        }
+    }
+
+    private void SpawnFixedEnemy(LevelConfig.EnemySlot choice)
+    {
+        int index = (int)choice;
+        if (index < 5)
+        {
+            SpawnEnemy(index, 1, false);
+            return;
+        }
+
+        // Named choices follow the catalog: five biomes with five enemies and one boss each.
+        int sourceLevel = (index - 10) / 6 + 1;
+        int slot = (index - 10) % 6;
+        int encounterSlot = slot;
+        switch (choice)
+        {
+            case LevelConfig.EnemySlot.KrakenTentacle:
+                sourceLevel = SeaBiome.Level;
+                slot = (int)SeaEnemy.Kind.Tentacle;
+                encounterSlot = -1;
+                break;
+            case LevelConfig.EnemySlot.PowerPylon:
+                sourceLevel = ElementalBiome.StormLevel;
+                slot = ElementalBiome.PylonSlot;
+                encounterSlot = -1;
+                break;
+            case LevelConfig.EnemySlot.LavaDroplet:
+                sourceLevel = ElementalBiome.VolcanoLevel;
+                slot = ElementalBiome.DropletSlot;
+                encounterSlot = -1;
+                break;
+        }
+
+        float x = Random.value < 0.5f ? -5f : 5f;
+        Vector3 position = new Vector3(x, Random.Range(-2f, 2f), 0f);
+        if (choice == LevelConfig.EnemySlot.KrakenTentacle)
+            position = new Vector3(Mathf.Sign(x) * 2.35f, -1.45f, 0f);
+
+        GameObject enemy = CreateCatalogEnemy(sourceLevel, slot, encounterSlot, position);
+        LevelConfig source = sourceLevel == levelConfig.levelNumber ? levelConfig : LevelConfig.ForLevel(sourceLevel);
+        EnemyHealth health = enemy.GetComponent<EnemyHealth>();
+        if (encounterSlot == 5)
+            health.maxHealth = source.bossHealth;
+        if (encounterSlot >= 0)
+        {
+            source.ApplyEnemyStats(enemy, encounterSlot);
+            SaveManager.RecordEncounter(sourceLevel, encounterSlot);
+        }
+
+        health.countsAsWaveKill = true;
+        health.showHealthBar = true;
+        health.ApplyWaveScaling(HealthMultiplier, DamageMultiplier, RewardMultiplier);
+        waveEnemies.Add(enemy);
+    }
+
+    private GameObject CreateCatalogEnemy(int sourceLevel, int slot, int encounterSlot, Vector3 position)
+    {
+        if (sourceLevel == ElementalBiome.StormLevel)
+            return (elemental != null && elemental.IsStorm ? elemental :
+                (waveStorm ??= new ElementalBiome(sourceLevel, enemyPrefabs[0], this))).Spawn(slot, position);
+        if (sourceLevel == ElementalBiome.VolcanoLevel)
+            return (elemental != null && !elemental.IsStorm ? elemental :
+                (waveVolcano ??= new ElementalBiome(sourceLevel, enemyPrefabs[0], this))).Spawn(slot, position);
+        if (encounterSlot == 3 || encounterSlot == 4)
+            return WaveSpecialist.Spawn(sourceLevel, slot, position, enemyPrefabs[0]);
+        if (sourceLevel == MountainBiome.Level)
+        {
+            MountainBiome biome = mountain ?? (waveMountain ??= new MountainBiome(enemyPrefabs[0]));
+            return biome.Spawn(slot == 5 ? (int)MountainEnemy.Kind.GraniteTitan : slot, position);
+        }
+        if (sourceLevel == SeaBiome.Level)
+        {
+            SeaBiome biome = sea ?? (waveSea ??= new SeaBiome(enemyPrefabs[0]));
+            return biome.Spawn(encounterSlot == 5 ? SeaEnemy.Kind.TideKraken : (SeaEnemy.Kind)slot, position);
+        }
+        return Instantiate(slot == 5 ? bossPrefab : enemyPrefabs[slot], position, Quaternion.identity);
+    }
+
+
     int SpawnNext(int wave, int remaining)
     {
         int type = typesToIntroduce > 0 ? --typesToIntroduce : ChooseEnemyType(wave);
+        return SpawnEnemy(type, remaining, true);
+    }
+
+    private int SpawnEnemy(int type, int remaining, bool allowPack)
+    {
 
         float x = Random.value < 0.5f ? -5f : 5f;
         float y = Random.Range(-2f, 2f);
-        if (type >= 3 || mountain != null || sea != null || elemental != null)
-        {
-            Vector3 position = new Vector3(x, y, 0f);
-            GameObject enemy;
-            if (elemental != null)
-                enemy = elemental.Spawn(type, position);
-            else if (type >= 3)
-                enemy = WaveSpecialist.Spawn(levelConfig.levelNumber, type, position, enemyPrefabs[0]);
-            else if (sea != null)
-                enemy = sea.Spawn((SeaEnemy.Kind)type, position);
-            else
-                enemy = mountain.Spawn(type, position);
-            enemy.GetComponent<EnemyHealth>().ApplyWaveScaling(HealthMultiplier, DamageMultiplier, RewardMultiplier);
-            waveEnemies.Add(enemy);
-            SaveManager.RecordEncounter(levelConfig.levelNumber, type);
-            previousEnemyType = type;
-            return 1;
-        }
-
-        GameObject prefab = enemyPrefabs[type];
-        bool isPack = prefab.GetComponent<ThornWolf>() != null;
+        bool forestPrefab = levelConfig.levelNumber == 1 && type < enemyPrefabs.Length;
         int placesForPack = remaining - typesToIntroduce;
-        if (isPack && placesForPack < minPackSize)
-        {
-            // Reserve one place for each remaining introduction; a lone wolf can fill this slot.
-            isPack = false;
-        }
-
+        bool isPack = allowPack && forestPrefab && placesForPack >= minPackSize &&
+            enemyPrefabs[type].GetComponent<ThornWolf>() != null;
         previousEnemyType = type;
 
         if (!isPack)
         {
-            waveEnemies.Add(Spawn(prefab, new Vector3(x, y, 0f)));
+            GameObject enemy = CreateCatalogEnemy(levelConfig.levelNumber, type, type, new Vector3(x, y, 0f));
+            ScaleEnemy(enemy, type);
+            waveEnemies.Add(enemy);
             SaveManager.RecordEncounter(levelConfig.levelNumber, type);
             return 1;
         }
@@ -258,7 +360,7 @@ public class EnemySpawner : MonoBehaviour
     }
 
     // A wolf pack coming in from x (one side of the screen). Also used by the boss's howl.
-    public int SpawnPackAt(float x, float y, int size)
+    public int SpawnPackAt(float x, float y, int size, bool summoned = false)
     {
         GameObject prefab = enemyPrefabs[1];
         y = Mathf.Clamp(y, -1.5f, 1.5f);
@@ -272,7 +374,9 @@ public class EnemySpawner : MonoBehaviour
                 y + (k % 2 == 0 ? 1f : -1f) * 0.35f * ((k + 1) / 2),
                 0f);
 
-            GameObject wolf = Spawn(prefab, position);
+            GameObject wolf = Spawn(prefab, position, 1, summoned ? LevelConfig.ForLevel(1) : levelConfig);
+            if (summoned && activeBoss == null)
+                wolf.GetComponent<EnemyHealth>().countsAsWaveKill = false;
             waveEnemies.Add(wolf);
             ThornWolf member = wolf.GetComponent<ThornWolf>();
             if (member != null)
@@ -281,7 +385,7 @@ public class EnemySpawner : MonoBehaviour
 
         ThornWolf.FormPack(members);
         if (size > 0)
-            SaveManager.RecordEncounter(levelConfig.levelNumber, 1);
+            SaveManager.RecordEncounter(summoned ? 1 : levelConfig.levelNumber, 1);
         return size;
     }
 
@@ -291,9 +395,11 @@ public class EnemySpawner : MonoBehaviour
     {
         if (enemyPrefabs == null || type < 0 || type >= enemyPrefabs.Length || GameEnded())
             return null;
-        GameObject enemy = Spawn(enemyPrefabs[type], position);
+        GameObject enemy = Spawn(enemyPrefabs[type], position, type, LevelConfig.ForLevel(1));
+        if (activeBoss == null)
+            enemy.GetComponent<EnemyHealth>().countsAsWaveKill = false;
         waveEnemies.Add(enemy);
-        SaveManager.RecordEncounter(levelConfig.levelNumber, type);
+        SaveManager.RecordEncounter(1, type);
         return enemy;
     }
 
@@ -328,15 +434,7 @@ public class EnemySpawner : MonoBehaviour
         // The boss walks in from one side.
         float side = Random.value < 0.5f ? -1f : 1f;
         Vector3 entrance = new Vector3(side * bossSpawnDistance, -0.3f, 0f);
-        GameObject boss;
-        if (elemental != null)
-            boss = elemental.Spawn(ElementalBiome.BossSlot, entrance);
-        else if (sea != null)
-            boss = sea.Spawn(SeaEnemy.Kind.TideKraken, entrance);
-        else if (mountain != null)
-            boss = mountain.Spawn((int)MountainEnemy.Kind.GraniteTitan, entrance);
-        else
-            boss = Instantiate(bossPrefab, entrance, Quaternion.identity);
+        GameObject boss = CreateCatalogEnemy(levelConfig.levelNumber, 5, 5, entrance);
         EnemyHealth health = boss.GetComponent<EnemyHealth>();
         activeBoss = health;
         SaveManager.RecordEncounter(levelConfig.levelNumber, 5);
@@ -344,6 +442,7 @@ public class EnemySpawner : MonoBehaviour
         {
             // HP comes from the level; damage to the tower grows like the last wave's.
             health.maxHealth = levelConfig.bossHealth;
+            levelConfig.ApplyEnemyStats(boss, 5);
             EnemyAttack attack = boss.GetComponent<EnemyAttack>();
             if (attack != null)
                 attack.damage *= DamageMultiplier;
@@ -389,190 +488,20 @@ public class EnemySpawner : MonoBehaviour
         }
     }
 
-    // Big "3", "2", "1", "GO!" in the middle of the screen over a dimmed battlefield.
-    // Uses scaled time, so it waits while the game is paused (e.g. the upgrade panel is open).
-    IEnumerator StartCountdown()
-    {
-        if (startCountdown <= 0)
-            yield break;
-
-        if (waveText != null)
-        {
-            DoomspireTypography.Apply(waveText, true);
-            waveText.text = "GET READY";
-        }
-
-        TMP_Text label = CreateOverlay(420f, out Image dim);
-        if (label == null)
-        {
-            yield return new WaitForSeconds(startCountdown);
-            yield break;
-        }
-
-        Texture2D digits = Resources.Load<Texture2D>("Doomspire/CountdownDigits");
-        RawImage digitArt = null;
-        if (digits != null)
-        {
-            var digitObject = new GameObject("CountdownDigit", typeof(RectTransform));
-            digitArt = digitObject.AddComponent<RawImage>();
-            digitArt.rectTransform.SetParent(label.transform, false);
-            const float height = 350f;
-            digitArt.rectTransform.sizeDelta = new Vector2(height * digits.width / (3f * digits.height), height);
-            digitArt.texture = digits;
-            digitArt.raycastTarget = false;
-        }
-
-        for (int n = startCountdown; n >= 0; n--)
-        {
-            bool go = n == 0;
-            bool showDigit = digitArt != null && n >= 1 && n <= 3;
-            if (digitArt != null)
-                digitArt.gameObject.SetActive(showDigit);
-            if (showDigit)
-                digitArt.uvRect = new Rect((3 - n) / 3f, 0f, 1f / 3f, 1f);
-            label.text = showDigit ? string.Empty : go ? "GO!" : n.ToString();
-            label.color = go ? GoColor : Gold;
-
-            // The battlefield brightens as "GO!" appears.
-            yield return Pop(label, go ? 0.7f : 1f, go ? dim : null, showDigit ? digitArt : null);
-            if (GameEnded())
-                break;
-        }
-
-        Destroy(dim.gameObject);
-    }
-
-    // Show a short countdown with time to shop between waves.
-    IEnumerator WaveBreak(int wave)
-    {
-        if (waveText != null)
-            waveText.text = "WAVE " + wave + " CLEARED!";
-
-        TMP_Text label = CreateOverlay(170f, out Image dim);
-        if (label != null)
-        {
-            label.text = "WAVE " + wave + "\nCLEARED!";
-            label.color = GoColor;
-            StartCoroutine(ShowThenRemove(label, 1.8f, dim));
-        }
-
-        int intermission = wave == 1 ? Mathf.Min(5, breakBetweenWaves) : breakBetweenWaves;
-        for (int s = intermission; s > 0; s--)
-        {
-            if (GameEnded())
-                yield break;
-            if (waveText != null && s <= intermission - 2)
-                waveText.text = (wave >= waves ? "BOSS IN " : "NEXT WAVE IN ") + s;
-            yield return new WaitForSeconds(1f);
-        }
-    }
-
-    IEnumerator ShowThenRemove(TMP_Text label, float duration, Image dim)
-    {
-        yield return Pop(label, duration, dim);
-        if (dim != null)
-            Destroy(dim.gameObject);
-    }
-
-    static readonly Color Gold = new Color(1f, 0.83f, 0.28f);
-    static readonly Color GoColor = new Color(0.55f, 1f, 0.4f);
-
-    // Pops the text in big, settles, then fades it out at the end. If dim is given,
-    // the dark backdrop fades out with it.
-    IEnumerator Pop(TMP_Text label, float duration, Image dim, RawImage artwork = null)
-    {
-        float dimAlpha = dim != null ? dim.color.a : 0f;
-        CanvasGroup visibility = label.transform.parent.GetComponent<CanvasGroup>();
-
-        for (float t = 0f; t < duration; t += Time.deltaTime)
-        {
-            if (GameEnded())
-                yield break;
-
-            bool paused = BattlePauseMenu.IsOpen;
-            visibility.alpha = paused ? 0f : 1f;
-            if (paused)
-            {
-                yield return null;
-                continue;
-            }
-
-            float k = t / duration;
-            float scale = k < 0.15f ? Mathf.Lerp(1.8f, 0.9f, k / 0.15f)
-                        : k < 0.3f ? Mathf.Lerp(0.9f, 1f, (k - 0.15f) / 0.15f)
-                        : 1f;
-            label.transform.localScale = Vector3.one * scale;
-            label.alpha = k < 0.75f ? 1f : 1f - (k - 0.75f) / 0.25f;
-            if (artwork != null)
-                artwork.color = new Color(1f, 1f, 1f, label.alpha);
-
-            if (dim != null)
-            {
-                Color c = dim.color;
-                c.a = k < 0.75f ? dimAlpha : dimAlpha * (1f - (k - 0.75f) / 0.25f);
-                dim.color = c;
-            }
-            yield return null;
-        }
-        label.alpha = 0f;
-    }
-
-    // Full-screen dim + big text on top of the HUD, in the same font as the wave text.
-    // dim is the root object: destroy dim.gameObject to remove both.
-    TMP_Text CreateOverlay(float fontSize, out Image dim)
-    {
-        dim = null;
-        Canvas canvas = waveText != null ? waveText.canvas : FindFirstObjectByType<Canvas>();
-        if (canvas == null)
-            return null;
-
-        var root = new GameObject("BigMessage", typeof(RectTransform));
-        var rect = (RectTransform)root.transform;
-        rect.SetParent(canvas.transform, false);
-        rect.anchorMin = Vector2.zero;
-        rect.anchorMax = Vector2.one;
-        rect.offsetMin = rect.offsetMax = Vector2.zero;
-
-        // Own sorting so it draws over everything else on the HUD.
-        var overlay = root.AddComponent<Canvas>();
-        overlay.overrideSorting = true;
-        overlay.sortingOrder = 100;
-        root.AddComponent<CanvasGroup>();
-
-        dim = root.AddComponent<Image>();
-        dim.color = new Color(0.05f, 0.02f, 0.08f, 0.45f);
-        dim.raycastTarget = false; // the UPGRADES button stays clickable
-
-        var textObject = new GameObject("Text", typeof(RectTransform));
-        var textRect = (RectTransform)textObject.transform;
-        textRect.SetParent(rect, false);
-        textRect.anchorMin = textRect.anchorMax = new Vector2(0.5f, 0.5f);
-        textRect.sizeDelta = new Vector2(1600f, 700f);
-        textRect.anchoredPosition = new Vector2(0f, 60f);
-
-        var text = textObject.AddComponent<TextMeshProUGUI>();
-        if (waveText != null)
-            text.font = waveText.font;
-        text.fontSize = fontSize;
-        text.fontStyle = FontStyles.Bold;
-        text.alignment = TextAlignmentOptions.Center;
-        text.textWrappingMode = TextWrappingModes.NoWrap;
-        text.lineSpacing = -10f;
-        text.raycastTarget = false;
-        text.outlineWidth = 0.3f;
-        text.outlineColor = new Color32(45, 18, 40, 255);
-        DoomspireTypography.Apply(text, true);
-        return text;
-    }
-
     // Instantiates an enemy and makes it as strong as the current wave.
-    GameObject Spawn(GameObject prefab, Vector3 position)
+    GameObject Spawn(GameObject prefab, Vector3 position, int slot, LevelConfig source = null)
     {
         GameObject enemy = Instantiate(prefab, position, Quaternion.identity);
+        ScaleEnemy(enemy, slot, source);
+        return enemy;
+    }
+
+    private void ScaleEnemy(GameObject enemy, int slot, LevelConfig source = null)
+    {
+        (source ?? levelConfig).ApplyEnemyStats(enemy, slot);
         EnemyHealth health = enemy.GetComponent<EnemyHealth>();
         if (health != null)
             health.ApplyWaveScaling(HealthMultiplier, DamageMultiplier, RewardMultiplier);
-        return enemy;
     }
 
     private static int AvailableTypes(int wave) => Mathf.Clamp(wave, 1, 5);
@@ -588,8 +517,8 @@ public class EnemySpawner : MonoBehaviour
         float fastChance = available >= 2 ? levelConfig.fastChance + ramp * 0.4f : 0f;
         float heavyChance = available >= 3 && previousEnemyType != 2
             ? Mathf.Max(8f, 100f - normalChance - fastChance) : 0f;
-        float guardChance = available >= 4 ? 15f : 0f;
-        float specialistChance = available >= 5 ? 14f : 0f;
+        float guardChance = available >= 4 ? levelConfig.guardWeight : 0f;
+        float specialistChance = available >= 5 ? levelConfig.specialistWeight : 0f;
         float roll = Random.value * (normalChance + fastChance + heavyChance + guardChance + specialistChance);
         if (roll < normalChance)
             return 0;

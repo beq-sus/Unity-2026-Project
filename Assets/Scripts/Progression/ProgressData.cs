@@ -12,9 +12,6 @@ public class ProgressData
     // Звёзды по уровням: stars[0] — уровень 1, stars[1] — уровень 2 и т.д. 0 = не пройден.
     public int[] stars = new int[0];
 
-    // Общий накопленный опыт за всю игру.
-    public int totalXp = 0;
-
     // Очки навыков для Skill Tree.
     public int skillPoints = 0;
 
@@ -30,28 +27,17 @@ public class ProgressData
     public void Normalize(int levelCount)
     {
         if (stars == null || stars.Length != levelCount)
-        {
-            int[] fixedStars = new int[levelCount];
-            if (stars != null)
-                Array.Copy(stars, fixedStars, Math.Min(stars.Length, levelCount));
-            stars = fixedStars;
-        }
+            Array.Resize(ref stars, levelCount);
 
         for (int i = 0; i < stars.Length; i++)
             stars[i] = Math.Max(0, Math.Min(3, stars[i]));
 
         highestUnlockedLevel = Math.Max(1, Math.Min(levelCount, highestUnlockedLevel));
-        totalXp = Math.Max(0, totalXp);
         skillPoints = Math.Max(0, skillPoints);
 
         int skillCount = Enum.GetValues(typeof(SkillId)).Length;
         if (learnedSkills == null || learnedSkills.Length != skillCount)
-        {
-            int[] fixedSkills = new int[skillCount];
-            if (learnedSkills != null)
-                Array.Copy(learnedSkills, fixedSkills, Math.Min(learnedSkills.Length, skillCount));
-            learnedSkills = fixedSkills;
-        }
+            Array.Resize(ref learnedSkills, skillCount);
         threeStarPointsGiven = Math.Max(0, threeStarPointsGiven);
         encounteredEnemies &= 0x3FFFFFFF;
     }
