@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-internal static class DoomspireTypography
+public static class DoomspireTypography
 {
     private static TMP_FontAsset bodyFont;
     private static TMP_FontAsset displayFont;
@@ -33,6 +33,16 @@ internal static class DoomspireTypography
     {
         SceneManager.sceneLoaded -= ApplyToScene;
         SceneManager.sceneLoaded += ApplyToScene;
+    }
+
+    // Folder (inside Resources) with font assets saved by the Level Select bake tool.
+    public const string SavedFontFolder = "Doomspire/Fonts/";
+
+    // Used by the editor bake tool: re-reads the fonts and styles every label of the scene.
+    public static void ApplyFontsToScene(Scene scene)
+    {
+        loaded = false;
+        ApplyToScene(scene, LoadSceneMode.Single);
     }
 
     private static void ApplyToScene(Scene scene, LoadSceneMode mode)
@@ -175,10 +185,10 @@ internal static class DoomspireTypography
 
         loaded = true;
         legacyBodyFont = Resources.Load<Font>("Doomspire/Barlow-SemiBold");
-        bodyFont = CreateFont(legacyBodyFont);
-        displayFont = CreateFont(Resources.Load<Font>("Doomspire/BarlowCondensed-Black"));
-        floatingNumbersFont = CreateFont(Resources.Load<Font>("Doomspire/LilitaOne-Regular")) ??
-                              CreateFont(Resources.Load<Font>("Doomspire/Barlow-Black"));
+        bodyFont = LoadFont("Barlow-SemiBold");
+        displayFont = LoadFont("BarlowCondensed-Black");
+        floatingNumbersFont = LoadFont("LilitaOne-Regular");
+        if (floatingNumbersFont == null) floatingNumbersFont = LoadFont("Barlow-Black");
         if (floatingNumbersFont != null)
         {
             Material outline = floatingNumbersFont.material;
@@ -201,6 +211,14 @@ internal static class DoomspireTypography
         depth.SetFloat("_UnderlayOffsetY", -1f);
         depth.SetFloat("_UnderlayDilate", 0.28f);
         depth.SetFloat("_UnderlaySoftness", 0.025f);
+    }
+
+    // Saved font asset if the bake tool made one, otherwise a font asset made now from the .ttf.
+    private static TMP_FontAsset LoadFont(string fileName)
+    {
+        TMP_FontAsset saved = Resources.Load<TMP_FontAsset>(SavedFontFolder + fileName + " SDF");
+        if (saved != null) return saved;
+        return CreateFont(Resources.Load<Font>("Doomspire/" + fileName));
     }
 
     private static TMP_FontAsset CreateFont(Font source)
