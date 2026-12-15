@@ -80,10 +80,7 @@ public class EnemySpawner : MonoBehaviour
         RewardMultiplier = 1f;
 
         ApplyLevelConfig();
-        if (!PrefabsReady())
-        {
-            yield break;
-        }
+        if (!PrefabsReady()) yield break;
         SetUpBiome();
 
         Debug.Log("LEVEL " + levelConfig.levelNumber + " STARTED - " + waves + " waves.");
@@ -93,51 +90,30 @@ public class EnemySpawner : MonoBehaviour
 
         for (int wave = 1; wave <= waves; wave++)
         {
-            if (GameEnded())
-            {
-                yield break;
-            }
+            if (GameEnded()) yield break;
 
             yield return StartCoroutine(PlayWave(wave));
 
-            if (GameEnded())
-            {
-                yield break;
-            }
+            if (GameEnded()) yield break;
             Debug.Log("WAVE " + wave + " COMPLETED!");
 
             // Break after every wave. After the last one it's the break before the boss.
-            if (wave < waves || HasBoss())
-            {
-                yield return StartCoroutine(WaveBreak(wave));
-            }
+            if (wave < waves || HasBoss()) yield return StartCoroutine(WaveBreak(wave));
         }
 
-        if (GameEnded())
-        {
-            yield break;
-        }
+        if (GameEnded()) yield break;
 
         if (HasBoss())
         {
             yield return StartCoroutine(BossFight());
-            if (GameEnded())
-            {
-                yield break;
-            }
+            if (GameEnded()) yield break;
         }
 
-        if (waveText != null)
-        {
-            waveText.text = "WAVES CLEARED!";
-        }
+        if (waveText != null) waveText.text = "WAVES CLEARED!";
         Debug.Log("ALL WAVES COMPLETED!");
 
         // Victory!
-        if (GameManager.Instance != null)
-        {
-            GameManager.Instance.WinGame();
-        }
+        if (GameManager.Instance != null) GameManager.Instance.WinGame();
     }
 
     // ---------------------------------------------------------------- one wave
@@ -148,41 +124,26 @@ public class EnemySpawner : MonoBehaviour
 
         // Wave 1 has 10 enemies, then 3 more every wave (+1 from wave 2), never more than enemiesPerWave.
         int waveSize = 10 + 3 * (wave - 1);
-        if (wave >= 2)
-        {
-            waveSize = waveSize + 1;
-        }
+        if (wave >= 2) waveSize = waveSize + 1;
         waveSize = Mathf.Clamp(waveSize, 1, Mathf.Max(1, enemiesPerWave));
 
         // Wave 1 spawns faster so the player gets going.
         float spawnDelay = secondsBetweenSpawns;
-        if (wave == 1)
-        {
-            spawnDelay = Mathf.Min(secondsBetweenSpawns, 0.70f);
-        }
+        if (wave == 1) spawnDelay = Mathf.Min(secondsBetweenSpawns, 0.70f);
 
         // Enemies get stronger every wave.
         HealthMultiplier = Mathf.Pow(1f + healthPerWave, wave - 1);
         DamageMultiplier = Mathf.Pow(1f + damagePerWave, wave - 1);
         RewardMultiplier = 0.72f * Mathf.Pow(1f + rewardPerWave * 0.6f, wave - 1);
 
-        if (waveText != null)
-        {
-            waveText.text = "WAVE " + wave + " / " + waves;
-        }
+        if (waveText != null) waveText.text = "WAVE " + wave + " / " + waves;
 
         // Each wave shows its own kill target.
-        if (GameManager.Instance != null)
-        {
-            GameManager.Instance.StartWave(waveSize);
-        }
+        if (GameManager.Instance != null) GameManager.Instance.StartWave(waveSize);
 
         // Card that shows which enemies are coming.
         yield return StartCoroutine(EnemyWaveCard.Preview(GetCanvas(), levelConfig.levelNumber, wave, GameEnded));
-        if (GameEnded())
-        {
-            yield break;
-        }
+        if (GameEnded()) yield break;
 
         Debug.Log("WAVE " + wave + " STARTED!");
 
@@ -194,35 +155,21 @@ public class EnemySpawner : MonoBehaviour
         int spawned = 0;
         while (spawned < waveSize)
         {
-            if (GameEnded())
-            {
-                yield break;
-            }
+            if (GameEnded()) yield break;
 
             spawned = spawned + SpawnNext(wave, waveSize - spawned);
 
-            if (spawned < waveSize)
-            {
-                yield return new WaitForSeconds(spawnDelay);
-            }
+            if (spawned < waveSize) yield return new WaitForSeconds(spawnDelay);
         }
 
         // The wave ends when every enemy in it is dead (or the tower fell).
-        while (!GameEnded() && !AllWaveEnemiesDead())
-        {
-            yield return null;
-        }
+        while (!GameEnded() && !AllWaveEnemiesDead()) yield return null;
     }
 
     bool AllWaveEnemiesDead()
     {
         foreach (GameObject enemy in waveEnemies)
-        {
-            if (enemy != null)
-            {
-                return false;
-            }
-        }
+            if (enemy != null) return false;
         return true;
     }
 
@@ -233,10 +180,7 @@ public class EnemySpawner : MonoBehaviour
 
     bool HasBoss()
     {
-        if (elemental != null || mountain != null || sea != null)
-        {
-            return true;
-        }
+        if (elemental != null || mountain != null || sea != null) return true;
         return levelConfig.biome == Biome.Forest && bossPrefab != null;
     }
 
@@ -304,17 +248,11 @@ public class EnemySpawner : MonoBehaviour
             typesToIntroduce = typesToIntroduce - 1;
             type = typesToIntroduce;
         }
-        else
-        {
-            type = ChooseEnemyType(wave);
-        }
+        else type = ChooseEnemyType(wave);
 
         // Left or right edge of the screen.
         float x = 5f;
-        if (Random.value < 0.5f)
-        {
-            x = -5f;
-        }
+        if (Random.value < 0.5f) x = -5f;
         float y = Random.Range(-2f, 2f);
         Vector3 position = new Vector3(x, y, 0f);
 
@@ -322,22 +260,11 @@ public class EnemySpawner : MonoBehaviour
         if (type >= 3 || mountain != null || sea != null || elemental != null)
         {
             GameObject special;
-            if (elemental != null)
-            {
-                special = elemental.Spawn(type, position);
-            }
+            if (elemental != null) special = elemental.Spawn(type, position);
             else if (type >= 3)
-            {
                 special = WaveSpecialist.Spawn(levelConfig.levelNumber, type, position, enemyPrefabs[0]);
-            }
-            else if (sea != null)
-            {
-                special = sea.Spawn((SeaEnemy.Kind)type, position);
-            }
-            else
-            {
-                special = mountain.Spawn(type, position);
-            }
+            else if (sea != null) special = sea.Spawn((SeaEnemy.Kind)type, position);
+            else special = mountain.Spawn(type, position);
 
             special.GetComponent<EnemyHealth>().ApplyWaveScaling(HealthMultiplier, DamageMultiplier, RewardMultiplier);
             waveEnemies.Add(special);
@@ -352,10 +279,7 @@ public class EnemySpawner : MonoBehaviour
 
         // Keep one place for each type still to be introduced; a lone wolf can fill this slot.
         int placesForPack = remaining - typesToIntroduce;
-        if (placesForPack < minPackSize)
-        {
-            isPack = false;
-        }
+        if (placesForPack < minPackSize) isPack = false;
 
         previousEnemyType = type;
 
@@ -384,27 +308,18 @@ public class EnemySpawner : MonoBehaviour
             // Each wolf a bit further out, alternating above and below the leader.
             float wolfX = x + outward * (0.55f * k + Random.Range(0f, 0.2f));
             float upOrDown = 1f;
-            if (k % 2 != 0)
-            {
-                upOrDown = -1f;
-            }
+            if (k % 2 != 0) upOrDown = -1f;
             float wolfY = y + upOrDown * 0.35f * ((k + 1) / 2);
 
             GameObject wolf = Spawn(prefab, new Vector3(wolfX, wolfY, 0f));
             waveEnemies.Add(wolf);
 
             ThornWolf member = wolf.GetComponent<ThornWolf>();
-            if (member != null)
-            {
-                members.Add(member);
-            }
+            if (member != null) members.Add(member);
         }
 
         ThornWolf.FormPack(members);
-        if (size > 0)
-        {
-            SaveManager.RecordEncounter(levelConfig.levelNumber, 1);
-        }
+        if (size > 0) SaveManager.RecordEncounter(levelConfig.levelNumber, 1);
         return size;
     }
 
@@ -413,9 +328,7 @@ public class EnemySpawner : MonoBehaviour
     public GameObject SpawnMinion(int type, Vector3 position)
     {
         if (enemyPrefabs == null || type < 0 || type >= enemyPrefabs.Length || GameEnded())
-        {
             return null;
-        }
         GameObject enemy = Spawn(enemyPrefabs[type], position);
         waveEnemies.Add(enemy);
         SaveManager.RecordEncounter(levelConfig.levelNumber, type);
@@ -434,9 +347,7 @@ public class EnemySpawner : MonoBehaviour
         GameObject enemy = Instantiate(prefab, position, Quaternion.identity);
         EnemyHealth health = enemy.GetComponent<EnemyHealth>();
         if (health != null)
-        {
             health.ApplyWaveScaling(HealthMultiplier, DamageMultiplier, RewardMultiplier);
-        }
         return enemy;
     }
 
@@ -450,68 +361,42 @@ public class EnemySpawner : MonoBehaviour
     int ChooseEnemyType(int wave)
     {
         int available = AvailableTypes(wave);
-        if (available == 1)
-        {
-            return 0;
-        }
+        if (available == 1) return 0;
 
         float ramp = (wave - 1) * 4f;
         float normalChance = Mathf.Max(15f, levelConfig.normalChance - ramp);
 
         float fastChance = 0f;
-        if (available >= 2)
-        {
-            fastChance = levelConfig.fastChance + ramp * 0.4f;
-        }
+        if (available >= 2) fastChance = levelConfig.fastChance + ramp * 0.4f;
 
         // Never two golems in a row.
         float heavyChance = 0f;
         if (available >= 3 && previousEnemyType != 2)
-        {
             heavyChance = Mathf.Max(8f, 100f - normalChance - fastChance);
-        }
 
         float guardChance = 0f;
-        if (available >= 4)
-        {
-            guardChance = 15f;
-        }
+        if (available >= 4) guardChance = 15f;
 
         float specialistChance = 0f;
-        if (available >= 5)
-        {
-            specialistChance = 14f;
-        }
+        if (available >= 5) specialistChance = 14f;
 
         float total = normalChance + fastChance + heavyChance + guardChance + specialistChance;
         float roll = Random.value * total;
 
-        if (roll < normalChance)
-        {
-            return 0;
-        }
+        if (roll < normalChance) return 0;
         roll = roll - normalChance;
 
-        if (roll < fastChance || available == 2)
-        {
-            return 1;
-        }
+        if (roll < fastChance || available == 2) return 1;
         roll = roll - fastChance;
 
         if (roll < heavyChance || available == 3)
         {
-            if (heavyChance > 0f)
-            {
-                return 2;
-            }
+            if (heavyChance > 0f) return 2;
             return 1;
         }
         roll = roll - heavyChance;
 
-        if (roll < guardChance || available == 4)
-        {
-            return 3;
-        }
+        if (roll < guardChance || available == 4) return 3;
         return 4;
     }
 
@@ -522,14 +407,8 @@ public class EnemySpawner : MonoBehaviour
         Debug.Log("BOSS FIGHT!");
         waveEnemies.Clear();
 
-        if (waveText != null)
-        {
-            waveText.text = "BOSS FIGHT";
-        }
-        if (GameManager.Instance != null)
-        {
-            GameManager.Instance.StartBossFight();
-        }
+        if (waveText != null) waveText.text = "BOSS FIGHT";
+        if (GameManager.Instance != null) GameManager.Instance.StartBossFight();
 
         // Red "BOSS INCOMING" warning that pulses twice.
         GameObject warning = CreateOverlay(190f);
@@ -546,17 +425,11 @@ public class EnemySpawner : MonoBehaviour
             Destroy(warning);
         }
 
-        if (GameEnded())
-        {
-            yield break;
-        }
+        if (GameEnded()) yield break;
 
         // The boss walks in from one side.
         float side = 1f;
-        if (Random.value < 0.5f)
-        {
-            side = -1f;
-        }
+        if (Random.value < 0.5f) side = -1f;
         Vector3 entrance = new Vector3(side * bossSpawnDistance, -0.3f, 0f);
 
         GameObject boss;
@@ -590,34 +463,20 @@ public class EnemySpawner : MonoBehaviour
             // HP comes from the level; damage to the tower grows like the last wave's.
             health.maxHealth = levelConfig.bossHealth;
             EnemyAttack attack = boss.GetComponent<EnemyAttack>();
-            if (attack != null)
-            {
-                attack.damage = attack.damage * DamageMultiplier;
-            }
+            if (attack != null) attack.damage = attack.damage * DamageMultiplier;
         }
 
         CreateBossHealthBar(boss, health);
 
         // Wait until the boss is dead (or the tower fell).
-        while (!GameEnded() && boss != null)
-        {
-            yield return null;
-        }
-        if (GameEnded())
-        {
-            yield break;
-        }
+        while (!GameEnded() && boss != null) yield return null;
+        if (GameEnded()) yield break;
 
         Debug.Log("BOSS DEFEATED!");
 
         // Its helpers run away.
         foreach (GameObject minion in waveEnemies)
-        {
-            if (minion != null)
-            {
-                Destroy(minion);
-            }
-        }
+            if (minion != null) Destroy(minion);
 
         GameObject victory = CreateOverlay(170f);
         if (victory != null)
@@ -636,47 +495,26 @@ public class EnemySpawner : MonoBehaviour
     void CreateBossHealthBar(GameObject boss, EnemyHealth health)
     {
         Canvas canvas = GetCanvas();
-        if (canvas == null)
-        {
-            return;
-        }
+        if (canvas == null) return;
 
         TMP_FontAsset font = null;
-        if (waveText != null)
-        {
-            font = waveText.font;
-        }
+        if (waveText != null) font = waveText.font;
 
         RotrootBoss rotroot = boss.GetComponent<RotrootBoss>();
-        if (rotroot != null)
-        {
-            BossHealthBar.Create(rotroot, canvas, font);
-        }
-        else if (health == null)
-        {
-            return;
-        }
+        if (rotroot != null) BossHealthBar.Create(rotroot, canvas, font);
+        else if (health == null) return;
         else if (mountain != null)
-        {
             BossHealthBar.CreateTitan(health, boss.GetComponent<MountainEnemy>(), canvas, font);
-        }
         else if (sea != null)
-        {
             BossHealthBar.CreateKraken(health, boss.GetComponent<SeaEnemy>(), canvas, font);
-        }
         else if (elemental != null)
-        {
             BossHealthBar.CreateElemental(health, boss.GetComponent<ElementalEnemy>(), canvas, font);
-        }
     }
 
     // Boss HP left in percent (0-100), for the defeat screen. -1 when there is no boss.
     public int GetBossHealthPercent()
     {
-        if (activeBoss == null)
-        {
-            return -1;
-        }
+        if (activeBoss == null) return -1;
         int percent = Mathf.CeilToInt(activeBoss.GetHealthFraction() * 100f);
         return Mathf.Clamp(percent, 0, 100);
     }
@@ -687,10 +525,7 @@ public class EnemySpawner : MonoBehaviour
     // Uses scaled time, so it waits while the game is paused (e.g. the upgrade panel is open).
     IEnumerator StartCountdown()
     {
-        if (startCountdown <= 0)
-        {
-            yield break;
-        }
+        if (startCountdown <= 0) yield break;
 
         if (waveText != null)
         {
@@ -727,10 +562,7 @@ public class EnemySpawner : MonoBehaviour
             bool go = n == 0;
             bool showDigit = digitArt != null && n >= 1 && n <= 3;
 
-            if (digitArt != null)
-            {
-                digitArt.gameObject.SetActive(showDigit);
-            }
+            if (digitArt != null) digitArt.gameObject.SetActive(showDigit);
 
             if (showDigit)
             {
@@ -738,14 +570,8 @@ public class EnemySpawner : MonoBehaviour
                 digitArt.uvRect = new Rect((3 - n) / 3f, 0f, 1f / 3f, 1f);
                 label.text = "";
             }
-            else if (go)
-            {
-                label.text = "GO!";
-            }
-            else
-            {
-                label.text = n.ToString();
-            }
+            else if (go) label.text = "GO!";
+            else label.text = n.ToString();
 
             if (go)
             {
@@ -764,10 +590,7 @@ public class EnemySpawner : MonoBehaviour
                 yield return StartCoroutine(Pop(label, 1f, null, null));
             }
 
-            if (GameEnded())
-            {
-                break;
-            }
+            if (GameEnded()) break;
         }
 
         Destroy(overlay);
@@ -776,10 +599,7 @@ public class EnemySpawner : MonoBehaviour
     // Short countdown between waves, time to buy upgrades.
     IEnumerator WaveBreak(int wave)
     {
-        if (waveText != null)
-        {
-            waveText.text = "WAVE " + wave + " CLEARED!";
-        }
+        if (waveText != null) waveText.text = "WAVE " + wave + " CLEARED!";
 
         GameObject overlay = CreateOverlay(170f);
         if (overlay != null)
@@ -792,29 +612,17 @@ public class EnemySpawner : MonoBehaviour
         }
 
         int breakSeconds = breakBetweenWaves;
-        if (wave == 1)
-        {
-            breakSeconds = Mathf.Min(5, breakBetweenWaves);
-        }
+        if (wave == 1) breakSeconds = Mathf.Min(5, breakBetweenWaves);
 
         for (int s = breakSeconds; s > 0; s--)
         {
-            if (GameEnded())
-            {
-                yield break;
-            }
+            if (GameEnded()) yield break;
 
             // The first 2 seconds still show "WAVE X CLEARED!".
             if (waveText != null && s <= breakSeconds - 2)
             {
-                if (wave >= waves)
-                {
-                    waveText.text = "BOSS IN " + s;
-                }
-                else
-                {
-                    waveText.text = "NEXT WAVE IN " + s;
-                }
+                if (wave >= waves) waveText.text = "BOSS IN " + s;
+                else waveText.text = "NEXT WAVE IN " + s;
             }
             yield return new WaitForSeconds(1f);
         }
@@ -825,10 +633,7 @@ public class EnemySpawner : MonoBehaviour
         TMP_Text label = overlay.GetComponentInChildren<TMP_Text>();
         Image dim = overlay.GetComponent<Image>();
         yield return StartCoroutine(Pop(label, duration, dim, null));
-        if (overlay != null)
-        {
-            Destroy(overlay);
-        }
+        if (overlay != null) Destroy(overlay);
     }
 
     // Pops the text in big, settles, then fades it out at the end.
@@ -837,19 +642,13 @@ public class EnemySpawner : MonoBehaviour
     IEnumerator Pop(TMP_Text label, float duration, Image dim, RawImage artwork)
     {
         float dimAlpha = 0f;
-        if (dim != null)
-        {
-            dimAlpha = dim.color.a;
-        }
+        if (dim != null) dimAlpha = dim.color.a;
         CanvasGroup visibility = label.transform.parent.GetComponent<CanvasGroup>();
 
         float t = 0f;
         while (t < duration)
         {
-            if (GameEnded())
-            {
-                yield break;
-            }
+            if (GameEnded()) yield break;
 
             // Hide the message while the pause menu is open, and stop the animation.
             if (BattlePauseMenu.IsOpen)
@@ -866,28 +665,16 @@ public class EnemySpawner : MonoBehaviour
 
             // Scale: starts at 1.8, shrinks to 0.9, then settles at 1.
             float scale = 1f;
-            if (k < 0.15f)
-            {
-                scale = Mathf.Lerp(1.8f, 0.9f, k / 0.15f);
-            }
-            else if (k < 0.3f)
-            {
-                scale = Mathf.Lerp(0.9f, 1f, (k - 0.15f) / 0.15f);
-            }
+            if (k < 0.15f) scale = Mathf.Lerp(1.8f, 0.9f, k / 0.15f);
+            else if (k < 0.3f) scale = Mathf.Lerp(0.9f, 1f, (k - 0.15f) / 0.15f);
             label.transform.localScale = Vector3.one * scale;
 
             // Fully visible for 75% of the time, then fades out.
             float fade = 1f;
-            if (k >= 0.75f)
-            {
-                fade = 1f - (k - 0.75f) / 0.25f;
-            }
+            if (k >= 0.75f) fade = 1f - (k - 0.75f) / 0.25f;
             label.alpha = fade;
 
-            if (artwork != null)
-            {
-                artwork.color = new Color(1f, 1f, 1f, fade);
-            }
+            if (artwork != null) artwork.color = new Color(1f, 1f, 1f, fade);
 
             if (dim != null)
             {
@@ -908,10 +695,7 @@ public class EnemySpawner : MonoBehaviour
     GameObject CreateOverlay(float fontSize)
     {
         Canvas canvas = GetCanvas();
-        if (canvas == null)
-        {
-            return null;
-        }
+        if (canvas == null) return null;
 
         GameObject root = new GameObject("BigMessage", typeof(RectTransform));
         RectTransform rect = root.GetComponent<RectTransform>();
@@ -940,10 +724,7 @@ public class EnemySpawner : MonoBehaviour
         textRect.anchoredPosition = new Vector2(0f, 60f);
 
         TextMeshProUGUI text = textObject.AddComponent<TextMeshProUGUI>();
-        if (waveText != null)
-        {
-            text.font = waveText.font;
-        }
+        if (waveText != null) text.font = waveText.font;
         text.fontSize = fontSize;
         text.fontStyle = FontStyles.Bold;
         text.alignment = TextAlignmentOptions.Center;
@@ -960,10 +741,7 @@ public class EnemySpawner : MonoBehaviour
     // The HUD canvas (the one the wave text is on).
     Canvas GetCanvas()
     {
-        if (waveText != null)
-        {
-            return waveText.canvas;
-        }
+        if (waveText != null) return waveText.canvas;
         return FindFirstObjectByType<Canvas>();
     }
 }

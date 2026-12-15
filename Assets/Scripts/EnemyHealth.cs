@@ -39,30 +39,21 @@ public class EnemyHealth : MonoBehaviour, IWorldClickable
         if (showHealthBar)
         {
             healthBar = GetComponent<EnemyHealthBar>();
-            if (healthBar == null)
-            {
-                healthBar = gameObject.AddComponent<EnemyHealthBar>();
-            }
+            if (healthBar == null) healthBar = gameObject.AddComponent<EnemyHealthBar>();
         }
     }
 
     // 1 = full health, 0.5 = half, 0 = dead.
     public float GetHealthFraction()
     {
-        if (maxHealth <= 0)
-        {
-            return 0f;
-        }
+        if (maxHealth <= 0) return 0f;
         return (float)currentHealth / maxHealth;
     }
 
     // Heals up to "amount" HP (never above max). Returns how much was really healed.
     public int RestoreHealth(int amount)
     {
-        if (currentHealth <= 0 || currentHealth >= maxHealth || amount <= 0)
-        {
-            return 0;
-        }
+        if (currentHealth <= 0 || currentHealth >= maxHealth || amount <= 0) return 0;
 
         int healed = Mathf.Min(amount, maxHealth - currentHealth);
         currentHealth = currentHealth + healed;
@@ -78,10 +69,7 @@ public class EnemyHealth : MonoBehaviour, IWorldClickable
         rewardCoins = Mathf.Max(1, Mathf.RoundToInt(rewardCoins * Soften(rewardMultiplier)));
 
         EnemyAttack attack = GetComponent<EnemyAttack>();
-        if (attack != null)
-        {
-            attack.damage = attack.damage * Soften(damageMultiplier);
-        }
+        if (attack != null) attack.damage = attack.damage * Soften(damageMultiplier);
     }
 
     // waveScaling 1 keeps the multiplier, 0 turns it into 1 (no growth).
@@ -100,13 +88,8 @@ public class EnemyHealth : MonoBehaviour, IWorldClickable
     public static bool ClickBlocked()
     {
         if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
-        {
             return true;
-        }
-        if (BattlePauseMenu.IsOpen || UpgradeShop.IsOpen)
-        {
-            return true;
-        }
+        if (BattlePauseMenu.IsOpen || UpgradeShop.IsOpen) return true;
         return false;
     }
 
@@ -121,10 +104,7 @@ public class EnemyHealth : MonoBehaviour, IWorldClickable
     // weakSpot: true when the click landed on a weak spot.
     public void HitWithBonus(float extraMultiplier, Vector3 numberPosition, bool weakSpot)
     {
-        if (currentHealth <= 0 || ClickBlocked())
-        {
-            return;
-        }
+        if (currentHealth <= 0 || ClickBlocked()) return;
 
         // Spore clouds (Mushroom Sprout) weaken the player's attacks nearby.
         float multiplier = SporeCloud.AttackMultiplierAt(transform.position);
@@ -132,16 +112,10 @@ public class EnemyHealth : MonoBehaviour, IWorldClickable
 
         // Special enemies change how much a click hurts them.
         MountainEnemy mountainEnemy = GetComponent<MountainEnemy>();
-        if (mountainEnemy != null)
-        {
-            multiplier = multiplier * mountainEnemy.ClickMultiplier();
-        }
+        if (mountainEnemy != null) multiplier = multiplier * mountainEnemy.ClickMultiplier();
 
         WaveSpecialist specialist = GetComponent<WaveSpecialist>();
-        if (specialist != null)
-        {
-            multiplier = multiplier * specialist.ClickMultiplier();
-        }
+        if (specialist != null) multiplier = multiplier * specialist.ClickMultiplier();
 
         ElementalEnemy elemental = GetComponent<ElementalEnemy>();
         if (elemental != null)
@@ -172,10 +146,7 @@ public class EnemyHealth : MonoBehaviour, IWorldClickable
         bool crit = PlayerStats.RollCrit();
         int baseDamage = PlayerStats.GetClickDamage(clickDamage, crit);
         int damage = Mathf.Max(1, Mathf.RoundToInt(baseDamage * multiplier));
-        if (seaEnemy != null)
-        {
-            damage = seaEnemy.LimitDamage(damage);
-        }
+        if (seaEnemy != null) damage = seaEnemy.LimitDamage(damage);
 
         // Colour and size of the floating number:
         // yellow and big for a crit, green when weakened, orange when boosted.
@@ -186,10 +157,7 @@ public class EnemyHealth : MonoBehaviour, IWorldClickable
             color = DamageNumber.Crit;
             size = 1.45f;
         }
-        else if (multiplier < 0.99f)
-        {
-            color = DamageNumber.Weakened;
-        }
+        else if (multiplier < 0.99f) color = DamageNumber.Weakened;
         else if (multiplier > 1.01f)
         {
             color = DamageNumber.Boosted;
@@ -198,25 +166,16 @@ public class EnemyHealth : MonoBehaviour, IWorldClickable
 
         ReceiveDamage(damage, numberPosition, color, size, crit);
 
-        if (elemental != null && damage > 0)
-        {
-            elemental.OnPlayerHit(damage, weakSpot);
-        }
+        if (elemental != null && damage > 0) elemental.OnPlayerHit(damage, weakSpot);
     }
 
     // Damage that jumps from another enemy (Chain Lightning upgrade). Only elemental enemies take it.
     public void TakeChainDamage(int damage)
     {
-        if (currentHealth <= 0)
-        {
-            return;
-        }
+        if (currentHealth <= 0) return;
 
         ElementalEnemy elemental = GetComponent<ElementalEnemy>();
-        if (elemental == null)
-        {
-            return;
-        }
+        if (elemental == null) return;
 
         float resistance = elemental.ClickMultiplier();
         if (resistance > 0f)
@@ -229,34 +188,22 @@ public class EnemyHealth : MonoBehaviour, IWorldClickable
 
     void ReceiveDamage(int damage, Vector3 numberPosition, Color color, float size, bool crit)
     {
-        if (currentHealth <= 0 || damage <= 0)
-        {
-            return;
-        }
+        if (currentHealth <= 0 || damage <= 0) return;
 
         currentHealth = currentHealth - damage;
-        if (currentHealth > 0)
-        {
-            BattleAudio.PlayCreature(gameObject, BattleAudio.CreatureCue.Hurt);
-        }
+        if (currentHealth > 0) BattleAudio.PlayCreature(gameObject, BattleAudio.CreatureCue.Hurt);
         DamageNumber.Spawn(numberPosition, damage, color, size, crit);
 
         // Tell the other scripts on this enemy (health bar, boss, golem...) that it was hit.
         SendMessage("OnEnemyDamaged", SendMessageOptions.DontRequireReceiver);
 
-        if (currentHealth <= 0)
-        {
-            Die();
-        }
+        if (currentHealth <= 0) Die();
     }
 
     // Just above the health bar, or a little above the enemy when it has no bar.
     Vector3 GetNumberPosition()
     {
-        if (healthBar != null)
-        {
-            return healthBar.TopPosition;
-        }
+        if (healthBar != null) return healthBar.TopPosition;
         return transform.position + Vector3.up * 0.5f;
     }
 
@@ -276,10 +223,7 @@ public class EnemyHealth : MonoBehaviour, IWorldClickable
                 GameManager.Instance.EnemyDefeated(reward);
                 DamageNumber.SpawnText(transform.position + Vector3.up * 0.2f, "+" + reward, DamageNumber.Coins, 0.9f);
             }
-            else
-            {
-                Debug.LogError("GameManager not found!");
-            }
+            else Debug.LogError("GameManager not found!");
         }
 
         Destroy(gameObject);

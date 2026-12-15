@@ -40,10 +40,7 @@ public class TowerHealth : MonoBehaviour
         currentHealth = maxHealth;
         useStyledHealthBar = TowerHealthBarArt.Apply(hpFillImage);
 
-        if (hpFill != null)
-        {
-            fullWidth = hpFill.rect.width;
-        }
+        if (hpFill != null) fullWidth = hpFill.rect.width;
 
         UpdateHealthBar();
     }
@@ -56,10 +53,7 @@ public class TowerHealth : MonoBehaviour
     // Upgrade: raises max HP and heals by the same amount.
     public void IncreaseMaxHealth(float amount)
     {
-        if (amount <= 0f)
-        {
-            return;
-        }
+        if (amount <= 0f) return;
         maxHealth = maxHealth + amount;
         currentHealth = currentHealth + amount;
         UpdateHealthBar();
@@ -68,10 +62,7 @@ public class TowerHealth : MonoBehaviour
     // Upgrade: repair. Never goes above max HP.
     public void Heal(float amount)
     {
-        if (amount <= 0f || currentHealth <= 0f)
-        {
-            return;
-        }
+        if (amount <= 0f || currentHealth <= 0f) return;
         currentHealth = Mathf.Min(maxHealth, currentHealth + amount);
         UpdateHealthBar();
     }
@@ -79,10 +70,7 @@ public class TowerHealth : MonoBehaviour
     // The tower sprite's rectangle in world space.
     public Bounds GetBounds()
     {
-        if (spriteRenderer != null)
-        {
-            return spriteRenderer.bounds;
-        }
+        if (spriteRenderer != null) return spriteRenderer.bounds;
         return new Bounds(transform.position, Vector3.one);
     }
 
@@ -93,10 +81,7 @@ public class TowerHealth : MonoBehaviour
         Bounds b = GetBounds();
 
         float side = 1f;
-        if (attackerPosition.x < b.center.x)
-        {
-            side = -1f;
-        }
+        if (attackerPosition.x < b.center.x) side = -1f;
 
         float x = b.center.x + side * b.extents.x * attackSideDistance;
         float y = b.min.y + b.size.y * attackLineHeight + verticalOffset;
@@ -117,27 +102,15 @@ public class TowerHealth : MonoBehaviour
 
     void ApplyDamage(float damage, Vector3 attackerPosition, bool hasAttacker)
     {
-        if (currentHealth <= 0 || BattlePauseMenu.IsOpen)
-        {
-            return;
-        }
-        if (GameManager.Instance != null && GameManager.Instance.IsGameEnded)
-        {
-            return;
-        }
+        if (currentHealth <= 0 || BattlePauseMenu.IsOpen) return;
+        if (GameManager.Instance != null && GameManager.Instance.IsGameEnded) return;
 
         // Armor upgrade soaks up part of every hit.
         damage = PlayerStats.ApplyArmor(damage);
-        if (damage <= 0f)
-        {
-            return;
-        }
+        if (damage <= 0f) return;
 
         currentHealth = currentHealth - damage;
-        if (currentHealth > 0)
-        {
-            BattleAudio.PlayTowerHit();
-        }
+        if (currentHealth > 0) BattleAudio.PlayTowerHit();
         else
         {
             BattleAudio.PlayTowerCollapse();
@@ -150,23 +123,14 @@ public class TowerHealth : MonoBehaviour
         if (damageVisuals != null)
         {
             float fraction = Mathf.Clamp01(currentHealth / maxHealth);
-            if (hasAttacker)
-            {
-                damageVisuals.Hit(fraction, attackerPosition);
-            }
-            else
-            {
-                damageVisuals.Hit(fraction, null);
-            }
+            if (hasAttacker) damageVisuals.Hit(fraction, attackerPosition);
+            else damageVisuals.Hit(fraction, null);
         }
 
         if (currentHealth <= 0)
         {
             Debug.Log("GAME OVER! Tower destroyed!");
-            if (GameManager.Instance != null)
-            {
-                GameManager.Instance.LoseGame();
-            }
+            if (GameManager.Instance != null) GameManager.Instance.LoseGame();
         }
     }
 
@@ -179,10 +143,7 @@ public class TowerHealth : MonoBehaviour
         if (hasAttacker)
         {
             float side = 1f;
-            if (attackerPosition.x < b.center.x)
-            {
-                side = -1f;
-            }
+            if (attackerPosition.x < b.center.x) side = -1f;
             position = new Vector3(b.center.x + side * b.extents.x * 0.55f, attackerPosition.y + 0.75f, 0f);
         }
         else
@@ -198,44 +159,21 @@ public class TowerHealth : MonoBehaviour
     void UpdateHealthBar()
     {
         float percentage = 0f;
-        if (maxHealth > 0f)
-        {
-            percentage = Mathf.Clamp01(currentHealth / maxHealth);
-        }
+        if (maxHealth > 0f) percentage = Mathf.Clamp01(currentHealth / maxHealth);
 
-        if (damageVisuals != null)
-        {
-            damageVisuals.SetHealth(percentage);
-        }
-        if (hpFill == null)
-        {
-            return;
-        }
+        if (damageVisuals != null) damageVisuals.SetHealth(percentage);
+        if (hpFill == null) return;
 
-        if (useStyledHealthBar)
-        {
-            hpFillImage.fillAmount = percentage;
-        }
+        if (useStyledHealthBar) hpFillImage.fillAmount = percentage;
         else
-        {
             hpFill.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, fullWidth * percentage);
-        }
 
         // Green above half, orange above 20%, red below.
         if (hpFillImage != null)
         {
-            if (percentage > 0.5f)
-            {
-                hpFillImage.color = new Color32(148, 218, 74, 255);
-            }
-            else if (percentage > 0.2f)
-            {
-                hpFillImage.color = new Color32(255, 192, 63, 255);
-            }
-            else
-            {
-                hpFillImage.color = new Color32(245, 89, 67, 255);
-            }
+            if (percentage > 0.5f) hpFillImage.color = new Color32(148, 218, 74, 255);
+            else if (percentage > 0.2f) hpFillImage.color = new Color32(255, 192, 63, 255);
+            else hpFillImage.color = new Color32(245, 89, 67, 255);
         }
     }
 }

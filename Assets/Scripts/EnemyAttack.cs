@@ -25,19 +25,13 @@ public class EnemyAttack : MonoBehaviour
         if (target == null)
         {
             target = FindFirstObjectByType<TowerHealth>();
-            if (target == null)
-            {
-                Debug.LogError("EnemyAttack: Tower not found!");
-            }
+            if (target == null) Debug.LogError("EnemyAttack: Tower not found!");
         }
     }
 
     void Update()
     {
-        if (target == null)
-        {
-            return;
-        }
+        if (target == null) return;
 
         if (!IsInRange())
         {
@@ -61,14 +55,8 @@ public class EnemyAttack : MonoBehaviour
             timer = 0f;
             windingUp = false;
 
-            if (visual != null)
-            {
-                visual.PlayMeleeImpact();
-            }
-            if (mountain != null)
-            {
-                mountain.PlayMeleeStrike();
-            }
+            if (visual != null) visual.PlayMeleeImpact();
+            if (mountain != null) mountain.PlayMeleeStrike();
             BattleAudio.PlayCreature(gameObject, BattleAudio.CreatureCue.Attack);
             target.TakeDamage(damage, transform.position);
         }
@@ -78,10 +66,7 @@ public class EnemyAttack : MonoBehaviour
     // (Without EnemyMovement, use the distance from the tower's centre instead.)
     bool IsInRange()
     {
-        if (movement != null)
-        {
-            return movement.hasArrived;
-        }
+        if (movement != null) return movement.hasArrived;
         float distance = Vector2.Distance(transform.position, target.transform.position);
         return distance <= attackRange;
     }

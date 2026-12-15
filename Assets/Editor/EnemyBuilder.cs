@@ -37,24 +37,13 @@ public static class EnemyBuilder
 
     static void BuildIfMissing()
     {
-        if (EditorApplication.isPlayingOrWillChangePlaymode)
-        {
-            return;
-        }
+        if (EditorApplication.isPlayingOrWillChangePlaymode) return;
 
         bool missing = AssetDatabase.LoadAssetAtPath<GameObject>(BossPrefabPath) == null;
         foreach (string path in prefabPaths)
-        {
-            if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null)
-            {
-                missing = true;
-            }
-        }
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null) missing = true;
 
-        if (missing)
-        {
-            Build();
-        }
+        if (missing) Build();
     }
 
     [MenuItem("Tools/Doomspire/Build Enemies")]
@@ -85,9 +74,7 @@ public static class EnemyBuilder
 
         GameObject boss = BuildRotrootAncient();
         if (boss == null)
-        {
             Debug.LogError("[EnemyBuilder] Rotroot Ancient sprites missing in " + SpriteDir + ".");
-        }
 
         AssignToGameScene(prefabs, boss);
         Debug.Log("[EnemyBuilder] Built Mushroom Sprout, Thorn Wolf, Mossback Golem and Rotroot Ancient.");
@@ -99,10 +86,7 @@ public static class EnemyBuilder
     {
         Sprite[] frames = { LoadSprite("MushroomSprout_0"), LoadSprite("MushroomSprout_1") };
         Sprite puff = LoadSprite("SporePuff");
-        if (frames[0] == null || frames[1] == null || puff == null)
-        {
-            return null;
-        }
+        if (frames[0] == null || frames[1] == null || puff == null) return null;
 
         GameObject root = NewEnemy("Enemy_MushroomSprout",
             speed: 1.5f, damage: 5f, attackInterval: 1f,
@@ -120,10 +104,7 @@ public static class EnemyBuilder
     static GameObject BuildThornWolf()
     {
         Sprite[] frames = { LoadSprite("ThornWolf_0"), LoadSprite("ThornWolf_1") };
-        if (frames[0] == null || frames[1] == null)
-        {
-            return null;
-        }
+        if (frames[0] == null || frames[1] == null) return null;
 
         // Very fast, one click to kill, nibbles the tower.
         GameObject root = NewEnemy("Enemy_ThornWolf",
@@ -146,9 +127,7 @@ public static class EnemyBuilder
         Sprite rock = LoadSprite("MossbackGolem_Rock");
         Sprite moss = LoadSprite("MossChunk");
         if (frames[0] == null || frames[1] == null || bare[0] == null || bare[1] == null || rock == null || moss == null)
-        {
             return null;
-        }
 
         // Very slow, lots of HP (12 clicks with moss), hits hard.
         GameObject root = NewEnemy("Enemy_MossbackGolem",
@@ -320,16 +299,11 @@ public static class EnemyBuilder
         foreach (GameObject go in scene.GetRootGameObjects())
         {
             spawner = go.GetComponentInChildren<EnemySpawner>(true);
-            if (spawner != null)
-            {
-                break;
-            }
+            if (spawner != null) break;
         }
 
         if (spawner == null)
-        {
             Debug.LogWarning("[EnemyBuilder] No EnemySpawner in " + GameScenePath + "; add the prefabs by hand.");
-        }
         else
         {
             // Change the fields through SerializedObject, so Unity saves them with the scene.
@@ -337,31 +311,18 @@ public static class EnemyBuilder
             SerializedProperty list = so.FindProperty("enemyPrefabs");
             list.arraySize = prefabs.Length;
             for (int i = 0; i < prefabs.Length; i++)
-            {
                 list.GetArrayElementAtIndex(i).objectReferenceValue = prefabs[i];
-            }
-            if (boss != null)
-            {
-                so.FindProperty("bossPrefab").objectReferenceValue = boss;
-            }
+            if (boss != null) so.FindProperty("bossPrefab").objectReferenceValue = boss;
             so.ApplyModifiedProperties();
             EditorSceneManager.MarkSceneDirty(scene);
 
             // Don't save someone's unsaved work in the Game scene behind their back.
-            if (!wasDirty)
-            {
-                EditorSceneManager.SaveScene(scene);
-            }
+            if (!wasDirty) EditorSceneManager.SaveScene(scene);
             else
-            {
                 Debug.Log("[EnemyBuilder] Game scene had unsaved changes - enemies assigned, save the scene to keep them.");
-            }
         }
 
-        if (openedHere)
-        {
-            EditorSceneManager.CloseScene(scene, true);
-        }
+        if (openedHere) EditorSceneManager.CloseScene(scene, true);
     }
 
     // ---------------------------------------------------------------- helpers
@@ -380,10 +341,7 @@ public static class EnemyBuilder
         {
             AssetDatabase.ImportAsset(path);
             importer = AssetImporter.GetAtPath(path) as TextureImporter;
-            if (importer == null)
-            {
-                return null;
-            }
+            if (importer == null) return null;
         }
 
         bool wrongSettings = importer.textureType != TextureImporterType.Sprite
@@ -408,10 +366,7 @@ public static class EnemyBuilder
     // Creates a folder (and its parent folders) if it doesn't exist yet.
     static void EnsureFolder(string path)
     {
-        if (AssetDatabase.IsValidFolder(path))
-        {
-            return;
-        }
+        if (AssetDatabase.IsValidFolder(path)) return;
         string parent = System.IO.Path.GetDirectoryName(path).Replace('\\', '/');
         EnsureFolder(parent);
         AssetDatabase.CreateFolder(parent, System.IO.Path.GetFileName(path));

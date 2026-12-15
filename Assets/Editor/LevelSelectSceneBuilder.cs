@@ -36,10 +36,7 @@ public static class LevelSelectSceneBuilder
     [MenuItem("Tools/Doomspire/Build Level Select Scene")]
     public static void Build()
     {
-        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
-        {
-            return;
-        }
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
         if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null &&
             !EditorUtility.DisplayDialog("LevelSelect already exists",
@@ -89,26 +86,19 @@ public static class LevelSelectSceneBuilder
 
         // fixed 1920x1080 map in the center so towers stay in place
         RectTransform map = CreateRect("Map", canvasRT);
-        map.anchorMin = new Vector2(0.5f, 0.5f);
-        map.anchorMax = new Vector2(0.5f, 0.5f);
-        map.sizeDelta = new Vector2(RefW, RefH);
+        Pin(map, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(RefW, RefH));
 
         // dashed paths (under towers)
         RectTransform paths = CreateRect("Paths", map);
         Stretch(paths);
-        for (int i = 0; i < CastleBase.Length - 1; i++)
-        {
-            CreateDashedPath(paths, dash, i);
-        }
+        for (int i = 0; i < CastleBase.Length - 1; i++) CreateDashedPath(paths, dash, i);
 
         // towers
         RectTransform levelsRoot = CreateRect("Levels", map);
         Stretch(levelsRoot);
         List<LevelNode> nodes = new List<LevelNode>();
         for (int i = 0; i < CastleBase.Length; i++)
-        {
             nodes.Add(CreateLevelNode(levelsRoot, i + 1, CastleBase[i], towerOpen, towerLocked, starGold, starEmpty, flag, ring));
-        }
 
         // skill tree icon, bottom right
         if (skillTreeIcon != null)
@@ -125,19 +115,13 @@ public static class LevelSelectSceneBuilder
         // back button, top left
         Button back = CreateButton("BackButton", hud, backButton);
         RectTransform backRT = back.GetComponent<RectTransform>();
-        backRT.anchorMin = new Vector2(0f, 1f);
-        backRT.anchorMax = new Vector2(0f, 1f);
-        backRT.pivot = new Vector2(0f, 1f);
-        backRT.sizeDelta = new Vector2(110, 108);
+        Pin(backRT, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(110, 108));
         backRT.anchoredPosition = new Vector2(48, -44);
 
         // xp bar, top right
         Image frame = CreateImage("XPBar", hud, xpFrame, true);
         RectTransform frameRT = frame.rectTransform;
-        frameRT.anchorMin = new Vector2(1f, 1f);
-        frameRT.anchorMax = new Vector2(1f, 1f);
-        frameRT.pivot = new Vector2(1f, 1f);
-        frameRT.sizeDelta = new Vector2(470, 131);
+        Pin(frameRT, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(470, 131));
         frameRT.anchoredPosition = new Vector2(-50, -44);
         frame.raycastTarget = false;
 
@@ -167,10 +151,7 @@ public static class LevelSelectSceneBuilder
         // skill tree button, bottom right
         Button skill = CreateButton("SkillTreeButton", hud, skillTreeButton);
         RectTransform skillRT = skill.GetComponent<RectTransform>();
-        skillRT.anchorMin = new Vector2(1f, 0f);
-        skillRT.anchorMax = new Vector2(1f, 0f);
-        skillRT.pivot = new Vector2(1f, 0f);
-        skillRT.sizeDelta = new Vector2(330, 102);
+        Pin(skillRT, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(330, 102));
         skillRT.anchoredPosition = new Vector2(-420, 56);
 
         // manager
@@ -195,18 +176,13 @@ public static class LevelSelectSceneBuilder
         Sprite open, Sprite locked, Sprite starFull, Sprite starEmpty, Sprite flagSprite, Sprite ringSprite)
     {
         RectTransform root = CreateRect("Level_" + level, parent);
-        root.anchorMin = new Vector2(0.5f, 0.5f);
-        root.anchorMax = new Vector2(0.5f, 0.5f);
-        root.pivot = new Vector2(0.5f, 0f);
-        root.sizeDelta = TowerSize;
+        Pin(root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0f), TowerSize);
         root.anchoredPosition = ToMap(basePx);
 
         // ring under the tower
         Image ring = CreateImage("GlowRing", root, ringSprite, true);
         RectTransform ringRT = ring.rectTransform;
-        ringRT.anchorMin = new Vector2(0.5f, 0f);
-        ringRT.anchorMax = new Vector2(0.5f, 0f);
-        ringRT.sizeDelta = new Vector2(260, 98);
+        Pin(ringRT, new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f), new Vector2(260, 98));
         ringRT.anchoredPosition = new Vector2(0, 12);
         ring.raycastTarget = false;
 
@@ -223,19 +199,13 @@ public static class LevelSelectSceneBuilder
         // flag over current level
         Image flag = CreateImage("Flag", root, flagSprite, true);
         RectTransform flagRT = flag.rectTransform;
-        flagRT.anchorMin = new Vector2(0.5f, 1f);
-        flagRT.anchorMax = new Vector2(0.5f, 1f);
-        flagRT.pivot = new Vector2(0.2f, 0f);
-        flagRT.sizeDelta = new Vector2(92, 114);
+        Pin(flagRT, new Vector2(0.5f, 1f), new Vector2(0.2f, 0f), new Vector2(92, 114));
         flagRT.anchoredPosition = new Vector2(-10, -8);
         flag.raycastTarget = false;
 
         // three stars over a finished level
         RectTransform starsRT = CreateRect("Stars", root);
-        starsRT.anchorMin = new Vector2(0.5f, 1f);
-        starsRT.anchorMax = new Vector2(0.5f, 1f);
-        starsRT.pivot = new Vector2(0.5f, 0f);
-        starsRT.sizeDelta = new Vector2(180, 70);
+        Pin(starsRT, new Vector2(0.5f, 1f), new Vector2(0.5f, 0f), new Vector2(180, 70));
         starsRT.anchoredPosition = new Vector2(0, 4);
 
         Image[] stars = new Image[3];
@@ -245,10 +215,7 @@ public static class LevelSelectSceneBuilder
         {
             Image star = CreateImage("Star_" + (s + 1), starsRT, starFull, true);
             RectTransform srt = star.rectTransform;
-            srt.anchorMin = new Vector2(0.5f, 0f);
-            srt.anchorMax = new Vector2(0.5f, 0f);
-            srt.pivot = new Vector2(0.5f, 0f);
-            srt.sizeDelta = new Vector2(54, 54);
+            Pin(srt, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(54, 54));
             srt.anchoredPosition = new Vector2(xs[s], ys[s]);
             star.raycastTarget = false;
             stars[s] = star;
@@ -291,9 +258,7 @@ public static class LevelSelectSceneBuilder
         {
             Image img = CreateImage("Dash", group, dash, true);
             RectTransform rt = img.rectTransform;
-            rt.anchorMin = new Vector2(0.5f, 0.5f);
-            rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.sizeDelta = new Vector2(38, 22);
+            Pin(rt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(38, 22));
             rt.anchoredPosition = a + dir * d;
             rt.localRotation = Quaternion.Euler(0, 0, angle);
             img.raycastTarget = false;
@@ -307,9 +272,7 @@ public static class LevelSelectSceneBuilder
 
     static void Place(RectTransform rt, Vector2 centerPx, Vector2 size)
     {
-        rt.anchorMin = new Vector2(0.5f, 0.5f);
-        rt.anchorMax = new Vector2(0.5f, 0.5f);
-        rt.sizeDelta = size;
+        Pin(rt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), size);
         rt.anchoredPosition = ToMap(centerPx);
     }
 
@@ -381,10 +344,7 @@ public static class LevelSelectSceneBuilder
     {
         string path = SpriteFolder + "/" + name + ".png";
         Sprite s = AssetDatabase.LoadAssetAtPath<Sprite>(path);
-        if (s == null)
-        {
-            Debug.LogWarning("sprite not found " + path);
-        }
+        if (s == null) Debug.LogWarning("sprite not found " + path);
         return s;
     }
 
@@ -397,10 +357,7 @@ public static class LevelSelectSceneBuilder
         {
             string path = AssetDatabase.GUIDToAssetPath(guid);
             TextureImporter ti = AssetImporter.GetAtPath(path) as TextureImporter;
-            if (ti == null)
-            {
-                continue;
-            }
+            if (ti == null) continue;
 
             bool changed = false;
             if (ti.textureType != TextureImporterType.Sprite)
@@ -434,10 +391,7 @@ public static class LevelSelectSceneBuilder
                 }
             }
 
-            if (changed)
-            {
-                ti.SaveAndReimport();
-            }
+            if (changed) ti.SaveAndReimport();
         }
     }
 
@@ -451,10 +405,7 @@ public static class LevelSelectSceneBuilder
 
     static void EnsureInBuildList(List<EditorBuildSettingsScene> scenes, string path)
     {
-        if (AssetDatabase.LoadAssetAtPath<SceneAsset>(path) == null)
-        {
-            return;
-        }
+        if (AssetDatabase.LoadAssetAtPath<SceneAsset>(path) == null) return;
 
         foreach (EditorBuildSettingsScene s in scenes)
         {
@@ -466,5 +417,14 @@ public static class LevelSelectSceneBuilder
         }
 
         scenes.Add(new EditorBuildSettingsScene(path, true));
+    }
+
+    // Pins rt to one point of its parent (anchor), with its own pivot and size.
+    static void Pin(RectTransform rt, Vector2 anchor, Vector2 pivot, Vector2 size)
+    {
+        rt.anchorMin = anchor;
+        rt.anchorMax = anchor;
+        rt.pivot = pivot;
+        rt.sizeDelta = size;
     }
 }

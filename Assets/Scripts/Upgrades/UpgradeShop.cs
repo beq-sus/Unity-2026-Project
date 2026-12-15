@@ -63,10 +63,7 @@ public class UpgradeShop : MonoBehaviour
             }
         }
 
-        if (openButton != null)
-        {
-            openButton.onClick.AddListener(Toggle);
-        }
+        if (openButton != null) openButton.onClick.AddListener(Toggle);
         if (closeButton != null)
         {
             UpgradeRow.ApplySimpleButton(closeButton);
@@ -78,15 +75,10 @@ public class UpgradeShop : MonoBehaviour
         {
             Transform balanceIcon = coinsText.transform.parent.Find("Icon");
             if (balanceIcon != null)
-            {
                 GameSceneNavigation.StyleCoin(balanceIcon.GetComponent<Image>());
-            }
         }
 
-        if (panel != null)
-        {
-            panel.SetActive(false);
-        }
+        if (panel != null) panel.SetActive(false);
     }
 
     // Some biomes swap two upgrades for their own ones.
@@ -159,9 +151,7 @@ public class UpgradeShop : MonoBehaviour
                 IsOpen = false;
             }
             if (openButton != null && openButton.gameObject.activeSelf)
-            {
                 openButton.gameObject.SetActive(false);
-            }
             return;
         }
 
@@ -183,90 +173,52 @@ public class UpgradeShop : MonoBehaviour
 
     public void Toggle()
     {
-        if (IsOpen)
-        {
-            Close();
-        }
-        else
-        {
-            Open();
-        }
+        if (IsOpen) Close();
+        else Open();
     }
 
     public void Open()
     {
-        if (panel == null || BattlePauseMenu.IsOpen)
-        {
-            return;
-        }
-        if (game != null && game.IsGameEnded)
-        {
-            return;
-        }
+        if (panel == null || BattlePauseMenu.IsOpen) return;
+        if (game != null && game.IsGameEnded) return;
 
         panel.SetActive(true);
         IsOpen = true;
-        if (pauseWhileOpen)
-        {
-            Time.timeScale = 0f;
-        }
+        if (pauseWhileOpen) Time.timeScale = 0f;
         Refresh();
     }
 
     public void Close()
     {
-        if (panel != null)
-        {
-            panel.SetActive(false);
-        }
+        if (panel != null) panel.SetActive(false);
         IsOpen = false;
 
         bool ended = game != null && game.IsGameEnded;
-        if (pauseWhileOpen && !ended)
-        {
-            Time.timeScale = 1f;
-        }
+        if (pauseWhileOpen && !ended) Time.timeScale = 1f;
     }
 
     // ---------------------------------------------------------------- buying
 
     public void Buy(int index)
     {
-        if (index < 0 || index >= upgrades.Count || game == null)
-        {
-            return;
-        }
+        if (index < 0 || index >= upgrades.Count || game == null) return;
 
         UpgradeDefinition def = upgrades[index];
         int level = levels[index];
-        if (def.IsMaxed(level) || BlockedReason(def) != null)
-        {
-            return;
-        }
-        if (!game.TrySpend(def.CostForLevel(level)))
-        {
-            return;
-        }
+        if (def.IsMaxed(level) || BlockedReason(def) != null) return;
+        if (!game.TrySpend(def.CostForLevel(level))) return;
 
         levels[index] = levels[index] + 1;
         BattleAudio.PlayPurchase();
 
         // Tower upgrades act right away; the rest change PlayerStats.
         if (def.type == UpgradeType.TowerHealth && tower != null)
-        {
             tower.IncreaseMaxHealth(def.valuePerLevel);
-        }
-        if (def.type == UpgradeType.Repair && tower != null)
-        {
-            tower.Heal(def.valuePerLevel);
-        }
+        if (def.type == UpgradeType.Repair && tower != null) tower.Heal(def.valuePerLevel);
 
         ApplyStats();
         Refresh();
-        if (index < rows.Count)
-        {
-            StartCoroutine(Punch(rows[index].transform));
-        }
+        if (index < rows.Count) StartCoroutine(Punch(rows[index].transform));
     }
 
     // Sets PlayerStats again from all the bought levels.
@@ -326,10 +278,7 @@ public class UpgradeShop : MonoBehaviour
     // Text shown instead of the price when this upgrade can't be bought right now, or null.
     string BlockedReason(UpgradeDefinition def)
     {
-        if (def.type == UpgradeType.Repair && tower != null && tower.IsFullHealth())
-        {
-            return "FULL";
-        }
+        if (def.type == UpgradeType.Repair && tower != null && tower.IsFullHealth()) return "FULL";
         return null;
     }
 
@@ -338,14 +287,8 @@ public class UpgradeShop : MonoBehaviour
     void Refresh()
     {
         int coins = 0;
-        if (game != null)
-        {
-            coins = game.Coins;
-        }
-        if (coinsText != null)
-        {
-            coinsText.text = coins.ToString();
-        }
+        if (game != null) coins = game.Coins;
+        if (coinsText != null) coinsText.text = coins.ToString();
 
         bool anyAffordable = false;
 
@@ -357,19 +300,13 @@ public class UpgradeShop : MonoBehaviour
             string blocked = BlockedReason(def);
             int price = def.CostForLevel(level);
             bool canBuy = !maxed && blocked == null && coins >= price;
-            if (canBuy)
-            {
-                anyAffordable = true;
-            }
+            if (canBuy) anyAffordable = true;
 
             rows[i].Show(def.icon, def.displayName, Describe(def, level, maxed), LevelLabel(def, level),
                 price, canBuy, maxed, blocked);
         }
 
-        if (affordableBadge != null)
-        {
-            affordableBadge.SetActive(anyAffordable && !IsOpen);
-        }
+        if (affordableBadge != null) affordableBadge.SetActive(anyAffordable && !IsOpen);
     }
 
     // The "now → next" line of a row.
@@ -396,10 +333,7 @@ public class UpgradeShop : MonoBehaviour
                 return Step("Crit damage ", "×", PlayerStats.DefaultCritMultiplier + now,
                     PlayerStats.DefaultCritMultiplier + next, "", maxed);
             case UpgradeType.TowerHealth:
-                if (maxed)
-                {
-                    return "Max HP " + towerMax.ToString("0");
-                }
+                if (maxed) return "Max HP " + towerMax.ToString("0");
                 return "Max HP " + towerMax.ToString("0") + " → " + (towerMax + def.valuePerLevel).ToString("0");
             case UpgradeType.Armor:
                 return Step("Blocks damage ", "", now * 100f, next * 100f, "%", maxed);
@@ -432,24 +366,15 @@ public class UpgradeShop : MonoBehaviour
     string Step(string label, string prefix, float now, float next, string unit, bool maxed)
     {
         string text = label + prefix + now.ToString("0.##") + unit;
-        if (!maxed)
-        {
-            text = text + "  →  " + prefix + next.ToString("0.##") + unit;
-        }
+        if (!maxed) text = text + "  →  " + prefix + next.ToString("0.##") + unit;
         return text;
     }
 
     // "Lv 2/4", or "x3" for upgrades without a limit (Repair).
     string LevelLabel(UpgradeDefinition def, int level)
     {
-        if (def.maxLevel > 0)
-        {
-            return "Lv " + level + "/" + def.maxLevel;
-        }
-        if (level > 0)
-        {
-            return "x" + level;
-        }
+        if (def.maxLevel > 0) return "Lv " + level + "/" + def.maxLevel;
+        if (level > 0) return "x" + level;
         return "";
     }
 

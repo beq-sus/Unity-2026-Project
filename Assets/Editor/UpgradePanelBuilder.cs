@@ -45,10 +45,7 @@ public static class UpgradePanelBuilder
             return;
         }
 
-        if (!LoadAssets())
-        {
-            return;
-        }
+        if (!LoadAssets()) return;
 
         // Open the Game scene in the background if it isn't open.
         Scene scene = SceneManager.GetSceneByPath(GameScenePath);
@@ -69,29 +66,18 @@ public static class UpgradePanelBuilder
 
         // Remove the panel built last time.
         Transform old = canvas.transform.Find(RootName);
-        if (old != null)
-        {
-            Object.DestroyImmediate(old.gameObject);
-        }
+        if (old != null) Object.DestroyImmediate(old.gameObject);
 
         BuildPanel(canvas.transform);
         SetStartingCoins(scene, 0);
 
         EditorSceneManager.MarkSceneDirty(scene);
         // Don't save someone's unsaved work in the Game scene behind their back.
-        if (!wasDirty)
-        {
-            EditorSceneManager.SaveScene(scene);
-        }
+        if (!wasDirty) EditorSceneManager.SaveScene(scene);
         else
-        {
             Debug.Log("[UpgradePanelBuilder] Game scene had unsaved changes - panel added, save the scene to keep it.");
-        }
 
-        if (openedHere)
-        {
-            EditorSceneManager.CloseScene(scene, true);
-        }
+        if (openedHere) EditorSceneManager.CloseScene(scene, true);
 
         Debug.Log("[UpgradePanelBuilder] Upgrade panel built, starting coins set to 0.");
     }
@@ -105,14 +91,8 @@ public static class UpgradePanelBuilder
 
         // Draw under the Victory / Game Over screen.
         Transform endScreen = canvas.Find("EndScreen");
-        if (endScreen != null)
-        {
-            root.SetSiblingIndex(endScreen.GetSiblingIndex());
-        }
-        else
-        {
-            root.SetSiblingIndex(canvas.childCount - 1);
-        }
+        if (endScreen != null) root.SetSiblingIndex(endScreen.GetSiblingIndex());
+        else root.SetSiblingIndex(canvas.childCount - 1);
 
         UpgradeShop shop = root.gameObject.AddComponent<UpgradeShop>();
         shop.upgrades = DefaultUpgrades();
@@ -130,9 +110,7 @@ public static class UpgradePanelBuilder
         Image badge = AddImage("AffordableBadge", open.transform, pillFlat, Hex("#5FC23F"));
         badge.raycastTarget = false;
         RectTransform badgeRt = badge.rectTransform;
-        badgeRt.anchorMin = new Vector2(1f, 1f);
-        badgeRt.anchorMax = new Vector2(1f, 1f);
-        badgeRt.sizeDelta = new Vector2(46f, 46f);
+        Pin(badgeRt, new Vector2(1f, 1f), new Vector2(0.5f, 0.5f), new Vector2(46f, 46f));
         badgeRt.anchoredPosition = new Vector2(-14f, -6f);
         badge.gameObject.AddComponent<Outline>().effectColor = Hex("#1E3A12");
         TextMeshProUGUI bang = AddText("Label", badge.transform, "!", 34f, Color.white);
@@ -163,19 +141,13 @@ public static class UpgradePanelBuilder
 
         // Coins in the window's top-right corner.
         RectTransform coins = NewRect("Coins", window.transform);
-        coins.anchorMin = new Vector2(1f, 1f);
-        coins.anchorMax = new Vector2(1f, 1f);
-        coins.pivot = new Vector2(1f, 1f);
-        coins.sizeDelta = new Vector2(240f, 70f);
+        Pin(coins, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(240f, 70f));
         coins.anchoredPosition = new Vector2(-36f, -34f);
 
         Image coinImg = AddImage("Icon", coins, coinIcon, Color.white);
         coinImg.preserveAspect = true;
         RectTransform coinImgRt = coinImg.rectTransform;
-        coinImgRt.anchorMin = new Vector2(0f, 0.5f);
-        coinImgRt.anchorMax = new Vector2(0f, 0.5f);
-        coinImgRt.pivot = new Vector2(0f, 0.5f);
-        coinImgRt.sizeDelta = new Vector2(58f, 58f);
+        Pin(coinImgRt, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(58f, 58f));
 
         TextMeshProUGUI coinText = AddText("Amount", coins, "0", 48f, Color.white);
         coinText.fontSharedMaterial = titleMaterial;
@@ -224,10 +196,7 @@ public static class UpgradePanelBuilder
         icon.preserveAspect = true;
         icon.raycastTarget = false;
         RectTransform iconRt = icon.rectTransform;
-        iconRt.anchorMin = new Vector2(0f, 0.5f);
-        iconRt.anchorMax = new Vector2(0f, 0.5f);
-        iconRt.pivot = new Vector2(0f, 0.5f);
-        iconRt.sizeDelta = new Vector2(70f, 70f);
+        Pin(iconRt, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(70f, 70f));
         iconRt.anchoredPosition = new Vector2(14f, 0f);
         row.icon = icon;
 
@@ -262,10 +231,7 @@ public static class UpgradePanelBuilder
         coin.preserveAspect = true;
         coin.raycastTarget = false;
         RectTransform coinRt = coin.rectTransform;
-        coinRt.anchorMin = new Vector2(0f, 0.5f);
-        coinRt.anchorMax = new Vector2(0f, 0.5f);
-        coinRt.pivot = new Vector2(0f, 0.5f);
-        coinRt.sizeDelta = new Vector2(40f, 40f);
+        Pin(coinRt, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(40f, 40f));
         coinRt.anchoredPosition = new Vector2(22f, 2f);
         row.coinIcon = coin.gameObject;
 
@@ -311,15 +277,9 @@ public static class UpgradePanelBuilder
         foreach (GameObject go in scene.GetRootGameObjects())
         {
             gm = go.GetComponentInChildren<GameManager>(true);
-            if (gm != null)
-            {
-                break;
-            }
+            if (gm != null) break;
         }
-        if (gm == null)
-        {
-            return;
-        }
+        if (gm == null) return;
 
         SerializedObject so = new SerializedObject(gm);
         so.FindProperty("startingCoins").intValue = amount;
@@ -428,10 +388,7 @@ public static class UpgradePanelBuilder
         foreach (GameObject go in scene.GetRootGameObjects())
         {
             Canvas found = go.GetComponentInChildren<Canvas>(true);
-            if (found != null)
-            {
-                return found;
-            }
+            if (found != null) return found;
         }
         return null;
     }
@@ -458,10 +415,7 @@ public static class UpgradePanelBuilder
     static Sprite ImportSprite(string path)
     {
         TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
-        if (importer == null)
-        {
-            return null;
-        }
+        if (importer == null) return null;
 
         if (importer.textureType != TextureImporterType.Sprite || importer.mipmapEnabled || !importer.alphaIsTransparency)
         {
@@ -478,10 +432,16 @@ public static class UpgradePanelBuilder
     static Color Hex(string hex)
     {
         Color color;
-        if (ColorUtility.TryParseHtmlString(hex, out color))
-        {
-            return color;
-        }
+        if (ColorUtility.TryParseHtmlString(hex, out color)) return color;
         return Color.magenta;
+    }
+
+    // Pins rt to one point of its parent (anchor), with its own pivot and size.
+    static void Pin(RectTransform rt, Vector2 anchor, Vector2 pivot, Vector2 size)
+    {
+        rt.anchorMin = anchor;
+        rt.anchorMax = anchor;
+        rt.pivot = pivot;
+        rt.sizeDelta = size;
     }
 }

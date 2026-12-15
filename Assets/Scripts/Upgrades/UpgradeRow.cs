@@ -44,10 +44,7 @@ public class UpgradeRow : MonoBehaviour
             affordableOutline.enabled = false;
         }
 
-        if (coinIcon != null)
-        {
-            GameSceneNavigation.StyleCoin(coinIcon.GetComponent<Image>());
-        }
+        if (coinIcon != null) GameSceneNavigation.StyleCoin(coinIcon.GetComponent<Image>());
 
         if (priceText != null)
         {
@@ -62,23 +59,14 @@ public class UpgradeRow : MonoBehaviour
     // The BUY button calls this (UpgradeShop connects it).
     public void OnBuyClicked()
     {
-        if (shop != null)
-        {
-            shop.Buy(index);
-        }
+        if (shop != null) shop.Buy(index);
     }
 
     // Gives a button the simple gem look with a soft shadow.
     public static void ApplySimpleButton(Button button)
     {
-        if (button == null || button.targetGraphic == null)
-        {
-            return;
-        }
-        if (button.targetGraphic.GetComponent<Image>() == null)
-        {
-            return;
-        }
+        if (button == null || button.targetGraphic == null) return;
+        if (button.targetGraphic.GetComponent<Image>() == null) return;
 
         DoomspireTypography.ApplySimpleGemButton(button);
 
@@ -99,32 +87,14 @@ public class UpgradeRow : MonoBehaviour
             icon.sprite = sprite;
             icon.enabled = sprite != null;
         }
-        if (nameText != null)
-        {
-            nameText.text = title;
-        }
-        if (descriptionText != null)
-        {
-            descriptionText.text = description;
-        }
-        if (levelText != null)
-        {
-            levelText.text = level;
-        }
+        if (nameText != null) nameText.text = title;
+        if (descriptionText != null) descriptionText.text = description;
+        if (levelText != null) levelText.text = level;
 
         bool available = canBuy && !maxed && blockedLabel == null;
-        if (affordableOutline != null)
-        {
-            affordableOutline.enabled = available;
-        }
-        if (available)
-        {
-            priceText.color = affordablePriceColor;
-        }
-        else
-        {
-            priceText.color = priceColor;
-        }
+        if (affordableOutline != null) affordableOutline.enabled = available;
+        if (available) priceText.color = affordablePriceColor;
+        else priceText.color = priceColor;
 
         // Maxed or blocked: grey button with "MAX" / "FULL".
         if (maxed || blockedLabel != null)
@@ -139,35 +109,17 @@ public class UpgradeRow : MonoBehaviour
                 priceText.text = blockedLabel;
                 buyImage.color = tooExpensiveColor;
             }
-            if (coinIcon != null)
-            {
-                coinIcon.SetActive(false);
-            }
+            if (coinIcon != null) coinIcon.SetActive(false);
             buyButton.interactable = false;
             return;
         }
 
-        if (available)
-        {
-            priceText.text = "BUY " + price;
-        }
-        else
-        {
-            priceText.text = price.ToString();
-        }
-        if (coinIcon != null)
-        {
-            coinIcon.SetActive(true);
-        }
+        if (available) priceText.text = "BUY " + price;
+        else priceText.text = price.ToString();
+        if (coinIcon != null) coinIcon.SetActive(true);
 
         buyButton.interactable = canBuy;
-        if (canBuy)
-        {
-            buyImage.color = affordableColor;
-        }
-        else
-        {
-            buyImage.color = tooExpensiveColor;
-        }
+        if (canBuy) buyImage.color = affordableColor;
+        else buyImage.color = tooExpensiveColor;
     }
 }

@@ -79,10 +79,7 @@ public class RotrootBoss : MonoBehaviour
 
     void InstallArtwork()
     {
-        if (visual == null || visual.visual == null)
-        {
-            return;
-        }
+        if (visual == null || visual.visual == null) return;
 
         Sprite original = visual.visual.sprite;
         Sprite[] walk = ForestWalkArt.LoadFrames(ref newWalk, "RotrootWalk", original);
@@ -107,42 +104,25 @@ public class RotrootBoss : MonoBehaviour
     void OnDestroy()
     {
         // A shake may have been cut short: put the camera back.
-        if (shaking && Camera.main != null)
-        {
-            Camera.main.transform.position = cameraHome;
-        }
+        if (shaking && Camera.main != null) Camera.main.transform.position = cameraHome;
         shaking = false;
     }
 
     void Update()
     {
-        if (health.currentHealth <= 0 || spawner == null || phase == 3)
-        {
-            return;
-        }
-        if (GameManager.Instance != null && GameManager.Instance.IsGameEnded)
-        {
-            return;
-        }
+        if (health.currentHealth <= 0 || spawner == null || phase == 3) return;
+        if (GameManager.Instance != null && GameManager.Instance.IsGameEnded) return;
 
         // Roots burst every sproutInterval seconds (faster in rage).
         float rate = 1f;
-        if (phase == 4)
-        {
-            rate = rageSproutRate;
-        }
+        if (phase == 4) rate = rageSproutRate;
         sproutTimer = sproutTimer - Time.deltaTime * rate;
         if (sproutTimer <= 0f)
         {
             sproutTimer = sproutInterval;
             if (visual != null && combatPoses != null)
-            {
                 visual.PlayAction(combatPoses[0], combatPoses[1], 0.38f, 0.25f);
-            }
-            for (int i = 0; i < sproutsPerBurst; i++)
-            {
-                StartCoroutine(RootBurst(i));
-            }
+            for (int i = 0; i < sproutsPerBurst; i++) StartCoroutine(RootBurst(i));
         }
 
         // From phase 2 on, a wolf pack every packInterval seconds.
@@ -162,20 +142,11 @@ public class RotrootBoss : MonoBehaviour
     // Sent by EnemyHealth after every hit: check if the next phase starts.
     void OnEnemyDamaged()
     {
-        if (health.currentHealth <= 0)
-        {
-            return;
-        }
+        if (health.currentHealth <= 0) return;
 
         float hp = health.GetHealthFraction();
-        if (phase == 1 && hp <= howlAtHealth)
-        {
-            EnterHowl();
-        }
-        if (phase == 2 && hp <= armourAtHealth)
-        {
-            StartCoroutine(ArmourThenRage());
-        }
+        if (phase == 1 && hp <= howlAtHealth) EnterHowl();
+        if (phase == 2 && hp <= armourAtHealth) StartCoroutine(ArmourThenRage());
     }
 
     void EnterHowl()
@@ -183,10 +154,7 @@ public class RotrootBoss : MonoBehaviour
         phase = 2;
         Announce("THE FOREST HOWLS!", new Color(0.75f, 0.95f, 1f));
         StartCoroutine(Shake(0.6f, 0.12f));
-        if (visual != null)
-        {
-            visual.Flash(new Color(0.6f, 0.85f, 1f), 0.5f);
-        }
+        if (visual != null) visual.Flash(new Color(0.6f, 0.85f, 1f), 0.5f);
         CallPack();
         packTimer = packInterval;
     }
@@ -198,50 +166,33 @@ public class RotrootBoss : MonoBehaviour
 
         // Stand still behind thick bark.
         movement.enabled = false;
-        if (attack != null)
-        {
-            attack.enabled = false;
-        }
+        if (attack != null) attack.enabled = false;
         health.damageTakenMultiplier = health.damageTakenMultiplier * armourDamageTaken;
         if (visual != null)
         {
             visual.ClearAction();
             visual.animate = false;
-            if (armourSprite != null)
-            {
-                visual.visual.sprite = armourSprite;
-            }
+            if (armourSprite != null) visual.visual.sprite = armourSprite;
         }
 
         yield return StartCoroutine(Shake(armourTime, 0.025f));
 
-        if (health == null || health.currentHealth <= 0)
-        {
-            yield break;
-        }
+        if (health == null || health.currentHealth <= 0) yield break;
 
         // The armour cracks off: rage.
         phase = 4;
         health.damageTakenMultiplier = health.damageTakenMultiplier / armourDamageTaken * rageDamageTaken;
         movement.speed = movement.speed * rageSpeedMultiplier;
         movement.enabled = true;
-        if (attack != null)
-        {
-            attack.enabled = true;
-        }
+        if (attack != null) attack.enabled = true;
 
         if (visual != null)
         {
             visual.animate = true;
-            if (rageFrames != null && rageFrames.Length > 0)
-            {
-                visual.SetFrames(rageFrames);
-            }
+            if (rageFrames != null && rageFrames.Length > 0) visual.SetFrames(rageFrames);
             visual.animationSpeed = rageSpeedMultiplier * 0.8f;
             if (newWalk != null && newWalk[0] != null)
-            {
                 visual.SetTint(new Color32(255, 179, 133, 255));
-            }
             visual.Flash(new Color(1f, 0.45f, 0.3f), 0.6f);
         }
 
@@ -269,18 +220,12 @@ public class RotrootBoss : MonoBehaviour
         Vector3 from = transform.position;
         Vector3 to = Vector3.zero;
         TowerHealth tower = FindFirstObjectByType<TowerHealth>();
-        if (tower != null)
-        {
-            to = tower.transform.position;
-        }
+        if (tower != null) to = tower.transform.position;
 
         // Somewhere between 25% and 60% of the way to the tower, a bit above or below.
         Vector3 position = Vector3.Lerp(from, to, Random.Range(0.25f, 0.6f));
         float upOrDown = 0.5f;
-        if (index % 2 != 0)
-        {
-            upOrDown = -0.5f;
-        }
+        if (index % 2 != 0) upOrDown = -0.5f;
         position.y = Mathf.Clamp(position.y + Random.Range(-1.6f, 1.6f) + upOrDown, -2.6f, 2.4f);
         position.z = 0f;
 
@@ -310,9 +255,7 @@ public class RotrootBoss : MonoBehaviour
         }
 
         if (spawner != null && health != null && health.currentHealth > 0)
-        {
             spawner.SpawnMinion(0, position + Vector3.up * 0.15f);
-        }
 
         // ...and sink back.
         float sinkTime = 0.6f;
@@ -329,34 +272,20 @@ public class RotrootBoss : MonoBehaviour
             t = t + Time.deltaTime;
         }
 
-        if (burst != null)
-        {
-            Destroy(burst);
-        }
+        if (burst != null) Destroy(burst);
     }
 
     void CallPack()
     {
-        if (spawner == null)
-        {
-            return;
-        }
-        if (GameManager.Instance != null && GameManager.Instance.IsGameEnded)
-        {
-            return;
-        }
+        if (spawner == null) return;
+        if (GameManager.Instance != null && GameManager.Instance.IsGameEnded) return;
 
         if (visual != null && combatPoses != null)
-        {
             visual.PlayAction(combatPoses[2], combatPoses[2], 0f, 0.46f, true);
-        }
 
         // Wolves come from the opposite side, so the player has to look both ways.
         float side = -1f;
-        if (transform.position.x < 0f)
-        {
-            side = 1f;
-        }
+        if (transform.position.x < 0f) side = 1f;
         spawner.SpawnPackAt(side * 6f, Random.Range(-1.5f, 1.5f), packSize);
     }
 
@@ -370,10 +299,7 @@ public class RotrootBoss : MonoBehaviour
         if (cam != null)
         {
             Vector3 c = cam.transform.position;
-            if (shaking)
-            {
-                c = cameraHome;
-            }
+            if (shaking) c = cameraHome;
             float halfWidth = cam.orthographicSize * cam.aspect;
             position.x = Mathf.Clamp(position.x, c.x - halfWidth + 3.5f, c.x + halfWidth - 3.5f);
             position.y = Mathf.Min(position.y, c.y + cam.orthographicSize * 0.5f);
@@ -388,15 +314,9 @@ public class RotrootBoss : MonoBehaviour
     IEnumerator Shake(float duration, float strength)
     {
         Camera cam = Camera.main;
-        if (cam == null)
-        {
-            yield break;
-        }
+        if (cam == null) yield break;
 
-        if (!shaking)
-        {
-            cameraHome = cam.transform.position;
-        }
+        if (!shaking) cameraHome = cam.transform.position;
         shaking = true;
 
         // A newer shake takes over: this one stops when shakeId changes.

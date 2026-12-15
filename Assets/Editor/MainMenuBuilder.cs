@@ -51,10 +51,7 @@ public static class MainMenuBuilder
             EditorUtility.DisplayDialog("Main Menu Builder", "Exit Play Mode first.", "OK");
             return;
         }
-        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
-        {
-            return;
-        }
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
         Sprite logo = LoadArtSprite("logo.png");
         Sprite tower = LoadArtSprite("tower_art.png");
@@ -69,28 +66,15 @@ public static class MainMenuBuilder
         // Build into the existing MainMenu scene (keeps its settings and other objects); create it only if missing.
         Scene scene;
         if (File.Exists(ScenePath))
-        {
             scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
-        }
-        else
-        {
-            scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-        }
+        else scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
         // Running it again replaces only the menu canvas built last time.
         foreach (GameObject old in scene.GetRootGameObjects())
-        {
-            if (old.name == "MainMenuCanvas")
-            {
-                Object.DestroyImmediate(old);
-            }
-        }
+            if (old.name == "MainMenuCanvas") Object.DestroyImmediate(old);
 
         SetupCamera();
-        if (Object.FindAnyObjectByType<EventSystem>() == null)
-        {
-            CreateEventSystem();
-        }
+        if (Object.FindAnyObjectByType<EventSystem>() == null) CreateEventSystem();
 
         // ---- Canvas ----
         GameObject canvasGo = new GameObject("MainMenuCanvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
@@ -160,9 +144,7 @@ public static class MainMenuBuilder
         logoRt.anchoredPosition = new Vector2(0f, -95f);
 
         RectTransform buttons = NewRect("Buttons", content);
-        buttons.anchorMin = new Vector2(0.5f, 0.37f);
-        buttons.anchorMax = new Vector2(0.5f, 0.37f);
-        buttons.sizeDelta = new Vector2(ButtonWidth + 40f, ButtonHeight * 4 + 50f * 3);
+        Pin(buttons, new Vector2(0.5f, 0.37f), new Vector2(0.5f, 0.5f), new Vector2(ButtonWidth + 40f, ButtonHeight * 4 + 50f * 3));
         VerticalLayoutGroup layout = buttons.gameObject.AddComponent<VerticalLayoutGroup>();
         layout.spacing = 50f;
         layout.childAlignment = TextAnchor.MiddleCenter;
@@ -282,10 +264,7 @@ public static class MainMenuBuilder
         img.type = Image.Type.Sliced;
         img.pixelsPerUnitMultiplier = pillShaded.rect.height / ButtonHeight;
         RectTransform rt = img.rectTransform;
-        rt.anchorMin = new Vector2(0.5f, 0f);
-        rt.anchorMax = new Vector2(0.5f, 0f);
-        rt.pivot = new Vector2(0.5f, 0f);
-        rt.sizeDelta = new Vector2(width, ButtonHeight);
+        Pin(rt, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(width, ButtonHeight));
         rt.anchoredPosition = position;
         return ConfigureButton(img, onClick);
     }
@@ -362,10 +341,7 @@ public static class MainMenuBuilder
 
     static void AnchorRight(RectTransform rt, Vector2 size)
     {
-        rt.anchorMin = new Vector2(1f, 0.5f);
-        rt.anchorMax = new Vector2(1f, 0.5f);
-        rt.pivot = new Vector2(1f, 0.5f);
-        rt.sizeDelta = size;
+        Pin(rt, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), size);
         rt.anchoredPosition = Vector2.zero;
     }
 
@@ -452,9 +428,7 @@ public static class MainMenuBuilder
 
         Transform viewport = template.Find("Viewport");
         if (viewport != null && viewport.GetComponent<Image>() != null)
-        {
             viewport.GetComponent<Image>().pixelsPerUnitMultiplier = 2f;
-        }
 
         RectTransform item = dropdown.itemText.transform.parent.GetComponent<RectTransform>();
         item.sizeDelta = new Vector2(0f, 56f);
@@ -467,10 +441,7 @@ public static class MainMenuBuilder
         itemColors.selectedColor = itemNormal;
         itemColors.pressedColor = new Color(buttonPurple.r * 0.8f, buttonPurple.g * 0.8f, buttonPurple.b * 0.8f, 1f);
         itemToggle.colors = itemColors;
-        if (itemToggle.targetGraphic != null)
-        {
-            itemToggle.targetGraphic.color = Color.white;
-        }
+        if (itemToggle.targetGraphic != null) itemToggle.targetGraphic.color = Color.white;
 
         Image itemCheck = itemToggle.graphic as Image;
         if (itemCheck != null)
@@ -517,10 +488,7 @@ public static class MainMenuBuilder
     static void SetLayerRecursive(GameObject go, int layer)
     {
         go.layer = layer;
-        foreach (Transform child in go.transform)
-        {
-            SetLayerRecursive(child.gameObject, layer);
-        }
+        foreach (Transform child in go.transform) SetLayerRecursive(child.gameObject, layer);
     }
 
     static void SetupCamera()
@@ -614,10 +582,7 @@ public static class MainMenuBuilder
     static Color Hex(string hex)
     {
         Color color;
-        if (ColorUtility.TryParseHtmlString(hex, out color))
-        {
-            return color;
-        }
+        if (ColorUtility.TryParseHtmlString(hex, out color)) return color;
         return Color.magenta;
     }
 
@@ -627,12 +592,7 @@ public static class MainMenuBuilder
         List<EditorBuildSettingsScene> scenes = new List<EditorBuildSettingsScene>();
         scenes.Add(new EditorBuildSettingsScene(ScenePath, true));
         foreach (EditorBuildSettingsScene s in EditorBuildSettings.scenes)
-        {
-            if (s.path != ScenePath)
-            {
-                scenes.Add(s);
-            }
-        }
+            if (s.path != ScenePath) scenes.Add(s);
         EditorBuildSettings.scenes = scenes.ToArray();
     }
 
@@ -642,10 +602,7 @@ public static class MainMenuBuilder
     {
         string path = ArtDir + "/" + file;
         TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
-        if (importer == null)
-        {
-            return null;
-        }
+        if (importer == null) return null;
         if (importer.textureType != TextureImporterType.Sprite || importer.spriteImportMode != SpriteImportMode.Single)
         {
             importer.textureType = TextureImporterType.Sprite;
@@ -668,10 +625,7 @@ public static class MainMenuBuilder
         arrowDown = MakeArrowSprite("ArrowDown.png", 64);
 
         font = TMP_Settings.defaultFontAsset;
-        if (font == null)
-        {
-            font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FallbackFontPath);
-        }
+        if (font == null) font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FallbackFontPath);
 
         // Text material: thick outline + soft shadow under the letters.
         string matPath = GenDir + "/MenuButtonText.mat";
@@ -712,10 +666,7 @@ public static class MainMenuBuilder
                 float alpha = Mathf.Clamp01(0.5f - distance); // 1 px soft edge
 
                 float brightness = 1f;
-                if (shaded)
-                {
-                    brightness = PillShade((y + 0.5f) / h, -distance);
-                }
+                if (shaded) brightness = PillShade((y + 0.5f) / h, -distance);
                 pixels[y * w + x] = new Color(brightness, brightness, brightness, alpha);
             }
         }
@@ -752,10 +703,7 @@ public static class MainMenuBuilder
                     for (int sx = 0; sx < 4; sx++)
                     {
                         Vector2 point = new Vector2(x + (sx + 0.5f) / 4f, y + (sy + 0.5f) / 4f);
-                        if (InTriangle(point, a, b, c))
-                        {
-                            hits++;
-                        }
+                        if (InTriangle(point, a, b, c)) hits++;
                     }
                 }
                 pixels[y * size + x] = new Color(1f, 1f, 1f, hits / 16f);
@@ -808,5 +756,14 @@ public static class MainMenuBuilder
         Vector2 q = new Vector2(Mathf.Abs(p.x), Mathf.Abs(p.y)) - (halfSize - new Vector2(r, r));
         Vector2 outside = new Vector2(Mathf.Max(q.x, 0f), Mathf.Max(q.y, 0f));
         return outside.magnitude + Mathf.Min(Mathf.Max(q.x, q.y), 0f) - r;
+    }
+
+    // Pins rt to one point of its parent (anchor), with its own pivot and size.
+    static void Pin(RectTransform rt, Vector2 anchor, Vector2 pivot, Vector2 size)
+    {
+        rt.anchorMin = anchor;
+        rt.anchorMax = anchor;
+        rt.pivot = pivot;
+        rt.sizeDelta = size;
     }
 }

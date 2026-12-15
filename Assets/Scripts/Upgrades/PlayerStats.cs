@@ -55,10 +55,7 @@ public static class PlayerStats
     // true when this click is a critical hit.
     public static bool RollCrit()
     {
-        if (CritChance <= 0f)
-        {
-            return false;
-        }
+        if (CritChance <= 0f) return false;
         return Random.value < CritChance;
     }
 
@@ -66,10 +63,7 @@ public static class PlayerStats
     public static int GetClickDamage(int baseDamage, bool crit)
     {
         int damage = baseDamage + BonusClickDamage;
-        if (crit)
-        {
-            damage = Mathf.RoundToInt(damage * CritMultiplier);
-        }
+        if (crit) damage = Mathf.RoundToInt(damage * CritMultiplier);
         return damage;
     }
 

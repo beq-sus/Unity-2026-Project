@@ -29,10 +29,7 @@ public class EnemyMovement : MonoBehaviour
         if (target == null)
         {
             target = FindFirstObjectByType<TowerHealth>();
-            if (target == null)
-            {
-                Debug.LogError("EnemyMovement: Tower not found!");
-            }
+            if (target == null) Debug.LogError("EnemyMovement: Tower not found!");
         }
 
         verticalOffset = Random.Range(-attackSpread, attackSpread);
@@ -40,21 +37,12 @@ public class EnemyMovement : MonoBehaviour
 
     void Update()
     {
-        if (target == null)
-        {
-            return;
-        }
+        if (target == null) return;
 
         // Walk to the foot of the tower on our side, not to its centre (that is halfway up the wall).
         Vector2 point = target.GetAttackPoint(transform.position, verticalOffset);
-        if (transform.position.x < target.transform.position.x)
-        {
-            point.x = point.x - sideOffset;
-        }
-        else
-        {
-            point.x = point.x + sideOffset;
-        }
+        if (transform.position.x < target.transform.position.x) point.x = point.x - sideOffset;
+        else point.x = point.x + sideOffset;
 
         Vector3 destination = new Vector3(point.x, point.y, transform.position.z);
 
