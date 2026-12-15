@@ -3,8 +3,8 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Один замок на карте уровней.
-// Состояния: закрыт (фиолетовый с замком), открыт, текущий (флаг + светящееся кольцо), пройден (звёзды).
+// one tower on the level map
+// states: locked, open, current (flag + ring), finished (stars)
 public class LevelNode : MonoBehaviour
 {
     [Header("Level")]
@@ -87,7 +87,7 @@ public class LevelNode : MonoBehaviour
         }
     }
 
-    // Небольшая встряска, когда кликают по закрытому уровню.
+    // small shake when a locked level is clicked
     public void PlayLockedFeedback()
     {
         if (shakeRoutine != null)

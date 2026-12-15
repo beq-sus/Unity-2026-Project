@@ -1,61 +1,42 @@
 using UnityEngine;
 
-// Five level configurations share the same Game.unity scene.
-// LevelSelectManager already sets LevelSession.SelectedLevel before loading Game.
-//
-// Every level has the same shape (EnemySpawner: five waves with a shorter opener, coins start at 0).
-// What changes per level is how hard it is: spawn speed, enemy mix and how fast
-// enemies grow stronger from wave to wave.
-public sealed class LevelConfig
+public enum Biome { Forest, Mountain, Sea, Storm, Volcano }
+
+// level settings, one asset per level in Resources/Levels (Level1 ... Level5)
+// edit numbers in the inspector
+[CreateAssetMenu(menuName = "Doomspire/Level Config", fileName = "Level")]
+public class LevelConfig : ScriptableObject
 {
-    public readonly int levelNumber;
-    public readonly int xpReward;
+    public int levelNumber = 1;
+    public Biome biome = Biome.Forest;
+    public int xpReward = 200;
 
-    // Seconds between two spawns inside a wave.
-    public readonly float spawnInterval;
+    [Header("spawn")]
+    [Tooltip("seconds between spawns")]
+    public float spawnInterval = 1.45f;
+    [Tooltip("% chance of mushroom sprout in wave 1")]
+    public float normalChance = 65f;
+    [Tooltip("% chance of thorn wolf pack in wave 1, rest is golem")]
+    public float fastChance = 30f;
 
-    // Wave 1 odds for Mushroom Sprout / Thorn Wolf pack (%). The rest is Mossback Golem.
-    // Later waves shift a little towards wolves and golems.
-    public readonly float normalChance;
-    public readonly float fastChance;
+    [Header("difficulty")]
+    [Tooltip("enemy hp growth per wave (0.2 = +20%)")]
+    public float healthPerWave = 0.13f;
+    [Tooltip("enemy damage growth per wave")]
+    public float damagePerWave = 0.07f;
+    public int bossHealth = 850;
 
-    // Per-wave growth (0.2 = +20% per wave, compounding).
-    public readonly float healthPerWave;
-    public readonly float damagePerWave;
-
-    // HP of this level's boss after the last wave.
-    public readonly int bossHealth;
-
-    private LevelConfig(
-        int levelNumber, int xpReward, float spawnInterval,
-        float normalChance, float fastChance,
-        float healthPerWave, float damagePerWave, int bossHealth)
+    public static LevelConfig ForLevel(int level)
     {
-        this.levelNumber = levelNumber;
-        this.xpReward = xpReward;
-        this.spawnInterval = spawnInterval;
-        this.normalChance = normalChance;
-        this.fastChance = fastChance;
-        this.healthPerWave = healthPerWave;
-        this.damagePerWave = damagePerWave;
-        this.bossHealth = bossHealth;
-    }
+        level = Mathf.Clamp(level, 1, SaveManager.LevelCount);
+        LevelConfig config = Resources.Load<LevelConfig>("Levels/Level" + level);
+        if (config != null)
+            return config;
 
-    public static LevelConfig ForLevel(int selectedLevel)
-    {
-        //                         level  xp  spawn  sprout wolf  hp/wave dmg/wave boss HP
-        switch (Mathf.Clamp(selectedLevel, 1, SaveManager.LevelCount))
-        {
-            case 1:
-                return new LevelConfig(1, 200, 1.45f, 65f, 30f, 0.13f, 0.07f, 850);
-            case 2:
-                return new LevelConfig(2, 300, 1.35f, 55f, 33f, 0.15f, 0.08f, 1100);
-            case 3:
-                return new LevelConfig(3, 400, 1.25f, 48f, 35f, 0.17f, 0.09f, 1450);
-            case 4:
-                return new LevelConfig(4, 500, 1.16f, 40f, 37f, 0.18f, 0.10f, 1700);
-            default:
-                return new LevelConfig(5, 600, 1.08f, 32f, 38f, 0.20f, 0.11f, 2000);
-        }
+        // asset missing: use defaults so the game still runs
+        Debug.LogWarning("LevelConfig: Resources/Levels/Level" + level + " not found, using defaults");
+        config = CreateInstance<LevelConfig>();
+        config.levelNumber = level;
+        return config;
     }
 }

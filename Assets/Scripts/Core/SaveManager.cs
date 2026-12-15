@@ -2,11 +2,8 @@ using System;
 using System.IO;
 using UnityEngine;
 
-// Хранит прогресс игрока в JSON-файле (Application.persistentDataPath/progress.json).
-// Статический класс: не нужно ставить объект в сцену, работает из любой сцены.
-//
-// Пример использования из GameScene при победе:
-//     SaveManager.CompleteLevel(LevelSession.SelectedLevel, stars, xpReward);
+// saves progress to persistentDataPath/progress.json
+// static, works from any scene
 public static class SaveManager
 {
     public const int LevelCount = 5;
@@ -78,12 +75,12 @@ public static class SaveManager
             var progress = new ProgressData { version = 0, stars = null };
             JsonUtility.FromJsonOverwrite(File.ReadAllText(path), progress);
             if (progress.version < 1 || progress.stars == null)
-                throw new InvalidDataException("Отсутствуют версия или звёзды.");
+                throw new InvalidDataException("missing version or stars");
             return progress;
         }
         catch (Exception e)
         {
-            Debug.LogWarning("Не удалось прочитать " + path + ": " + e.Message);
+            Debug.LogWarning("could not read " + path + ": " + e.Message);
             return null;
         }
     }
@@ -113,7 +110,7 @@ public static class SaveManager
         }
         catch (Exception e)
         {
-            Debug.LogError("Ошибка сохранения прогресса: " + e.Message);
+            Debug.LogError("save failed: " + e.Message);
             return false;
         }
     }
@@ -145,7 +142,7 @@ public static class SaveManager
         Save();
     }
 
-    // level — номер уровня с 1.
+    // level starts at 1
     public static bool IsUnlocked(int level)
     {
         return level >= 1 && level <= Data.highestUnlockedLevel;
@@ -162,12 +159,12 @@ public static class SaveManager
         return GetStars(level) > 0;
     }
 
-    // Вызывать после Victory. Сохраняет лучший результат по звёздам, открывает следующий уровень, начисляет XP.
+    // after victory: keep best stars, unlock next level, add xp
     public static bool CompleteLevel(int level, int stars, int xpReward)
     {
         if (level < 1 || level > LevelCount)
         {
-            Debug.LogWarning("CompleteLevel: неверный номер уровня " + level);
+            Debug.LogWarning("CompleteLevel: wrong level " + level);
             return false;
         }
 
@@ -182,7 +179,7 @@ public static class SaveManager
         return Save();
     }
 
-    // Начисляет XP. За каждые XpPerPlayerLevel опыта игрок получает очки навыков.
+    // adds xp, every XpPerPlayerLevel xp gives skill points
     public static void AddXp(int amount)
     {
         if (amount <= 0) return;
@@ -195,10 +192,10 @@ public static class SaveManager
             Data.skillPoints += (levelAfter - levelBefore) * SkillPointsPerPlayerLevel;
     }
 
-    // Опыт внутри текущего уровня игрока, например 200 из 1000.
+    // xp inside current player level, e.g. 200 of 1000
     public static int XpInCurrentLevel => Data.totalXp % XpPerPlayerLevel;
 
-    // Простое правило звёзд по доле оставшегося HP башни (этап 10 плана).
+    // stars from tower hp left
     public static int StarsForHealth(float currentHp, float maxHp)
     {
         if (maxHp <= 0f) return 1;
