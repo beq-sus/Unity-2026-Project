@@ -27,6 +27,13 @@ internal sealed class BestiaryMenu : MonoBehaviour
     private Button next;
     private int page;
 
+    // A baked Bestiary button (saved in the scene) connects its click here.
+    void Awake()
+    {
+        Button button = GetComponent<Button>();
+        if (button != null) button.onClick.AddListener(Open);
+    }
+
     internal static void Attach(Button skillTree)
     {
         if (skillTree == null || skillTree.transform is not RectTransform skill)

@@ -36,8 +36,10 @@ public class LevelNode : MonoBehaviour
 
     internal void OffsetOnMap(Vector2 offset)
     {
-        basePosition += offset;
-        rect.anchoredPosition = basePosition;
+        // Works in the editor too (Awake has not run there).
+        RectTransform r = (RectTransform)transform;
+        r.anchoredPosition = r.anchoredPosition + offset;
+        basePosition = r.anchoredPosition;
     }
 
     RectTransform rect;

@@ -16,6 +16,9 @@ public class LevelSelectManager : MonoBehaviour
     public Button backButton;
     public Button skillTreeButton;
 
+    // True after Tools > Doomspire > Bake Level Select Look saved the map art into the scene.
+    [HideInInspector] public bool artBaked = false;
+
     void Awake()
     {
         // game scene pauses time on victory / game over, unpause here
@@ -36,7 +39,7 @@ public class LevelSelectManager : MonoBehaviour
 
     void Start()
     {
-        LevelMapArt.Apply(this);
+        if (!artBaked) LevelMapArt.Apply(this);
         Refresh();
     }
 
