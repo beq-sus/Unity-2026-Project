@@ -5,16 +5,17 @@ internal sealed partial class ElementalEnemy : MonoBehaviour
 {
     private static Sprite effect;
     private static Sprite shockwave;
-    private ElementalBiome biome;
-    private EnemyHealth health;
-    private EnemyMovement movement;
-    private EnemyAttack attack;
-    private EnemyVisual visual;
-    private int slot;
+    private ElementalBiome biome; // set at spawn (SetBiome), not saved in the prefab
+    // Set in the prefab (Prefabs/Enemies/Storm and Volcano).
+    [SerializeField] private EnemyHealth health;
+    [SerializeField] private EnemyMovement movement;
+    [SerializeField] private EnemyAttack attack;
+    [SerializeField] private EnemyVisual visual;
+    [SerializeField] private int slot;
     private float age;
     private float chilledUntil;
     private bool vulnerable;
-    private bool pylonShield;
+    [SerializeField] private bool pylonShield;
     private GameObject leftPylon;
     private GameObject rightPylon;
     private float nextShieldHint;
@@ -33,82 +34,10 @@ internal sealed partial class ElementalEnemy : MonoBehaviour
         ? pylonShield ? "DESTROY BOTH PYLONS" : "HIT THE SPARK"
         : vulnerable ? "CORE EXPOSED" : "MOLTEN ARMOR";
 
-    internal void Configure(ElementalBiome owner, int type, EnemyHealth stats, EnemyMovement walker,
-        EnemyAttack striker, EnemyVisual animator)
+    // The biome that spawned this enemy (pylons, droplets and the boss name come from it).
+    internal void SetBiome(ElementalBiome owner)
     {
         biome = owner;
-        slot = type;
-        health = stats;
-        movement = walker;
-        attack = striker;
-        visual = animator;
-        health.waveScaling = 0.75f;
-
-        switch (slot)
-        {
-            case 0:
-                health.maxHealth = 26;
-                health.rewardCoins = 12;
-                movement.speed = 1.72f;
-                attack.damage = 6f;
-                break;
-            case 1:
-                health.maxHealth = IsStorm ? 40 : 43;
-                health.rewardCoins = 15;
-                movement.speed = 1.25f;
-                attack.damage = 7f;
-                if (IsStorm)
-                    MakeRanged(1.9f);
-                break;
-            case 2:
-                health.maxHealth = 92;
-                health.rewardCoins = 21;
-                movement.speed = 0.77f;
-                attack.damage = IsStorm ? 31f : 28f;
-                MakeRanged(0.12f);
-                break;
-            case 3:
-                health.maxHealth = 61;
-                health.rewardCoins = 19;
-                movement.speed = 1.08f;
-                attack.damage = IsStorm ? 11f : 14f;
-                MakeRanged(IsStorm ? 0.65f : 0.1f);
-                break;
-            case 4:
-                health.maxHealth = 105;
-                health.rewardCoins = 23;
-                movement.speed = 1.23f;
-                attack.damage = IsStorm ? 13f : 15f;
-                MakeRanged(2.25f);
-                break;
-            case ElementalBiome.BossSlot:
-                health.rewardCoins = 145;
-                health.showHealthBar = false;
-                pylonShield = IsStorm;
-                movement.speed = 0.82f;
-                movement.attackSpread = 0f;
-                attack.damage = IsStorm ? 18f : 20f;
-                MakeRanged(1.7f);
-                break;
-            case ElementalBiome.PylonSlot:
-                health.maxHealth = 145;
-                health.countsAsWaveKill = false;
-                movement.enabled = false;
-                attack.enabled = false;
-                break;
-            case ElementalBiome.DropletSlot:
-                health.maxHealth = 13;
-                health.countsAsWaveKill = false;
-                movement.speed = 1.8f;
-                attack.damage = 3f;
-                break;
-        }
-    }
-
-    private void MakeRanged(float offset)
-    {
-        movement.sideOffset = offset;
-        attack.enabled = false;
     }
 
     // Sent by EnemyHealth right before this enemy is destroyed.

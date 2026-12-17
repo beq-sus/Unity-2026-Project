@@ -11,12 +11,14 @@ internal sealed class SeaEnemy : MonoBehaviour
     private static Sprite bubble;
     private static float nextNetTime;
 
-    private SeaBiome biome;
-    private Kind kind;
-    private SpriteRenderer art;
-    private EnemyHealth health;
-    private EnemyMovement movement;
-    private EnemyAttack attack;
+    private SeaBiome biome; // set at spawn (SetBiome), not saved in the prefab
+    // Set in the prefab (Prefabs/Enemies/Sea).
+    [SerializeField] private Kind kind;
+    [SerializeField] private SpriteRenderer art;
+    [SerializeField] private EnemyHealth health;
+    [SerializeField] private EnemyMovement movement;
+    [SerializeField] private EnemyAttack attack;
+    [SerializeField] private bool shielded;
     private SeaEnemy protectedAlly;
     private float age;
     private float hitTime;
@@ -29,7 +31,7 @@ internal sealed class SeaEnemy : MonoBehaviour
     private float nextShieldHint;
     private GameObject shieldTentacle;
 
-    internal bool Shielded { get; private set; }
+    internal bool Shielded { get { return shielded; } private set { shielded = value; } }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
@@ -38,55 +40,10 @@ internal sealed class SeaEnemy : MonoBehaviour
         nextNetTime = 0f;
     }
 
-    internal void Configure(SeaBiome owner, Kind type, SpriteRenderer renderer, EnemyHealth stats,
-        EnemyMovement walker, EnemyAttack striker)
+    // The biome that spawned this enemy (the kraken uses it to raise tentacles).
+    internal void SetBiome(SeaBiome owner)
     {
         biome = owner;
-        kind = type;
-        art = renderer;
-        health = stats;
-        movement = walker;
-        attack = striker;
-        switch (kind)
-        {
-            case Kind.Shellguard:
-                health.maxHealth = 52;
-                health.rewardCoins = 14;
-                movement.speed = 1.05f;
-                attack.damage = 8f;
-                break;
-            case Kind.TideEel:
-                health.maxHealth = 32;
-                health.rewardCoins = 13;
-                movement.speed = 1.55f;
-                attack.damage = 7f;
-                break;
-            case Kind.BubbleJelly:
-                health.maxHealth = 47;
-                health.rewardCoins = 20;
-                movement.speed = 1.12f;
-                movement.sideOffset = 2.1f;
-                attack.damage = 11f;
-                attack.enabled = false;
-                break;
-            case Kind.TideKraken:
-                health.rewardCoins = 110;
-                health.showHealthBar = false;
-                movement.speed = 0.85f;
-                movement.sideOffset = 2.1f;
-                movement.attackSpread = 0f;
-                attack.damage = 15f;
-                attack.enabled = false;
-                Shielded = true;
-                break;
-            case Kind.Tentacle:
-                health.maxHealth = 120;
-                health.countsAsWaveKill = false;
-                movement.enabled = false;
-                attack.enabled = false;
-                attack.damage = 12f;
-                break;
-        }
     }
 
     private void OnEnable() => active.Add(this);

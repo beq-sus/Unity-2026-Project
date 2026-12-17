@@ -7,16 +7,17 @@ internal sealed class MountainEnemy : MonoBehaviour
 
     private static Sprite boulderSprite;
     private static Sprite warningSprite;
-    private Kind kind;
-    private EnemyMovement movement;
-    private EnemyAttack attack;
-    private SpriteRenderer art;
-    private Sprite idleSprite;
-    private Sprite windupSprite;
-    private Sprite strikeSprite;
-    private Sprite[] walkFrames;
-    private BoxCollider2D hitbox;
-    private Vector2 hitboxCenter;
+    // Set in the prefab (Prefabs/Enemies/Mountain).
+    [SerializeField] private Kind kind;
+    [SerializeField] private EnemyMovement movement;
+    [SerializeField] private EnemyAttack attack;
+    [SerializeField] private SpriteRenderer art;
+    [SerializeField] private Sprite idleSprite;
+    [SerializeField] private Sprite windupSprite;
+    [SerializeField] private Sprite strikeSprite;
+    [SerializeField] private Sprite[] walkFrames;
+    [SerializeField] private BoxCollider2D hitbox;
+    [SerializeField] private Vector2 hitboxCenter;
     private float stride;
     private float hitTime;
     private float strikeTime;
@@ -24,56 +25,6 @@ internal sealed class MountainEnemy : MonoBehaviour
     private float windupDuration;
     internal float HopHeight { get; private set; }
     internal bool CoreExposed { get; private set; }
-
-    internal void Initialize(Kind enemyKind, SpriteRenderer renderer, BoxCollider2D collider, EnemyHealth health,
-        EnemyMovement walking, EnemyAttack striking, Sprite[] walkingSprites, Sprite windup, Sprite strike)
-    {
-        kind = enemyKind;
-        movement = walking;
-        attack = striking;
-        art = renderer;
-        idleSprite = art.sprite;
-        walkFrames = walkingSprites;
-        windupSprite = windup;
-        strikeSprite = strike;
-        hitbox = collider;
-        hitboxCenter = hitbox.offset;
-
-        switch (kind)
-        {
-            case Kind.Stonecrab:
-                health.maxHealth = 42;
-                health.rewardCoins = 12;
-                movement.speed = 1.1f;
-                attack.damage = 7f;
-                break;
-            case Kind.Cliffclimber:
-                health.maxHealth = 26;
-                health.rewardCoins = 11;
-                movement.speed = 2.65f;
-                movement.travelSpeedScale = 0f;
-                attack.damage = 6f;
-                break;
-            case Kind.Boulderhurler:
-                health.maxHealth = 95;
-                health.rewardCoins = 24;
-                health.waveScaling = 0.65f;
-                movement.speed = 0.82f;
-                movement.sideOffset = 2.45f;
-                attack.damage = 17f;
-                attack.enabled = false;
-                break;
-            case Kind.GraniteTitan:
-                health.rewardCoins = 90;
-                health.showHealthBar = false;
-                movement.speed = 0.85f;
-                movement.sideOffset = 1.55f;
-                movement.attackSpread = 0f;
-                attack.damage = 19f;
-                attack.enabled = false;
-                break;
-        }
-    }
 
     // Sent by EnemyHealth after every hit.
     private void OnEnemyDamaged()

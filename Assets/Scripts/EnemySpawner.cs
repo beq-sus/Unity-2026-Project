@@ -93,15 +93,15 @@ public partial class EnemySpawner : MonoBehaviour
 
         if (NativeBiomeLevel == MountainBiome.Level)
         {
-            mountain = new MountainBiome(enemyPrefabs[0]);
+            mountain = new MountainBiome();
         }
         else if (NativeBiomeLevel == SeaBiome.Level)
         {
-            sea = new SeaBiome(enemyPrefabs[0]);
+            sea = new SeaBiome();
         }
         else if (NativeBiomeLevel == ElementalBiome.StormLevel || NativeBiomeLevel == ElementalBiome.VolcanoLevel)
         {
-            elemental = new ElementalBiome(NativeBiomeLevel, enemyPrefabs[0], this);
+            elemental = new ElementalBiome(NativeBiomeLevel, this);
         }
 
         Debug.Log("LEVEL " + levelConfig.levelNumber + " STARTED - " +
@@ -309,20 +309,20 @@ public partial class EnemySpawner : MonoBehaviour
     {
         if (sourceLevel == ElementalBiome.StormLevel)
             return (elemental != null && elemental.IsStorm ? elemental :
-                (waveStorm ??= new ElementalBiome(sourceLevel, enemyPrefabs[0], this))).Spawn(slot, position);
+                (waveStorm ??= new ElementalBiome(sourceLevel, this))).Spawn(slot, position);
         if (sourceLevel == ElementalBiome.VolcanoLevel)
             return (elemental != null && !elemental.IsStorm ? elemental :
-                (waveVolcano ??= new ElementalBiome(sourceLevel, enemyPrefabs[0], this))).Spawn(slot, position);
+                (waveVolcano ??= new ElementalBiome(sourceLevel, this))).Spawn(slot, position);
         if (encounterSlot == 3 || encounterSlot == 4)
-            return WaveSpecialist.Spawn(sourceLevel, slot, position, enemyPrefabs[0]);
+            return WaveSpecialist.Spawn(sourceLevel, slot, position);
         if (sourceLevel == MountainBiome.Level)
         {
-            MountainBiome biome = mountain ?? (waveMountain ??= new MountainBiome(enemyPrefabs[0]));
+            MountainBiome biome = mountain ?? (waveMountain ??= new MountainBiome());
             return biome.Spawn(slot == 5 ? (int)MountainEnemy.Kind.GraniteTitan : slot, position);
         }
         if (sourceLevel == SeaBiome.Level)
         {
-            SeaBiome biome = sea ?? (waveSea ??= new SeaBiome(enemyPrefabs[0]));
+            SeaBiome biome = sea ?? (waveSea ??= new SeaBiome());
             return biome.Spawn(encounterSlot == 5 ? SeaEnemy.Kind.TideKraken : (SeaEnemy.Kind)slot, position);
         }
         return Instantiate(slot == 5 ? bossPrefab : enemyPrefabs[slot], position, Quaternion.identity);

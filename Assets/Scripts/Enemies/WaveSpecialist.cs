@@ -5,17 +5,15 @@ internal sealed class WaveSpecialist : MonoBehaviour
 {
     private static readonly string[] Names =
         { "BRAMBLE BOAR", "SPORE ARCHER", "CRYSTAL SENTINEL", "SCREE RUNNER", "REEF TURTLE", "PEARL MENDER" };
-    private static readonly Sprite[] sprites = new Sprite[6];
-    private static readonly string[] SpriteSheets = { "ForestReinforcements", "MountainReinforcements", "SeaReinforcements" };
-    private static readonly float[] Heights = { 1.32f, 1.36f, 1.75f, 1.18f, 1.52f, 1.39f };
     private static Sprite arrowSprite;
-    private int variant;
-    private EnemyHealth health;
-    private EnemyMovement movement;
-    private EnemyAttack attack;
-    private EnemyVisual visual;
-    private BoxCollider2D hitbox;
-    private Vector2 hitboxCenter;
+    // Set in the prefab (Prefabs/Enemies/Specialists).
+    [SerializeField] private int variant;
+    [SerializeField] private EnemyHealth health;
+    [SerializeField] private EnemyMovement movement;
+    [SerializeField] private EnemyAttack attack;
+    [SerializeField] private EnemyVisual visual;
+    [SerializeField] private BoxCollider2D hitbox;
+    [SerializeField] private Vector2 hitboxCenter;
     private float age;
     private float healTimer;
     internal float VisualLift { get; private set; }
@@ -26,106 +24,13 @@ internal sealed class WaveSpecialist : MonoBehaviour
         return biome * 2 + slot - 3;
     }
 
-    internal static GameObject Spawn(int level, int slot, Vector3 position, GameObject styleReference)
+    // Creates the specialist for this level and slot from its prefab (Prefabs/Enemies/Specialists).
+    internal static GameObject Spawn(int level, int slot, Vector3 position)
     {
         int index = Variant(level, slot);
-        SpriteRenderer reference = styleReference.GetComponentInChildren<SpriteRenderer>(true);
-        var enemy = new GameObject(Names[index]);
-        enemy.SetActive(false);
-        enemy.transform.position = position;
-
-        var child = new GameObject("Visual");
-        child.transform.SetParent(enemy.transform, false);
-        var art = child.AddComponent<SpriteRenderer>();
-        Sprite[] motion;
-        switch (index / 2)
-        {
-            case 0: motion = EnemyMotionArt.Load("ForestSpecialistMotion", 1.48f, 1.55f); break;
-            case 1: motion = EnemyMotionArt.Load("MountainSpecialistMotion", 1.85f, 1.37f); break;
-            default: motion = EnemyMotionArt.Load("SeaSpecialistMotion", 1.65f, 1.52f); break;
-        }
-        art.sprite = motion != null ? motion[index % 2 * 4] : GetSprite(index);
-        bool usesReference = art.sprite == null;
-        if (usesReference)
-            art.sprite = reference?.sprite;
-        if (reference != null)
-        {
-            art.sharedMaterial = reference.sharedMaterial;
-            art.sortingLayerID = reference.sortingLayerID;
-            art.sortingOrder = reference.sortingOrder;
-        }
-        bool drawnFacingRight = motion != null || index < 4;
-        art.flipX = !usesReference && (position.x > 0f) == drawnFacingRight;
-
-        var collider = enemy.AddComponent<BoxCollider2D>();
-        if (art.sprite != null)
-        {
-            collider.size = art.sprite.bounds.size * 0.86f;
-            Vector2 offset = art.sprite.bounds.center;
-            if (art.flipX) offset.x *= -1f;
-            collider.offset = offset;
-        }
-
-        var specialist = enemy.AddComponent<WaveSpecialist>();
-        specialist.variant = index;
-        specialist.hitbox = collider;
-        specialist.hitboxCenter = collider.offset;
-        specialist.health = enemy.AddComponent<EnemyHealth>();
-        specialist.movement = enemy.AddComponent<EnemyMovement>();
-        specialist.attack = enemy.AddComponent<EnemyAttack>();
-        specialist.visual = enemy.AddComponent<EnemyVisual>();
-        specialist.visual.visual = art;
-        specialist.visual.flipToFaceTower = usesReference;
-        specialist.Configure();
-        EnemyMotionArt.Apply(specialist.visual, motion, index % 2);
-        enemy.SetActive(true);
+        GameObject enemy = EnemyPrefabCatalog.Create(EnemyPrefabCatalog.Specialist(index), position);
+        enemy.name = Names[index];
         return enemy;
-    }
-
-    private void Configure()
-    {
-        health.maxHealth = 64;
-        health.rewardCoins = 21;
-        health.waveScaling = 0.72f;
-        movement.speed = 1.02f;
-        attack.damage = 9f;
-
-        switch (variant)
-        {
-            case 0:
-                health.maxHealth = 84;
-                movement.speed = 0.95f;
-                visual.bobHeight = 0.045f;
-                break;
-            case 1:
-                health.maxHealth = 45;
-                movement.sideOffset = 2.5f;
-                attack.damage = 11f;
-                attack.enabled = false;
-                break;
-            case 2:
-                health.maxHealth = 98;
-                movement.speed = 0.78f;
-                visual.bobHeight = 0.044f;
-                break;
-            case 3:
-                health.maxHealth = 45;
-                movement.speed = 2.75f;
-                movement.travelSpeedScale = 0f;
-                attack.damage = 12f;
-                visual.bobHeight = 0f;
-                break;
-            case 4:
-                health.maxHealth = 108;
-                movement.speed = 0.73f;
-                visual.bobHeight = 0.035f;
-                break;
-            case 5:
-                health.maxHealth = 50;
-                movement.speed = 1.23f;
-                health.rewardCoins = 24;
-                break;
-        }
     }
 
     internal float ClickMultiplier()
@@ -250,25 +155,4 @@ internal sealed class WaveSpecialist : MonoBehaviour
     }
 
     private static bool HasEnded() => GameManager.Instance != null && GameManager.Instance.IsGameEnded;
-
-    private static Sprite GetSprite(int index)
-    {
-        if (sprites[index] != null)
-            return sprites[index];
-        int pair = index / 2;
-        Texture2D atlas = Resources.Load<Texture2D>("Doomspire/" + SpriteSheets[pair]);
-        if (atlas == null)
-            return null;
-
-        float split = atlas.width * (pair == 2 ? 0.52f : 0.5f);
-        float h = atlas.height;
-        for (int i = 0; i < 2; i++)
-        {
-            int slot = pair * 2 + i;
-            var region = i == 0 ? new Rect(0f, 0f, split, h) : new Rect(split, 0f, atlas.width - split, h);
-            sprites[slot] = Sprite.Create(atlas, region, new Vector2(0.5f, 0.13f), h / Heights[slot],
-                0, SpriteMeshType.FullRect);
-        }
-        return sprites[index];
-    }
 }

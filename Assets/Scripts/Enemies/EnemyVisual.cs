@@ -27,7 +27,8 @@ public class EnemyVisual : MonoBehaviour
 
     // Speeds the walk cycle up (wolves after a pack member dies, golem without moss).
     [HideInInspector] public float animationSpeed = 1f;
-    internal bool AnimateWhileIdle { get; set; }
+    [Tooltip("Keep the walk cycle running while standing (pylons, kraken tentacles).")]
+    public bool animateWhileIdle;
 
     Transform tower;
     Vector3 basePosition;
@@ -41,8 +42,8 @@ public class EnemyVisual : MonoBehaviour
     float flashDuration;
     Sprite actionWindup;
     Sprite actionRelease;
-    Sprite meleeWindup;
-    Sprite meleeRelease;
+    [SerializeField, HideInInspector] Sprite meleeWindup;
+    [SerializeField, HideInInspector] Sprite meleeRelease;
     float actionTime;
     float actionWindupTime;
     float actionLength;
@@ -150,9 +151,9 @@ public class EnemyVisual : MonoBehaviour
             // Standing at the tower: settle down on the first frame.
             if (walkFrames != null && walkFrames.Length > 0)
             {
-                if (AnimateWhileIdle)
+                if (animateWhileIdle)
                     walkTime += Time.deltaTime * framesPerSecond * animationSpeed;
-                visual.sprite = walkFrames[AnimateWhileIdle ? (int)walkTime % walkFrames.Length : 0];
+                visual.sprite = walkFrames[animateWhileIdle ? (int)walkTime % walkFrames.Length : 0];
             }
             v.localPosition = Vector3.Lerp(v.localPosition, basePosition, Time.deltaTime * 10f);
             v.localRotation = Quaternion.Slerp(v.localRotation, Quaternion.identity, Time.deltaTime * 10f);
